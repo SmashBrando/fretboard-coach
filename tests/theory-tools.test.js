@@ -1,0 +1,354 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { INTERVALS, bShift, describeMove, fretFor, intervalSpots, nearestSpot } from '../src/core/intervals.js';
+import { KEYS, MAXF, OPEN, SHAPES, keyChords, mod } from '../src/core/theory.js';
+import caged, { slideVoicing } from '../src/tools/caged.js';
+import intervals, { parseRoot } from '../src/tools/intervals.js';
+import keysChords, { dimVoicing, gripFor } from '../src/tools/keys-chords.js';
+import neckNotes, { ROUND_SECONDS, nextQuestion, quizPool, roundLabel } from '../src/tools/neck-notes.js';
+
+const SEMIS = INTERVALS.map(i => i.semis);
+
+describe('interval spots', () => {
+  it('every spot is exactly that interval from the root, on every string and fret', () => {
+    for (let s = 0; s < 6; s++) for (let f = 0; f <= MAXF; f++) {
+      for (const p of intervalSpots(s, f, { below: true })) {
+        expect(OPEN[p.s] + p.f - (OPEN[s] + f)).toBe(p.semis + p.octave * 12);
+        expect(Math.abs(p.f - f)).toBeLessThanOrEqual(4);
+        expect(p.f).toBeGreaterThanOrEqual(0);
+        expect(p.f).toBeLessThanOrEqual(MAXF);
+        expect(SEMIS).toContain(p.semis);
+        expect(p.ds).toBe(p.s - s);
+        expect(p.df).toBe(p.f - f);
+      }
+    }
+  });
+  it('misses nothing inside the window', () => {
+    for (let s = 0; s < 6; s++) for (let f = 0; f <= MAXF; f++) {
+      const got = new Set(intervalSpots(s, f).map(p => `${p.s}:${p.f}`));
+      let want = 0;
+      for (let st = 0; st < 6; st++) for (let fr = Math.max(0, f - 4); fr <= Math.min(MAXF, f + 4); fr++) {
+        const d = OPEN[st] + fr - (OPEN[s] + f);
+        if (d >= 0 && d <= 12 && SEMIS.includes(d)) { want++; expect(got.has(`${st}:${fr}`)).toBe(true); }
+      }
+      expect(got.size).toBe(want);
+    }
+  });
+  it('only shows notes below the root when asked', () => {
+    expect(intervalSpots(3, 7).every(p => p.octave === 0)).toBe(true);
+    expect(intervalSpots(3, 7, { below: true }).some(p => p.octave === -1)).toBe(true);
+    // The root itself, plus the same pitch on the B string four frets back.
+    expect(intervalSpots(3, 7).filter(p => p.semis === 0).map(p => [p.s, p.f])).toEqual([[3, 7], [4, 3]]);
+  });
+  const at = (s, f, semis) => intervalSpots(s, f).filter(p => p.semis === semis).map(p => [p.s, p.f]);
+  it('finds the familiar shapes on the low strings', () => {
+    expect(at(0, 5, 7)).toContainEqual([1, 7]); // 5th: next string, 2 frets up
+    expect(at(0, 5, 12)).toContainEqual([2, 7]); // octave: 2 strings up, 2 frets up
+    expect(at(0, 5, 4)).toContainEqual([1, 4]); // major 3rd: next string, 1 fret back
+    expect(at(1, 5, 5)).toContainEqual([2, 5]); // 4th: next string, same fret
+    expect(at(1, 3, 12)).toContainEqual([3, 5]);
+  });
+  it('moves shapes one fret higher across the G to B gap', () => {
+    expect(at(3, 5, 7)).toContainEqual([4, 8]); // 5th from the G string
+    expect(at(3, 5, 5)).toContainEqual([4, 6]); // 4th from the G string
+    expect(at(3, 5, 4)).toContainEqual([4, 5]); // major 3rd from the G string
+    expect(at(2, 5, 12)).toContainEqual([4, 8]); // octave from the D string
+    expect(at(3, 5, 12)).toContainEqual([5, 8]); // octave from the G string
+    expect(at(4, 5, 7)).toContainEqual([5, 7]); // B to high e is back to normal
+  });
+  it('bShift is 1 only when a move up crosses G to B, for every string pair', () => {
+    for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) {
+      const want = a <= 3 && b >= 4 ? 1 : b <= 3 && a >= 4 ? -1 : 0;
+      expect(bShift(a, b)).toBe(want);
+      for (const semis of SEMIS) {
+        const f = fretFor(a, 5, b, semis);
+        expect(OPEN[b] + f - (OPEN[a] + 5)).toBe(semis);
+        expect(f).toBe(5 + semis - (b - a) * 5 + bShift(a, b));
+      }
+    }
+  });
+  it('picks the easiest reach and describes it', () => {
+    const near = nearestSpot(intervalSpots(0, 5), 7);
+    expect([near.s, near.f]).toEqual([1, 7]);
+    expect(describeMove(near.ds, near.df)).toBe('next string up, 2 frets higher');
+    expect(describeMove(0, 2)).toBe('same string, 2 frets higher');
+    expect(describeMove(2, -1)).toBe('2 strings up, 1 fret lower');
+    expect(describeMove(1, 0)).toBe('next string up, same fret');
+    expect(nearestSpot(intervalSpots(5, 3), 7)).toBe(null); // nothing above the high e string
+    const cross = nearestSpot(intervalSpots(3, 5), 7); // G string to B string
+    expect([cross.s, cross.f, cross.shift]).toEqual([4, 8, 1]);
+    const oct = nearestSpot(intervalSpots(0, 5), 12);
+    expect([oct.s, oct.f]).toEqual([2, 7]);
+  });
+  it('reads a saved root and falls back when it is not on the neck', () => {
+    expect(parseRoot('3:7')).toEqual({ s: 3, f: 7 });
+    for (const bad of ['', null, '9:2', '2:99', 'x', '1']) expect(parseRoot(bad)).toEqual({ s: 1, f: 3 });
+  });
+});
+
+describe('CAGED slide', () => {
+  it('keeps the shape and moves the chord up one fret at a time', () => {
+    for (const q of ['maj', 'min']) for (const shape of Object.keys(SHAPES[q])) {
+      const home = slideVoicing(shape, q, 0);
+      for (let n = 0; n <= 12; n++) {
+        const v = slideVoicing(shape, q, n);
+        const tones = (q === 'min' ? [0, 3, 7] : [0, 4, 7]).map(i => mod(v.root + i));
+        expect(v.root).toBe(mod(home.root + n));
+        v.frets.forEach((f, s) => {
+          if (f == null) return expect(home.frets[s]).toBe(null);
+          expect(f).toBe(home.frets[s] + n);
+          expect(f).toBeLessThanOrEqual(MAXF);
+          expect(tones).toContain(mod(OPEN[s] + f));
+        });
+        expect(mod(OPEN[SHAPES[q][shape].rs] + v.base)).toBe(v.root);
+      }
+    }
+    expect(slideVoicing('E', 'maj', 1).frets).toEqual([1, 3, 3, 2, 1, 1]); // F barre chord
+    expect(slideVoicing('A', 'min', 2).root).toBe(11); // Bm
+  });
+});
+
+describe('chords of a key', () => {
+  it('the diminished grip has only root, b3 and b5, on the neck', () => {
+    for (let root = 0; root < 12; root++) for (const pos of ['open', 5, 9]) {
+      const v = dimVoicing(root, pos);
+      const tones = [0, 3, 6].map(i => mod(root + i));
+      const got = new Set();
+      v.frets.forEach((f, s) => {
+        if (f == null) return;
+        expect(f).toBeGreaterThanOrEqual(0);
+        expect(f).toBeLessThanOrEqual(MAXF);
+        expect(tones).toContain(mod(OPEN[s] + f));
+        got.add(mod(OPEN[s] + f));
+      });
+      expect(got.size).toBe(3);
+    }
+    expect(dimVoicing(11).frets).toEqual([null, 2, 3, 4, 3, null]); // B dim
+  });
+  it('every chord of every key gets a grip made of its own notes', () => {
+    for (const [, key] of KEYS) for (const pos of ['open', 5, 9]) for (const ch of keyChords(key)) {
+      const v = gripFor(ch, pos);
+      const tones = (ch.q === 'maj' ? [0, 4, 7] : ch.q === 'min' ? [0, 3, 7] : [0, 3, 6]).map(i => mod(ch.root + i));
+      v.frets.forEach((f, s) => { if (f != null) expect(tones).toContain(mod(OPEN[s] + f)); });
+    }
+  });
+});
+
+describe('note quiz', () => {
+  it('asks only the chosen strings, frets and notes', () => {
+    expect(quizPool('E', 5, false).map(p => p.f)).toEqual([0, 1, 3, 5]); // E F G A
+    expect(quizPool('E', 12, true).length).toBe(13);
+    expect(quizPool('all', 12, false).every(p => [0, 2, 4, 5, 7, 9, 11].includes(p.pc))).toBe(true);
+    expect(new Set(quizPool('EA', 12, false).map(p => p.s))).toEqual(new Set([0, 1]));
+    for (const p of quizPool('all', 12, true)) expect(p.pc).toBe(mod(OPEN[p.s] + p.f));
+  });
+  it('never asks the same spot twice in a row', () => {
+    const pool = quizPool('E', 5, false);
+    let prev = null;
+    for (let i = 0; i < 200; i++) {
+      const q = nextQuestion(pool, prev);
+      expect(pool).toContain(q);
+      if (prev) expect(q).not.toBe(prev);
+      prev = q;
+    }
+    expect(nextQuestion(pool, pool[0], () => 0.9999)).toBe(pool[pool.length - 1]);
+  });
+  it('labels a round by its settings', () => {
+    expect(roundLabel({ strings: 'E', sharps: false, frets: 12 })).toBe('Low E string, natural notes, up to fret 12');
+    expect(roundLabel({ strings: 'all', sharps: true, frets: 5 })).toBe('All strings, all notes, up to fret 5');
+  });
+});
+
+/* ---------- every tool builds and draws ---------- */
+
+const fakeEl = () => ({ clientWidth: 680, clientHeight: 440, innerHTML: '' });
+function fakeApi() {
+  const runs = [];
+  return {
+    runs,
+    sets: [],
+    toast: vi.fn(),
+    redraw: vi.fn(),
+    setStep: vi.fn(),
+    set(key, value) { this.sets.push([key, value]); },
+    log: vi.fn(run => { runs.push(run); return run; }),
+    best: () => runs.reduce((m, r) => (!m || r.pace > m.pace ? r : m), null),
+  };
+}
+const settings = (tool, extra = {}) => ({ ...tool.defaults, bpm: 70, sound: true, ...extra });
+
+// Build, draw and poke a tool the way the stage does. Returns the runtime and what it drew.
+function run(tool, extra, acts = []) {
+  const api = fakeApi();
+  const s = settings(tool, extra);
+  const controls = tool.controls(s);
+  expect(controls.length).toBeLessThanOrEqual(7); // 7 short controls were measured to fit at 1024x768
+  const rt = tool.build(s, api);
+  const el = fakeEl();
+  rt.draw(el, 0, false);
+  expect(el.innerHTML.length).toBeGreaterThan(200);
+  rt.now(0);
+  rt.strip?.(0);
+  for (const [name, value] of acts) {
+    rt.act(name, value);
+    rt.draw(el, 0, false);
+    expect(el.innerHTML).not.toMatch(/undefined|NaN|null/);
+  }
+  expect(el.innerHTML).not.toMatch(/undefined|NaN|null/);
+  expect(el.innerHTML).not.toMatch(/—|→/);
+  rt.tap?.(60);
+  rt.destroy?.();
+  return { rt, el, api, controls };
+}
+
+describe('tool objects', () => {
+  it('meet the stage contract', () => {
+    const ids = { caged: 'CAGED shapes', 'keys-chords': 'Keys and chords', intervals: 'Intervals', 'neck-notes': 'Notes on the neck' };
+    for (const tool of [caged, keysChords, intervals, neckNotes]) {
+      expect(ids[tool.id]).toBe(tool.title);
+      expect(['Chords', 'Scales', 'Theory']).toContain(tool.group);
+      expect(tool.mode).toBe('explore');
+      expect(tool.blurb.length).toBeGreaterThan(5);
+      expect(tool.tips.length).toBeGreaterThan(1);
+      for (const t of tool.tips) expect(t).not.toMatch(/—/);
+    }
+    expect(neckNotes.paceUnit).toBe('correct answers in a minute');
+    expect(neckNotes.headline({ pace: 14 })).toEqual({ num: 14, unit: 'correct' });
+  });
+});
+
+describe('CAGED shapes tool', () => {
+  it('draws every step, shape, type and key', () => {
+    for (const name of ['C', 'A', 'G', 'E', 'D']) run(caged, { step: 'open', shape: name }, [['hear'], ['pick', 'G']]);
+    for (const [, key] of KEYS) for (const q of ['maj', 'min']) for (const label of ['int', 'finger', 'note']) {
+      run(caged, { step: 'slide', key, q, label }, [['move', 1], ['move', 1], ['move', -1], ['hear'], ...Array.from({ length: 7 }, () => ['move', 1]), ['go', 2], ['go', 99], ['move', -1]]);
+    }
+    for (const [, key] of KEYS) for (const q of ['maj', 'min']) for (const show of ['all', 'C', 'A', 'G', 'E', 'D']) {
+      run(caged, { step: 'connect', key, q, show }, [['hear'], ['show', 'E']]);
+    }
+  });
+  it('walks one chord through its shapes, low to high, and wraps round', () => {
+    const api = fakeApi();
+    const rt = caged.build(settings(caged, { step: 'slide', key: 0 }), api);
+    const el = fakeEl();
+    const draw = () => { rt.draw(el, 0, false); return el.innerHTML; };
+    expect(draw()).toContain('C with the C shape, 1 of 5');
+    expect(draw()).toContain('open C chord you already know');
+    expect(draw()).toContain('Next: A');
+    rt.act('move', 1);
+    expect(draw()).toContain('C with the A shape, 2 of 5');
+    expect(draw()).toContain('open A chord shape moved up 3 frets');
+    for (const shape of ['G', 'E', 'D']) { rt.act('move', 1); expect(draw()).toContain(`C with the ${shape} shape`); }
+    expect(draw()).toContain('back at the bottom of the neck');
+    rt.act('move', 1);
+    expect(draw()).toContain('C with the C shape, 1 of 5');
+    rt.act('go', 3);
+    expect(draw()).toContain('C with the E shape, 4 of 5');
+    const alone = caged.build(settings(caged, { step: 'slide', key: 0, next: false }), api);
+    alone.draw(el, 0, false);
+    expect(el.innerHTML).not.toContain('Next: A');
+    expect(el.innerHTML).toContain('Next is the A shape');
+    const minor = caged.build(settings(caged, { step: 'slide', key: 9, q: 'min' }), api);
+    minor.draw(el, 0, false);
+    expect(el.innerHTML).toContain('Am with the A shape, 1 of 3');
+  });
+  it('saves a picked shape through settings', () => {
+    const { api } = run(caged, { step: 'open' }, [['pick', 'D']]);
+    expect(api.sets).toContainEqual(['shape', 'D']);
+    expect(run(caged, { step: 'connect' }, [['show', 'A']]).api.sets).toContainEqual(['show', 'A']);
+  });
+});
+
+describe('Keys and chords tool', () => {
+  it('draws every key, position and chord', () => {
+    for (const [, key] of KEYS) for (const pos of ['open', 5, 9]) for (const label of ['int', 'finger', 'note']) {
+      run(keysChords, { key, pos, label }, [...[0, 1, 2, 3, 4, 5, 6].map(i => ['deg', i]), ['scale']]);
+    }
+  });
+  it('shows the seven chords and the relative minor', () => {
+    const { el } = run(keysChords, { key: 0 }, [['deg', 5]]);
+    for (const t of ['Dm', 'Em', 'Am', 'B°', 'vii°', 'relative minor of C']) expect(el.innerHTML).toContain(t);
+    expect(el.innerHTML).toContain('<b>Am</b> chord 6 of the key, written vi. It is minor.');
+    expect(el.innerHTML).toContain('every other note of the key: A, C, E');
+    // The three notes of the chosen chord are tagged in the row of seven.
+    expect(el.innerHTML).toContain('kc-root');
+    expect(el.innerHTML).toContain('kc-3rd');
+    expect(el.innerHTML).toContain('kc-5th');
+  });
+});
+
+describe('Intervals tool', () => {
+  it('draws for every root, with and without the octave below', () => {
+    for (let s = 0; s < 6; s++) for (let f = 0; f <= MAXF; f++) for (const below of [false, true]) {
+      for (const sel of [-1, 7, 12]) run(intervals, { root: `${s}:${f}`, below, sel, names: below });
+    }
+  });
+  it('taps move the root and pick an interval', () => {
+    const { api, el } = run(intervals, { root: '3:5', sel: 7 }, [['fret', '2:7'], ...SEMIS.map(n => ['iv', n])]);
+    expect(api.sets).toContainEqual(['root', '2:7']);
+    expect(api.sets).toContainEqual(['sel', 4]);
+    expect(api.sets).toContainEqual(['sel', -1]); // tapping the chosen one again clears it
+    expect(el.innerHTML).toContain('data-tool="fret"');
+    expect(el.innerHTML).toContain('crosses onto the B string');
+  });
+});
+
+describe('Notes on the neck tool', () => {
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+
+  it('draws learn and quiz for every setting', () => {
+    for (const strings of ['all', 'EA', 'E', 'A', 'D', 'G', 'B', 'e']) for (const frets of [5, 12]) for (const sharps of [false, true]) {
+      run(neckNotes, { mode: 'learn', strings, frets, sharps }, [['start'], ['answer', 0], ['stop']]);
+      run(neckNotes, { mode: 'quiz', strings, frets, sharps }, [['answer', 0], ['start'], ['answer', 0], ['answer', 4], ['stop'], ['start']]);
+    }
+  });
+
+  it('runs a 60 second round, counts right answers and saves the score', () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const api = fakeApi();
+    const s = settings(neckNotes, { mode: 'quiz', strings: 'E', frets: 5 });
+    const rt = neckNotes.build(s, api);
+    const el = fakeEl();
+    const pool = quizPool('E', 5, false);
+    rt.draw(el, 0, false);
+    expect(el.innerHTML).toContain('Start');
+
+    rt.act('start');
+    let q = nextQuestion(pool, null, () => 0);
+    for (let i = 0; i < 5; i++) { rt.act('answer', q.pc); q = nextQuestion(pool, q, () => 0); } // 5 right
+    rt.act('answer', mod(q.pc + 1)); // 1 wrong
+    rt.draw(el, 0, false);
+    expect(el.innerHTML).toContain('<b>5</b>');
+    expect(el.innerHTML).toContain('1 missed');
+    expect(el.innerHTML).toContain('Not quite');
+    expect(api.log).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(ROUND_SECONDS * 1000);
+    expect(api.log).toHaveBeenCalledTimes(1);
+    expect(api.log).toHaveBeenCalledWith({ pace: 5, label: 'Low E string, natural notes, up to fret 5', seconds: 60, clean: true });
+    expect(api.redraw).toHaveBeenCalled();
+    rt.draw(el, 0, false);
+    expect(el.innerHTML).toContain('Go again');
+    expect(el.innerHTML).toContain('new best');
+    expect(rt.act('answer', 0)).toBe(false); // answers after time is up do not count
+    rt.destroy();
+  });
+
+  it('clears the round timer when the tool is torn down or stopped', () => {
+    vi.useFakeTimers();
+    const api = fakeApi();
+    const rt = neckNotes.build(settings(neckNotes, { mode: 'quiz' }), api);
+    rt.act('start');
+    rt.destroy();
+    vi.advanceTimersByTime(ROUND_SECONDS * 2000);
+    expect(api.log).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+
+    const rt2 = neckNotes.build(settings(neckNotes, { mode: 'quiz' }), api);
+    rt2.act('start');
+    rt2.act('stop');
+    vi.advanceTimersByTime(ROUND_SECONDS * 2000);
+    expect(api.log).not.toHaveBeenCalled();
+    expect(api.toast).toHaveBeenCalled();
+  });
+});

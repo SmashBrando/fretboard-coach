@@ -1,0 +1,5 @@
+/* Techniques: the short explanation above the neck in setup. */
+
+.techniques-about { height: 90px; margin-bottom: 8px; padding: 10px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; }
+.techniques-about p { font-size: 16px; line-height: 1.4; color: var(--ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.techniques-about b { color: var(--accent); }

@@ -1,0 +1,363 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../src/core/audio.js', () => ({
+  pluck: vi.fn(),
+  strum: vi.fn(),
+  chuck: vi.fn(),
+  tone: vi.fn(),
+  click: vi.fn(),
+  ensureAudio: vi.fn(),
+  audioTime: () => 0,
+}));
+
+import { chuck, pluck, strum } from '../src/core/audio.js';
+import { TECHNIQUES, TECH_FRETS, connectData, connectOptions, posOptions, scaleInPosition, techniqueSteps } from '../src/core/lead.js';
+import { PROMPTS, promptAt, promptOrder, promptPlan, soloContext, soloDots } from '../src/core/solo.js';
+import { KEYS, MAXF, OPEN, PROGS, SCALES, mod, pcAt, upDown } from '../src/core/theory.js';
+import connectPositions from '../src/tools/connect-positions.js';
+import phrasePrompts from '../src/tools/phrase-prompts.js';
+import scalePositions from '../src/tools/scale-positions.js';
+import soloTargets from '../src/tools/solo-targets.js';
+import techniques from '../src/tools/techniques.js';
+
+const ALL_KEYS = KEYS.map(k => k[1]);
+const SCALE_IDS = Object.keys(SCALES);
+const SHAPES5 = ['C', 'A', 'G', 'E', 'D'];
+
+beforeEach(() => vi.clearAllMocks());
+
+describe('scale positions', () => {
+  it('every note is in the scale, inside the position, and the walk rises then falls', () => {
+    for (const key of ALL_KEYS) for (const id of SCALE_IDS) for (const pos of SHAPES5) for (const r2r of [true, false]) {
+      const { sc, sroot, g, notes } = scaleInPosition(key, id, pos, r2r);
+      for (const iv of sc.ints) expect(notes.map(n => n.iv)).toContain(iv);
+      for (const n of notes) {
+        expect(sc.ints).toContain(mod(n.midi - sroot));
+        expect(n.midi).toBe(OPEN[n.s] + n.f);
+        expect(n.f).toBeGreaterThanOrEqual(g.from);
+        expect(n.f).toBeLessThanOrEqual(g.to);
+      }
+      const seq = upDown(notes);
+      const top = seq.findIndex(n => n.order === notes.length - 1);
+      for (let i = 1; i < seq.length; i++) {
+        if (i <= top) expect(seq[i].midi).toBeGreaterThan(seq[i - 1].midi);
+        else expect(seq[i].midi).toBeLessThan(seq[i - 1].midi);
+      }
+      const full = scaleInPosition(key, id, pos, false).notes;
+      if (r2r && notes.length < full.length) { expect(notes[0].iv).toBe(0); expect(notes[notes.length - 1].iv).toBe(0); }
+    }
+  });
+  it('offers five positions in every key', () => {
+    for (const key of ALL_KEYS) expect(posOptions(key).map(o => o[0]).sort()).toEqual([...SHAPES5].sort());
+  });
+});
+
+describe('connecting two positions', () => {
+  it('shared notes are in both positions and the path rises through a shared note', () => {
+    for (const key of ALL_KEYS) for (const id of SCALE_IDS) for (const [pair] of connectOptions(key)) {
+      const d = connectData(key, id, pair);
+      const at = n => `${n.s}:${n.f}`;
+      const low = new Set(d.low.map(at)), high = new Set(d.high.map(at));
+      expect(d.gb.from).toBeGreaterThanOrEqual(d.ga.from);
+      expect(d.shared.length).toBeGreaterThan(0);
+      for (const n of d.shared) { expect(low.has(at(n))).toBe(true); expect(high.has(at(n))).toBe(true); }
+      for (const n of d.onlyLow) expect(high.has(at(n))).toBe(false);
+      for (const n of d.onlyHigh) expect(low.has(at(n))).toBe(false);
+      expect(d.shared.length + d.onlyLow.length).toBe(d.low.length);
+      for (let i = 1; i < d.path.length; i++) expect(d.path[i].midi).toBeGreaterThan(d.path[i - 1].midi);
+      const cross = d.path.filter(n => n.part === 'cross');
+      expect(cross).toHaveLength(1);
+      expect(at(cross[0])).toBe(at(d.pivot));
+      const parts = d.path.map(n => n.part).join(' ');
+      expect(parts).toMatch(/^(low )*cross( high)*$/);
+      for (const n of d.path) expect((n.part === 'high' ? high : low).has(at(n))).toBe(true);
+    }
+  });
+  it('has four pairs in every key', () => {
+    for (const key of ALL_KEYS) expect(connectOptions(key).map(o => o[0])).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe('technique exercises', () => {
+  it('stay on one string within frets 0 to 15 and always say what to do', () => {
+    for (const id of Object.keys(TECHNIQUES)) for (const fret of TECH_FRETS) for (let string = 0; string < 6; string++) {
+      const ex = techniqueSteps(id, fret, string);
+      expect(ex.steps.length).toBeGreaterThanOrEqual(4);
+      expect(ex.lo).toBeGreaterThanOrEqual(0);
+      expect(ex.hi).toBeLessThanOrEqual(MAXF);
+      for (const st of ex.steps) {
+        expect(st.s).toBe(string);
+        for (const f of [st.f, ...(st.also ? [st.also.f] : [])]) { expect(f).toBeGreaterThanOrEqual(0); expect(f).toBeLessThanOrEqual(MAXF); }
+        expect(st.line.length).toBeGreaterThan(5);
+        expect(st.line).not.toMatch(/—|undefined|NaN/);
+        expect(String(st.mark).length).toBeGreaterThan(0);
+        for (const p of st.plays) { expect(p.midi).toBeGreaterThanOrEqual(OPEN[string]); expect(p.midi).toBeLessThanOrEqual(OPEN[string] + MAXF); }
+      }
+      expect(ex.steps.some(st => st.mark === ex.tech.mark)).toBe(true);
+    }
+  });
+  it('clamps settings that are out of range', () => {
+    const ex = techniqueSteps('nope', 99, 12);
+    expect(ex.id).toBe('hammer');
+    expect(ex.hi).toBeLessThanOrEqual(MAXF);
+    expect(ex.string).toBe(5);
+  });
+  it('bends play the target pitch for reference', () => {
+    for (const [id, semis] of [['bendHalf', 1], ['bendWhole', 2]]) {
+      const ex = techniqueSteps(id, 5, 3);
+      const bent = OPEN[3] + 7, target = bent + semis;
+      expect(ex.steps[0].plays.map(p => p.midi)).toEqual([target]);
+      const bendStep = ex.steps.find(st => st.big === 'b');
+      expect(bendStep.f).toBe(7);
+      expect(bendStep.plays.map(p => p.midi)).toEqual([bent, target]);
+      expect(bendStep.plays[1].beats).toBeGreaterThan(0);
+    }
+  });
+  it('hammer-ons go up and pull-offs come down', () => {
+    const h = techniqueSteps('hammer', 5, 3).steps, p = techniqueSteps('pull', 5, 3).steps;
+    for (let i = 0; i < h.length; i += 2) { expect(h[i + 1].f).toBeGreaterThan(h[i].f); expect(p[i + 1].f).toBeLessThan(p[i].f); }
+    expect(h[0].line).toBe('Pick fret 5, then hammer on to fret 6');
+  });
+  it('the tool plays the bend reference a little after the picked note', () => {
+    const rt = techniques.build({ ...techniques.defaults, technique: 'bendWhole', bpm: 60, sound: true }, {});
+    rt.sound(1, { time: 10, sub: 0, beat: 1, bar: 0, tick: 1, bpm: 60 });
+    expect(pluck.mock.calls.map(c => [c[0], c[1]])).toEqual([[OPEN[3] + 7, 10], [OPEN[3] + 9, 10.5]]);
+    const pm = techniques.build({ ...techniques.defaults, technique: 'palm', bpm: 60, sound: true }, {});
+    pm.sound(0, { time: 0, sub: 0, beat: 0, bar: 0, tick: 0, bpm: 60 });
+    expect(chuck).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('solo targets', () => {
+  it('every target is a chord tone, every chord tone in range is a target, and the rest are scale notes', () => {
+    for (const key of ALL_KEYS) for (let prog = 0; prog < PROGS.length; prog++) for (const scale of SCALE_IDS) for (const pos of [...SHAPES5, 'all']) {
+      const ctx = soloContext({ key, prog, scale, pos });
+      expect(ctx.chords).toHaveLength(PROGS[prog].degs.length);
+      for (const chord of ctx.chords) {
+        expect(chord.tones).toHaveLength(3);
+        expect(chord.midis.length).toBeGreaterThanOrEqual(3);
+        for (const m of chord.midis) expect(chord.tones).toContain(mod(m));
+        for (const show of ['all', 'targets']) {
+          const dots = soloDots(ctx, chord, show);
+          expect(dots.some(d => d.target)).toBe(true);
+          for (const d of dots) {
+            expect(pcAt(d.s, d.f)).toBe(d.pc);
+            expect(d.target).toBe(chord.tones.includes(d.pc));
+            expect(!!d.ring).toBe(d.target);
+            if (!d.target) { expect(show).toBe('all'); expect(ctx.sc.ints).toContain(mod(d.pc - ctx.sroot)); }
+          }
+          const shown = new Set(dots.map(d => `${d.s}:${d.f}`));
+          for (let s = 0; s < 6; s++) for (let f = ctx.g.from; f <= ctx.g.to; f++) if (chord.tones.includes(pcAt(s, f))) expect(shown.has(`${s}:${f}`)).toBe(true);
+        }
+      }
+    }
+  });
+  it('names the chords and their notes', () => {
+    const ctx = soloContext({ key: 0, prog: 1, scale: 'majpent', pos: 'C' });
+    expect(ctx.chords.map(c => c.name)).toEqual(['C', 'G', 'Am', 'F']);
+    expect(ctx.chords[2].toneNames).toEqual(['A', 'C', 'E']);
+  });
+  it('strums the chord of the bar, only when sound is on', () => {
+    const s = { ...soloTargets.defaults, bpm: 70, sound: true, auto: false, prog: 1 };
+    const rt = soloTargets.build(s, {});
+    const ctx = soloContext(s);
+    rt.sound(2, { time: 3, sub: 0, beat: 0, bar: 2, tick: 8, bpm: 70 });
+    expect(strum).toHaveBeenCalledWith(ctx.chords[2].midis, 3);
+    strum.mockClear();
+    soloTargets.build({ ...s, sound: false }, {}).sound(2, { time: 3, bar: 2 });
+    expect(strum).not.toHaveBeenCalled();
+  });
+});
+
+describe('phrase prompts', () => {
+  it('the order is a shuffle that is the same every time for a seed', () => {
+    for (const seed of [0, 1, 42, 123456789, 2 ** 32 - 1]) {
+      const a = promptOrder(seed), b = promptOrder(seed);
+      expect(a).toEqual(b);
+      expect([...a].sort((x, y) => x - y)).toEqual(PROMPTS.map((_, i) => i));
+    }
+    expect(promptOrder(1)).not.toEqual(promptOrder(2));
+  });
+  it('the loop is whole trips through the chords, with no prompt twice in a row', () => {
+    for (const p of PROGS) for (const bars of [2, 4]) {
+      const { length, slots } = promptPlan(p.degs.length, bars);
+      expect(length % p.degs.length).toBe(0);
+      expect(length % bars).toBe(0);
+      expect(slots).toBeGreaterThanOrEqual(8);
+      for (const seed of [3, 77, 2024]) {
+        const order = promptOrder(seed);
+        const at = i => promptAt(order, mod(i, length), bars);
+        for (let i = 0; i < length; i++) {
+          if (i % bars) expect(at(i)).toBe(at(i - 1));
+          else expect(at(i)).not.toBe(at(i - 1));
+        }
+      }
+    }
+  });
+  it('prompts are short, plain instructions', () => {
+    expect(PROMPTS.length).toBeGreaterThanOrEqual(12);
+    for (const p of PROMPTS) { expect(p.length).toBeLessThanOrEqual(34); expect(p).not.toMatch(/—|→/); expect(p[0]).toBe(p[0].toUpperCase()); }
+  });
+  it('keeps its prompts through redraws in one run, and strums the chord of every bar', () => {
+    const s = { ...phrasePrompts.defaults, bpm: 70, sound: true, auto: false, bars: 4 };
+    const rt = phrasePrompts.build(s, {});
+    expect(rt.barsPerStep).toBe(1);
+    const el = { clientWidth: 990, clientHeight: 420, innerHTML: '' };
+    const said = html => html.match(/phrase-prompts-say[^>]*>([^<]+)</)[1];
+    rt.draw(el, 0, true);
+    const first = said(el.innerHTML);
+    expect(PROMPTS).toContain(first);
+    for (let bar = 0; bar < 4; bar++) for (let again = 0; again < 3; again++) { rt.draw(el, bar, true); expect(said(el.innerHTML)).toBe(first); }
+    rt.draw(el, 4, true);
+    expect(said(el.innerHTML)).not.toBe(first);
+    rt.draw({ ...el, clientWidth: 700 }, 0, true);
+    rt.draw(el, 0, true);
+    expect(said(el.innerHTML)).toBe(first);
+    const ctx = soloContext(s);
+    for (let bar = 0; bar < rt.length; bar++) rt.sound(bar, { time: bar, sub: 0, beat: 0, bar, tick: bar * 4, bpm: 70 });
+    expect(strum).toHaveBeenCalledTimes(rt.length);
+    strum.mock.calls.forEach((c, bar) => expect(c[0]).toEqual(ctx.chords[bar % ctx.chords.length].midis));
+    expect(rt.now(5).big).toBe(ctx.chords[1].name);
+  });
+});
+
+/* ---------- smoke tests: every tool, every key, every option ---------- */
+
+const TOOLS = [
+  { tool: scalePositions, group: 'Lead', acts: [['key', 7], ['other', '']] },
+  { tool: connectPositions, group: 'Lead', acts: [['play', ''], ['other', '']] },
+  { tool: techniques, group: 'Lead', acts: [] },
+  { tool: soloTargets, group: 'Solo', acts: [] },
+  { tool: phrasePrompts, group: 'Solo', acts: [] },
+];
+
+function exercise(tool, settings, acts) {
+  const api = { log: vi.fn(), best: () => null, toast: vi.fn(), redraw: vi.fn(), setStep: vi.fn(), set: vi.fn() };
+  const rt = tool.build(settings, api);
+  const el = { clientWidth: 680, clientHeight: 440, innerHTML: '' };
+  expect(rt.length).toBeGreaterThan(0);
+  const steps = [...new Set([0, 1, 2, 3, 5, Math.floor(rt.length / 2), rt.length - 1].filter(i => i < rt.length))];
+  for (const i of steps) {
+    for (const live of [true, false]) {
+      el.innerHTML = '';
+      rt.draw(el, i, live);
+      expect(el.innerHTML.length).toBeGreaterThan(200);
+      expect(el.innerHTML).toContain('<svg');
+      expect(el.innerHTML).not.toMatch(/NaN|undefined|—/);
+    }
+    const now = rt.now(i);
+    if (now) for (const v of [now.big, now.line, now.sub]) expect(String(v ?? '')).not.toMatch(/NaN|undefined|—/);
+    const strip = rt.strip?.(i) ?? [];
+    for (const c of strip) { expect(c.step).toBeGreaterThanOrEqual(0); expect(c.step).toBeLessThan(rt.length); }
+    const ev = { time: 0, sub: 0, beat: 0, bar: i, tick: i, bpm: 70 };
+    rt.sound?.(i, ev);
+    rt.sound?.(i, { time: undefined, sub: 0, beat: 0, bar: 0, tick: i }); // a tap on a step button
+    rt.onTick?.(ev);
+  }
+  rt.tap?.(60);
+  for (const [name, value] of acts) {
+    rt.act(name, value, null);
+    rt.draw(el, 0, false);
+    expect(el.innerHTML).toContain('<svg');
+    expect(rt.now(0)).toBeTruthy();
+  }
+  rt.destroy?.();
+  expect(String(rt.heading)).not.toMatch(/NaN|undefined|—/);
+  for (const [, t] of rt.legend || []) expect(t).not.toMatch(/NaN|undefined|—/);
+  return rt;
+}
+
+describe.each(TOOLS)('$tool.id', ({ tool, group, acts }) => {
+  const base = { ...tool.defaults, bpm: 70, sound: true, auto: false };
+
+  it('meets the tool contract', () => {
+    expect(['Drills', 'Chords', 'Scales', 'Songs', 'Lead', 'Solo']).toContain(tool.group);
+    expect(tool.title).toBeTruthy();
+    expect(tool.blurb).toBeTruthy();
+    expect(tool.tips.length).toBeGreaterThan(0);
+    for (const t of [tool.title, tool.blurb, ...tool.tips]) expect(t).not.toMatch(/—|→/);
+    if (tool.mode !== 'explore') {
+      expect(tool.pace(base, 70)).toBeGreaterThan(0);
+      expect(tool.paceUnit).toBeTruthy();
+      expect(tool.describe(base)).not.toMatch(/NaN|undefined|—/);
+      expect([1, 2, 3, 4]).toContain(tool.subdiv(base));
+    }
+  });
+
+  // 7 short controls were measured to fit the side panel at 1024x768.
+  it('never shows more than 7 controls, and each setting has a default', () => {
+    for (const key of ALL_KEYS) {
+      const controls = tool.controls({ ...base, key });
+      expect(controls.filter(c => c.type !== 'note').length).toBeLessThanOrEqual(7);
+      for (const c of controls) {
+        if (c.key && c.key !== 'sound') expect(tool.defaults).toHaveProperty(c.key);
+        if (c.options) expect(c.options.map(o => String(o[0]))).toContain(String({ ...base, key }[c.key]));
+        if (c.label) expect(c.label).not.toMatch(/—|→/);
+      }
+    }
+  });
+
+  it('draws and plays in all 12 keys with every option of every control', () => {
+    for (const key of ALL_KEYS) {
+      const s0 = 'key' in tool.defaults ? { ...base, key } : base;
+      exercise(tool, s0, acts);
+      exercise(tool, { ...s0, sound: false }, acts);
+      for (const c of tool.controls(s0)) {
+        if (c.type === 'toggle') { exercise(tool, { ...s0, [c.key]: !s0[c.key] }, acts); continue; }
+        if (!c.options) continue;
+        for (const [value] of c.options) {
+          const s = { ...s0, [c.key]: value };
+          // The controls shown can depend on the settings, so walk those too.
+          const changed = tool.controls(s).map(x => x.key).join() !== tool.controls(s0).map(x => x.key).join() || tool.id === 'techniques';
+          if (changed) for (const c2 of tool.controls(s)) if (c2.options && c2.key !== c.key) {
+            for (const [v2] of c2.options) exercise(tool, { ...s, [c2.key]: v2 }, acts);
+          }
+          exercise(tool, s, acts);
+          if (tool.describe) expect(tool.describe(s)).not.toMatch(/NaN|undefined|—/);
+          if (tool.subdiv) expect(tool.pace(s, 70)).toBe(70 * (tool.paceUnit === 'BPM' ? 1 : tool.subdiv(s)));
+        }
+      }
+      if (!('key' in tool.defaults)) break;
+    }
+  });
+
+  it('copes with settings saved by an older version', () => {
+    exercise(tool, { ...base, key: 99, scale: 'gone', pos: 'Z', pair: 9, prog: 99, technique: 'gone', fret: 40, string: 9, bars: 3, show: 'x', label: 'x' }, acts);
+  });
+});
+
+describe('scale positions key row', () => {
+  it('picks a key through api.set and is hidden while playing', () => {
+    const set = vi.fn();
+    const rt = scalePositions.build({ ...scalePositions.defaults, bpm: 70, sound: true }, { set });
+    const el = { clientWidth: 680, clientHeight: 440, innerHTML: '' };
+    rt.draw(el, 0, false);
+    expect(el.innerHTML.match(/data-tool="key"/g)).toHaveLength(12);
+    rt.draw(el, 0, true);
+    expect(el.innerHTML).not.toContain('data-tool="key"');
+    expect(rt.act('key', 9)).toBe(false);
+    expect(set).toHaveBeenCalledWith('key', 9);
+  });
+});
+
+describe('connect positions playback', () => {
+  it('walks the path one note at a time and stops at the end', () => {
+    vi.useFakeTimers();
+    const redraw = vi.fn();
+    const rt = connectPositions.build({ ...connectPositions.defaults }, { redraw });
+    const d = connectData(0, 'majpent', 0);
+    const idle = rt.now(0);
+    expect(idle.line).toMatch(/^Shared notes: /);
+    rt.act('play', '');
+    vi.advanceTimersByTime(300 * (d.path.length - 1) + 10);
+    expect(pluck.mock.calls.map(c => c[0])).toEqual(d.path.map(n => n.midi));
+    vi.advanceTimersByTime(400);
+    expect(rt.now(0)).toEqual(idle);
+    expect(pluck).toHaveBeenCalledTimes(d.path.length);
+    rt.act('play', '');
+    rt.destroy();
+    vi.advanceTimersByTime(5000);
+    expect(pluck).toHaveBeenCalledTimes(d.path.length + 1);
+    vi.useRealTimers();
+  });
+});

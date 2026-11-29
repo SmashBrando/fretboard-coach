@@ -1,0 +1,4 @@
+/* Power chords: the next chord's name above its small chord box. */
+.power-chords-next { opacity: .8; }
+.power-chords-next b { display: block; font: 700 26px/1.1 var(--display); color: var(--ink); }
+.stage[data-mode="live"] .power-chords-next b { font-size: 46px; }

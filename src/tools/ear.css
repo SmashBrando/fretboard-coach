@@ -1,0 +1,28 @@
+/* Shared by the two ear tools (Major or minor, Name the interval). */
+
+.ear { height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; gap: 12px; padding: 4px 0 8px; }
+.ear-center { align-items: center; text-align: center; }
+.ear-msg { font: 600 clamp(24px, 4.4dvh, 34px)/1.2 var(--display); min-height: 2.4em; display: flex; align-items: center; }
+.ear-center .ear-msg { justify-content: center; min-height: 0; max-width: 28em; }
+.ear-good { color: var(--fifth); }
+.ear-bad { color: var(--root); }
+.ear-note { color: var(--muted); font-size: 18px; max-width: 40em; }
+.ear-score { font: 700 clamp(90px, 20dvh, 160px)/1 var(--display); color: var(--accent); letter-spacing: -0.02em; }
+.ear-score span { font-size: 0.26em; letter-spacing: 0; color: var(--muted); margin-left: 0.3em; }
+
+.ear-row { display: flex; gap: 12px; }
+.ear-play, .ear-next, .ear-go { min-height: 76px; padding: 0 36px; border-radius: 38px; font: 700 26px/1 var(--display); }
+.ear-play, .ear-go { border: 0; background: var(--accent); color: var(--on-accent, #1d1608); }
+.ear-play { flex: 1 1 0; }
+.ear-go { min-width: 280px; }
+.ear-next { flex: 1 1 0; border: 2px solid var(--line-strong, var(--line)); background: var(--panel2); color: var(--ink); }
+
+.ear-answers { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 10px; }
+.ear-answers button { min-height: clamp(76px, 14dvh, 120px); padding: 6px 4px; border-radius: 18px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.ear-answers b { font: 700 clamp(26px, 4.6dvh, 38px)/1 var(--display); }
+.ear-answers i { font-style: normal; font-size: 15px; color: var(--muted); }
+.ear-answers button:active { background: var(--panel2); }
+.ear-answers button:disabled { opacity: 0.45; cursor: default; }
+.ear-answers button.ear-is-right { opacity: 1; border-color: var(--fifth); background: var(--fifth); color: var(--bg); }
+.ear-answers button.ear-is-wrong { opacity: 1; border-color: var(--root); color: var(--root); }
+.ear-answers button.ear-is-right i { color: var(--bg); }

@@ -1,0 +1,4 @@
+/* Chord progressions: the next chord's name above its small chord box. */
+.chord-progressions-next { opacity: .8; }
+.chord-progressions-next b { display: block; font: 700 26px/1.1 var(--display); color: var(--ink); }
+.stage[data-mode="live"] .chord-progressions-next b { font-size: 46px; }

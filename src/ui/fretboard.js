@@ -1,0 +1,94 @@
+// SVG guitar neck, drawn to fill its container. Low E at the bottom, nut on the left.
+// Fret spacing is realistic (frets get closer together up the neck).
+//
+// fretboard(el, { dots, regions, from, to })
+//   dots:    [{ s, f, color, text, ring, big, small, op }]
+//   regions: [{ from, to, label, color }]   highlighted fret ranges
+//   from/to: the frets to show. Leave out for the whole neck.
+//   hit:     true makes every string and fret tappable. Each spot carries
+//            data-tool="fret" data-v="<string>:<fret>", which the stage passes to rt.act.
+
+import { COL, MAXF, OPEN } from '../core/theory.js';
+
+const fpos = f => 1 - Math.pow(2, -f / 12);
+
+export function fretboard(el, { dots = [], regions = [], from = 0, to = MAXF, hit = false } = {}) {
+  const W = el.clientWidth || 800;
+  const H = el.clientHeight || 300;
+  from = Math.max(0, from);
+  to = Math.min(MAXF, Math.max(to, from + 3));
+  const left = from === 0 ? 0 : from - 1; // fret wire at the left edge
+  const showNut = left === 0;
+
+  const padT = 30, padB = 34, padR = 14;
+  const sw = Math.max(18, Math.min((H - padT - padB) / 5.9, 78));
+  const openW = showNut ? Math.min(60, sw * 1.15) : 10;
+  const padL = 10 + openW;
+  const L = W - padL - padR;
+  const span = fpos(to) - fpos(left);
+  const x = f => padL + ((fpos(f) - fpos(left)) / span) * L;
+  const neckH = sw * 5;
+  const top = padT + (H - padT - padB - neckH) / 2;
+  const y = s => top + (5 - s) * sw;
+  const xc = f => (f === 0 ? padL - openW / 2 : (x(f - 1) + x(f)) / 2);
+  const cell = f => (f === 0 ? openW : x(f) - x(f - 1));
+  const y0 = top - sw * 0.5, y1 = top + neckH + sw * 0.5;
+  const r = sw * 0.46;
+  const labelSize = Math.max(13, Math.min(20, sw * 0.36));
+
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Guitar neck">
+  <defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#41291a"/><stop offset=".5" stop-color="#50331f"/><stop offset="1" stop-color="#3b2517"/></linearGradient></defs>`;
+  o += `<rect x="${x(left)}" y="${y0}" width="${x(to) - x(left)}" height="${y1 - y0}" fill="url(#wood)" rx="5"/>`;
+
+  for (const g of regions) {
+    const a = Math.max(left, g.from === 0 ? 0 : g.from - 1), b = Math.min(to, g.to);
+    if (b <= a && g.from !== 0) continue;
+    // The outline sits a little outside the fret wires at each end, so it does not hide them.
+    const out = 7;
+    const x0 = Math.max(1, (g.from === 0 && showNut ? padL - openW : x(a)) - out);
+    const x1 = Math.min(W - 1, x(b) + out);
+    o += `<rect x="${x0}" y="${y0 - 4}" width="${x1 - x0}" height="${y1 - y0 + 8}" fill="${g.color}" fill-opacity=".12" stroke="${g.color}" stroke-opacity=".75" stroke-width="2" rx="8"/>`;
+    if (g.label) o += `<text x="${(x0 + x1) / 2}" y="${y0 - 11}" text-anchor="middle" font-size="${labelSize}" font-weight="700" fill="${g.color}">${g.label}</text>`;
+  }
+
+  const inlay = (f, cy) => `<circle cx="${xc(f)}" cy="${cy}" r="${sw * 0.13}" fill="#e6dcc6" fill-opacity=".32"/>`;
+  const mid = (y(2) + y(3)) / 2;
+  for (const f of [3, 5, 7, 9, 15]) if (f > left && f <= to) o += inlay(f, mid);
+  if (12 > left && 12 <= to) o += inlay(12, (y(1) + y(2)) / 2) + inlay(12, (y(3) + y(4)) / 2);
+
+  for (let f = left + (showNut ? 1 : 0); f <= to; f++) o += `<line x1="${x(f)}" y1="${y0}" x2="${x(f)}" y2="${y1}" stroke="#c4bdb0" stroke-width="2.5"/>`;
+  if (showNut) o += `<line x1="${x(0)}" y1="${y0}" x2="${x(0)}" y2="${y1}" stroke="#f2ecdc" stroke-width="7"/>`;
+  for (let s = 0; s < 6; s++) o += `<line x1="${showNut ? padL - openW : x(left)}" y1="${y(s)}" x2="${x(to)}" y2="${y(s)}" stroke="#ded6c4" stroke-opacity=".85" stroke-width="${(3.2 - s * 0.4).toFixed(2)}"/>`;
+
+  // Fret numbers: every fret when zoomed in, landmarks only on the whole neck.
+  const zoomed = to - left <= 9;
+  for (let f = left + 1; f <= to; f++) {
+    if (!zoomed && ![3, 5, 7, 9, 12, 15].includes(f)) continue;
+    o += `<text x="${xc(f)}" y="${y1 + labelSize + 8}" text-anchor="middle" font-size="${labelSize}" fill="#9db3a8" font-weight="600">${f}</text>`;
+  }
+
+  if (hit) {
+    for (let s = 0; s < 6; s++) for (let f = showNut ? 0 : left + 1; f <= to; f++) {
+      const x0 = f === 0 ? padL - openW : x(f - 1);
+      o += `<rect data-tool="fret" data-v="${s}:${f}" x="${x0}" y="${y(s) - sw / 2}" width="${cell(f)}" height="${sw}" fill="transparent" style="cursor:pointer"/>`;
+    }
+  }
+
+  for (const d of dots) {
+    if (d.f !== 0 && (d.f <= left || d.f > to)) continue;
+    if (d.f === 0 && !showNut) continue;
+    const cx = xc(d.f), cy = y(d.s);
+    let rr = Math.min(r, cell(d.f) * 0.46);
+    if (d.small) rr *= 0.8;
+    if (d.big) rr *= 1.2;
+    const t = String(d.text ?? '');
+    const fs = Math.max(10, rr * (t.length > 2 ? 0.72 : t.length > 1 ? 0.9 : 1.05));
+    const dark = d.color === COL.other || d.color === COL.ring;
+    o += `<g opacity="${d.op ?? 1}" ${hit ? 'style="pointer-events:none"' : `data-midi="${OPEN[d.s] + d.f}"`}>`;
+    if (d.big) o += `<circle cx="${cx}" cy="${cy}" r="${rr + sw * 0.2}" fill="${COL.ring}" fill-opacity=".28"/>`;
+    if (d.ring) o += `<circle cx="${cx}" cy="${cy}" r="${rr + 4}" fill="none" stroke="${COL.ring}" stroke-width="4"/>`;
+    o += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${d.color}" stroke="#10201c" stroke-width="1.5"/>`;
+    o += `<text x="${cx}" y="${cy + fs * 0.35}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${dark ? '#2a2118' : '#fff'}">${t}</text></g>`;
+  }
+  el.innerHTML = o + '</svg>';
+}

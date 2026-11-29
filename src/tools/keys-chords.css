@@ -1,0 +1,20 @@
+/* Keys and chords. One line of intro, a row of seven chords, then the neck beside the explanation. */
+
+.keys-chords { display: grid; gap: 8px; height: 100%; min-width: 0; }
+.keys-chords-intro { font-size: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.keys-chords-cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.keys-chords-cells button { min-width: 0; border-radius: 14px; border: 2px solid transparent; background: var(--panel); display: grid; grid-template-rows: auto auto auto 22px; align-content: center; justify-items: center; line-height: 1.15; padding: 4px 0; }
+.keys-chords-cells i { font-style: normal; font-size: 13px; font-weight: 600; color: var(--muted); }
+.keys-chords-cells b { font: 700 24px/1.1 var(--display); }
+.keys-chords-cells em { font-style: normal; font-size: 13px; color: var(--muted); }
+.keys-chords-cells span { align-self: end; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 9px; color: #fff; }
+.keys-chords-cells .kc-root { background: var(--root); }
+.keys-chords-cells .kc-3rd { background: var(--third); }
+.keys-chords-cells .kc-5th { background: var(--fifth); color: var(--on-accent); }
+.keys-chords-cells .on { background: var(--panel2); border-color: var(--accent); }
+.keys-chords-low { display: grid; gap: 10px; min-height: 0; }
+.keys-chords-neck { min-width: 0; overflow: hidden; }
+.keys-chords-text { min-width: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 9px; padding: 10px 16px; border-radius: 16px; background: var(--panel); font-size: 15.5px; line-height: 1.36; }
+.keys-chords-text h2 { font: 600 16px/1.25 var(--body); color: var(--muted); }
+.keys-chords-text h2 b { font: 700 32px/1 var(--display); color: var(--ink); margin-right: 8px; }
+.keys-chords-text p b { color: var(--accent); }

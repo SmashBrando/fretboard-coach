@@ -1,0 +1,25 @@
+/* Strumming patterns. --strumming-a is the arrow height, set by the tool from the space it has. */
+.strumming { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+.strumming-head { display: flex; align-items: baseline; gap: 24px; min-height: 44px; color: var(--muted); font-size: 17px; }
+.strumming-word { font: 700 100px/1 var(--display); letter-spacing: -0.02em; min-width: 3.1em; }
+.stage[data-mode="live"] .strumming-head { min-height: 110px; font-size: 34px; font-weight: 600; }
+
+.strumming-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; min-height: 0; }
+.strumming-slot { min-height: 44px; min-width: 0; padding: 6px 0; display: grid; align-content: center; justify-items: center; gap: 4px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.strumming-slot.strumming-beat { background: var(--panel2); }
+.strumming-slot svg { display: block; height: var(--strumming-a); width: calc(var(--strumming-a) * 0.6); }
+.strumming-count { font: 700 calc(var(--strumming-a) * 0.45)/1 var(--display); }
+.strumming-name { font-size: 15px; color: var(--muted); }
+.stage[data-mode="live"] .strumming-name { display: none; }
+
+.strumming-down { color: var(--third); }
+.strumming-up { color: var(--fifth); }
+.strumming-mute { color: var(--root); }
+.strumming-miss { color: var(--muted); }
+.strumming-slot.strumming-miss svg { opacity: .28; }
+.strumming-slot .strumming-count { color: var(--ink); }
+.strumming-slot.strumming-miss .strumming-count { color: var(--muted); }
+
+.strumming-slot.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.strumming-slot.on .strumming-count { color: var(--on-accent); }
+.strumming-slot.on.strumming-miss svg { opacity: .4; }

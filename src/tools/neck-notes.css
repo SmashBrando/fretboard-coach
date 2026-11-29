@@ -1,0 +1,27 @@
+/* Notes on the neck. Learn: neck and explanation. Quiz: score, neck, answer buttons, feedback. */
+
+.neck-notes { display: grid; gap: 8px; height: 100%; min-width: 0; }
+.neck-notes-neck { min-width: 0; overflow: hidden; }
+.neck-notes-info { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 6px 16px; border-radius: 16px; background: var(--panel); overflow: hidden; font-size: 15px; line-height: 1.33; }
+.neck-notes-info b { color: var(--accent); }
+
+.neck-notes-top { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.neck-notes-status { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 14px; }
+.neck-notes-status > b { font: 700 56px/1 var(--display); color: var(--accent); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; min-width: 1.2em; }
+.neck-notes-meter { flex: 1 1 0; min-width: 0; display: grid; gap: 6px; color: var(--muted); font-size: 16px; line-height: 1.25; }
+.neck-notes-meter .strong { color: var(--ink); font-size: 19px; font-weight: 600; }
+.neck-notes-bar { height: 10px; border-radius: 5px; background: var(--panel2); overflow: hidden; }
+.neck-notes-bar i { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left center; animation: neck-notes-run linear both; }
+@keyframes neck-notes-run { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.neck-notes-go { flex: none; min-width: 150px; height: 60px; border: 0; border-radius: 30px; background: var(--accent); color: var(--on-accent); font: 700 22px/1 var(--display); }
+.neck-notes-go.quiet { background: none; border: 1px solid var(--line-strong); color: var(--ink); min-width: 110px; }
+
+.neck-notes-answers { display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); gap: 6px; }
+.neck-notes-answers button { min-width: 0; padding: 0; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--panel2); display: grid; align-content: center; justify-items: center; line-height: 1.05; }
+.neck-notes-answers b { font: 700 26px/1 var(--display); }
+.neck-notes-answers span { font-size: 13px; color: var(--muted); }
+.neck-notes-answers button:disabled { opacity: .35; cursor: default; }
+.neck-notes-answers button:active { background: var(--accent); color: var(--on-accent); }
+.neck-notes-note { font-size: 17px; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 28px; }
+.neck-notes-note .ok { color: var(--fifth); font-weight: 600; }
+.neck-notes-note .no { color: var(--root); font-weight: 600; }

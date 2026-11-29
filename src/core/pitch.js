@@ -1,0 +1,86 @@
+// Pitch detection for the tuner. Pure functions, no DOM and no audio nodes.
+//
+// detectPitch uses YIN: for every candidate period it measures how different
+// the wave is from a copy of itself shifted by that period, picks the first
+// period where the difference is clearly small, then refines it between
+// samples with a parabola.
+
+import { OPEN, STR_SHORT, midiHz } from './theory.js';
+
+const MIN_HZ = 60; // below the low E (82.4 Hz), with room for a slack string
+const MAX_HZ = 1200;
+const MIN_RMS = 0.004; // quieter than this is treated as silence
+const THRESHOLD = 0.12; // first dip under this is taken as the period
+const MAX_UNCLEAR = 0.2; // if no dip gets this low, there is no clear pitch
+
+let scratch = new Float32Array(0);
+
+// Frequency in Hz of the clearest pitch in the samples, or null.
+export function detectPitch(samples, sampleRate) {
+  const n = samples.length;
+  if (!n || !sampleRate) return null;
+
+  let mean = 0;
+  for (let i = 0; i < n; i++) mean += samples[i];
+  mean /= n;
+  let power = 0;
+  for (let i = 0; i < n; i++) { const v = samples[i] - mean; power += v * v; }
+  if (!(Math.sqrt(power / n) >= MIN_RMS)) return null;
+
+  const tauMin = Math.max(2, Math.floor(sampleRate / MAX_HZ));
+  const tauMax = Math.min(Math.ceil(sampleRate / MIN_HZ), Math.floor(n / 2));
+  if (tauMax <= tauMin + 2) return null;
+  const w = n - tauMax; // samples compared at every shift
+
+  // Difference function, then the cumulative mean normalised version of it.
+  if (scratch.length < tauMax + 1) scratch = new Float32Array(tauMax + 1);
+  const d = scratch;
+  d[0] = 1;
+  let running = 0;
+  for (let tau = 1; tau <= tauMax; tau++) {
+    let sum = 0;
+    for (let j = 0; j < w; j++) { const diff = samples[j] - samples[j + tau]; sum += diff * diff; }
+    running += sum;
+    d[tau] = running > 0 ? (sum * tau) / running : 1;
+  }
+
+  // First dip under the threshold, followed down to its lowest point.
+  let tau = -1;
+  for (let t = tauMin; t < tauMax; t++) {
+    if (d[t] < THRESHOLD) {
+      while (t + 1 < tauMax && d[t + 1] < d[t]) t++;
+      tau = t;
+      break;
+    }
+  }
+  // Otherwise the deepest dip, if it is deep enough to trust.
+  if (tau < 0) {
+    let best = tauMin;
+    for (let t = tauMin + 1; t < tauMax; t++) if (d[t] < d[best]) best = t;
+    if (d[best] > MAX_UNCLEAR) return null;
+    tau = best;
+  }
+  if (tau <= tauMin || tau >= tauMax - 1) return null; // ran into the edge of the range, not a real dip
+
+  // Parabola through the dip and its two neighbours.
+  const a = d[tau - 1], b = d[tau], c = d[tau + 1];
+  const denom = a - 2 * b + c;
+  const shift = denom > 0 ? (a - c) / (2 * denom) : 0;
+  const hz = sampleRate / (tau + Math.max(-1, Math.min(1, shift)));
+  return hz >= MIN_HZ && hz <= MAX_HZ ? hz : null;
+}
+
+export const centsBetween = (hz, target) => 1200 * Math.log2(hz / target);
+
+// The open string closest to a frequency: { string (0 = low E), name, cents }.
+// cents is how far the frequency is from that string: negative is flat, positive is sharp.
+export function nearestString(hz) {
+  if (!(hz > 0)) return null;
+  let string = 0;
+  let cents = Infinity;
+  OPEN.forEach((midi, i) => {
+    const c = centsBetween(hz, midiHz(midi));
+    if (Math.abs(c) < Math.abs(cents)) { string = i; cents = c; }
+  });
+  return { string, name: STR_SHORT[string], cents };
+}

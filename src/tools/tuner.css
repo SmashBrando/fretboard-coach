@@ -1,0 +1,36 @@
+.tuner { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: clamp(8px, 2dvh, 20px); padding: 4px 0 8px; }
+
+.tuner-top { display: flex; align-items: center; gap: 16px; min-height: 56px; }
+.tuner-mic { flex: none; min-height: 56px; padding: 0 28px; border-radius: 28px; border: 0; background: var(--accent); color: var(--on-accent, #1d1608); font: 700 21px/1 var(--display); }
+.tuner[data-mic="on"] .tuner-mic, .tuner[data-mic="asking"] .tuner-mic { background: var(--panel2); color: var(--ink); border: 1px solid var(--line); }
+.tuner-msg { color: var(--ink); font-size: 16px; line-height: 1.3; background: var(--panel); border: 1px solid var(--root); border-radius: 12px; padding: 8px 14px; }
+
+.tuner-read { display: flex; align-items: center; justify-content: center; gap: clamp(20px, 4vw, 56px); min-height: 0; }
+.tuner-letter { font: 700 clamp(120px, 34dvh, 280px)/0.9 var(--display); color: var(--accent); min-width: 0.9em; text-align: center; letter-spacing: -0.03em; }
+.tuner-letter:empty { display: none; }
+.tuner-words { min-width: 0; }
+.tuner-advice { font: 700 clamp(40px, 8dvh, 72px)/1.05 var(--display); color: var(--accent); }
+.tuner-advice:empty, .tuner-string:empty { display: none; }
+.tuner-cents { font: 600 clamp(24px, 4.4dvh, 36px)/1.2 var(--display); }
+.tuner-string { color: var(--muted); font-size: 19px; }
+.tuner[data-state="none"] .tuner-cents { color: var(--muted); text-align: center; }
+.tuner[data-state="ok"] .tuner-letter, .tuner[data-state="ok"] .tuner-advice, .tuner[data-state="ok"] .tuner-cents { color: var(--fifth); }
+
+.tuner-meter { display: flex; align-items: center; gap: 14px; }
+.tuner-end { flex: none; width: 52px; color: var(--muted); font-size: 16px; font-weight: 600; text-align: center; }
+.tuner-track { position: relative; flex: 1 1 0; height: clamp(56px, 10dvh, 84px); border-radius: 16px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.tuner-zone { position: absolute; top: 0; bottom: 0; background: var(--fifth); opacity: 0.28; }
+.tuner[data-state="ok"] .tuner-zone { opacity: 0.5; }
+.tuner-tick { position: absolute; top: 34%; bottom: 34%; width: 2px; margin-left: -1px; background: var(--line-strong, var(--line)); }
+.tuner-tick.mid { top: 0; bottom: 0; background: var(--fifth); }
+.tuner-marker { position: absolute; top: 6px; bottom: 6px; width: 12px; margin-left: -6px; border-radius: 6px; background: var(--accent); transition: left 0.09s linear; }
+.tuner[data-state="ok"] .tuner-marker { background: var(--fifth); }
+
+.tuner-refs { display: grid; grid-template-columns: auto repeat(6, minmax(0, 1fr)); gap: 10px; align-items: center; }
+.tuner-refs p { color: var(--muted); font-size: 16px; font-weight: 500; padding-right: 6px; }
+.tuner-refs button { min-height: clamp(60px, 10dvh, 76px); border-radius: 16px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.tuner-refs b { font: 700 28px/1 var(--display); }
+.tuner-refs i { font-style: normal; font-size: 14px; color: var(--muted); }
+.tuner-refs button:active { background: var(--panel2); }
+.tuner-refs button.on { border-color: var(--accent); }
+.tuner[data-state="ok"] .tuner-refs button.on { border-color: var(--fifth); }

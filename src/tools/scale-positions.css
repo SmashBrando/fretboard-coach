@@ -1,0 +1,5 @@
+/* Scale positions: the row of key buttons above the neck in setup. */
+
+.scale-positions-keys { display: flex; gap: 4px; height: 46px; margin-bottom: 8px; background: var(--panel2); border-radius: 12px; padding: 1px; }
+.scale-positions-keys button { flex: 1 1 0; min-width: 0; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); font-weight: 600; font-size: 16px; }
+.scale-positions-keys button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
