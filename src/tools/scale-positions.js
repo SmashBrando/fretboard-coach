@@ -36,18 +36,20 @@ export default {
   tips: [
     'Pick the key from the row above the neck, then the scale and position at the side.',
     'Play one note per click, slowly. Speed comes later.',
-    'End on the chord is a habit worth building: go up the scale, come back down to the root, then strum the chord and let it ring for a bar. It teaches your ear that the scale and the chord belong together.',
+    'End on the chord is a habit worth building: go up the scale, come back down to the root, take the four clicks of space to get your fingers on the chord, then strum it and let it ring for a bar. It teaches your ear that the scale and the chord belong together.',
     'Switch the dots to Intervals and say each one as you play it.',
     'Show on dots can be switched to Fingers: 1 index, 2 middle, 3 ring, 4 little finger, 0 for an open string. It is a good starting fingering. If your instructor shows you another, use theirs.',
     'In Fingers, the line under the neck says which fret your first finger sits at. A note one fret outside your four fingers is a small stretch.',
-    'When one position is easy, move to the next one up the neck.',
+    'Positions are listed in CAGED order: C, A, G, E, D. The frets beside each one tell you where it sits for the key you picked.',
+    'When one position is easy, move to the next one in the list.',
     'Pentatonic is the easiest scale to start with: 5 notes and almost nothing sounds wrong.',
   ],
 
   build(s, api) {
     const key = mod(+s.key || 0);
     const { sc, sroot, pv, g, notes } = scaleInPosition(key, s.scale, s.pos, s.rootToRoot);
-    // With "End on the chord": up, back down to the bottom note, then the chord held for one bar.
+    // With "End on the chord": up, back down to the bottom note, one bar to get the hand
+    // to the chord (its shape is already on screen), then the chord strummed and held for a bar.
     const minor = sc.ints.includes(3);
     const chord = s.endChord === false ? null : (() => {
       const v = minor ? pickVoicing({ root: sroot, q: 'min' }, pv.min === 0 ? 'open' : Math.round((pv.min + pv.max) / 2)) : pv;
@@ -55,7 +57,9 @@ export default {
     })();
     const hold = 4 * (+s.subdiv || 1);
     const seq = chord
-      ? [...upDown(notes), { ...notes[0], order: 0 }, ...Array.from({ length: hold }, (_, k) => ({ chord: true, first: k === 0, order: -1 }))]
+      ? [...upDown(notes), { ...notes[0], order: 0 },
+        ...Array.from({ length: hold }, (_, k) => ({ chord: true, ready: 4 - Math.floor(k / (hold / 4)), order: -1 })),
+        ...Array.from({ length: hold }, (_, k) => ({ chord: true, first: k === 0, order: -1 }))]
       : upDown(notes);
     const chordAt = seq.findIndex(x => x.chord);
     const name = scaleLabel(key, s.scale);
@@ -102,6 +106,7 @@ export default {
       },
       now(i) {
         const n = seq[i];
+        if (n.ready) return { big: chord.name, line: `Get your fingers on ${chord.name}. Strum it in ${n.ready}.`, sub: 'One bar to get there. No need to play.' };
         if (n.chord) return { big: chord.name, line: `End on the chord. Strum ${chord.name} and let it ring.`, sub: 'The scale starts again after this bar.' };
         const what = n.iv === 0 ? 'Root' : sc.blue === n.iv ? `Blue note ${INT[n.iv]}` : `Scale note ${INT[n.iv]}`;
         const g = fingerAt(fingers, n, hand);

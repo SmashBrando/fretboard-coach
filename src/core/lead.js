@@ -22,8 +22,8 @@ export const scaleRoot = (key, id) => mod(key + scaleOf(id).rel);
 export const scaleLabel = (key, id) => `${noteName(scaleRoot(key, id), key)} ${SCALE_SHORT[id] || scaleOf(id).name.toLowerCase()}`;
 export const scaleOptions = () => Object.entries(SCALES).map(([k, v]) => [k, v.name]);
 
-// The five CAGED shape areas of a key, low to high, as select options.
-export const posOptions = key => keyShapes(key).map(v => { const r = regionOf(v); return [v.shape, `${v.shape} shape area, frets ${r.from} to ${r.to}`]; });
+// The five CAGED shape areas of a key as select options, always in the order C, A, G, E, D.
+export const posOptions = key => keyShapes(key).sort((a, b) => 'CAGED'.indexOf(a.shape) - 'CAGED'.indexOf(b.shape)).map(v => { const r = regionOf(v); return [v.shape, `${v.shape} shape area, frets ${r.from} to ${r.to}`]; });
 
 // One scale in one shape area: { sc, sroot, pv, g, notes } with notes rising in pitch.
 export function scaleInPosition(key, scaleId, pos, rootToRoot = false) {
