@@ -77,9 +77,11 @@ export const soloLegend = (ctx, show, label) => [
   ...(label === 'finger' ? [[null, ctx.fingers ? `Numbers are fingers, first finger at fret ${ctx.hand}` : 'Pick one position to see fingers']] : []),
 ];
 
-// The backing: one strum of the chord, low to high.
-export function strumChord(chord, time) {
-  if (chord && chord.midis.length) strum(chord.midis, time);
+// The backing: a full strum on beat 1, then a lighter strum of the top strings on the other beats.
+export function strumChord(chord, time, beat = 0) {
+  if (!chord || !chord.midis.length) return;
+  if (beat === 0) strum(chord.midis, time);
+  else strum(chord.midis.slice(-4), time, 0.12);
 }
 
 /* ---------- phrase prompts ---------- */

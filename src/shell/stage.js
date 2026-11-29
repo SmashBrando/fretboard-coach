@@ -83,6 +83,7 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     <aside class="panel" id="panel"></aside>
     ${timed ? `<footer class="transport">
       <button type="button" class="start" data-act="start">Start</button>
+      <button type="button" class="ghost tap clickonly" data-act="click" title="Run the metronome and play along. The screen stays still.">Click only</button>
       <div class="tempo">
         <button type="button" class="round" data-act="bpm" data-v="-1" aria-label="Slower">&minus;</button>
         <div class="bpm"><b id="bpm"></b><span id="bpmNote">BPM</span></div>
@@ -111,6 +112,8 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
   /* ---------- drawing ---------- */
 
   const live = () => mode === 'count' || mode === 'playing';
+  // Click only: the metronome runs and the screen stays still, so you can play along your own way.
+  let free = false;
   const beatsPerBar = () => (tool.beats ? tool.beats(s) : 4);
   const subdiv = () => (tool.subdiv ? tool.subdiv(s) : 1);
 
@@ -162,16 +165,16 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
       if (mode !== 'count') {
         $('nowBig').textContent = now.big ?? '';
         $('nowBig').style.color = now.color || '';
-        $('nowLine').textContent = now.line || '';
+        $('nowLine').textContent = free && live() ? 'Click only. Play along at your own pace.' : now.line || '';
       }
-      $('nowSub').textContent = now.sub || '';
+      $('nowSub').textContent = free && live() ? 'The screen is not following you.' : now.sub || '';
       $('nowAside').innerHTML = now.aside || '';
     }
     const cells = (rt.strip && rt.strip(idx)) || [];
     $('strip').hidden = !cells.length;
     $('strip').innerHTML = cells.map(c =>
       `<button type="button" data-step="${c.step}" class="${c.on ? 'on' : ''} ${c.root ? 'root' : ''}" ${c.color ? `style="--c:${c.color}"` : ''}><i>${c.top ?? ''}</i><b>${c.main}</b>${c.bottom ? `<em>${c.bottom}</em>` : ''}</button>`).join('');
-    rt.draw(neck, idx, live());
+    rt.draw(neck, idx, live() && !free);
   }
 
   function drawStatus() {
@@ -181,9 +184,7 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     if (live()) {
       t = 'Tap anywhere to stop';
       if (auto) t += clock.bpm >= s.autoMax ? `. Target ${s.autoMax} BPM reached` : `. Adding ${s.autoInc} BPM every ${s.autoBars === 1 ? 'bar' : `${s.autoBars} bars`} up to ${s.autoMax}`;
-    } else if (auto) {
-      t = `Speeds up by ${s.autoInc} BPM every ${s.autoBars === 1 ? 'bar' : `${s.autoBars} bars`}, up to ${s.autoMax}`;
-    }
+    } // Before starting, the side panel already says how the speed-up is set.
     $('status').textContent = t;
   }
 
@@ -200,26 +201,31 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
 
   const stepAt = ev => (rt.stepOn === 'bar' ? Math.floor(ev.bar / (rt.barsPerStep || 1)) : rt.stepOn === 'beat' ? Math.floor(ev.tick / subdiv()) : ev.tick) % rt.length;
 
-  function start() {
+  function start(clickOnly = false) {
     ensureAudio();
+    free = clickOnly;
     idx = 0;
-    setMode('count');
-    $('now').hidden = false;
-    $('nowBig').style.color = '';
-    $('nowLine').textContent = 'Get ready';
-    $('nowBig').textContent = '';
-    drawStep();
-    $('now').hidden = false;
+    setMode(free ? 'playing' : 'count');
+    if (free) drawStep();
+    else {
+      $('now').hidden = false;
+      $('nowBig').style.color = '';
+      $('nowLine').textContent = 'Get ready';
+      $('nowBig').textContent = '';
+      drawStep();
+      $('now').hidden = false;
+    }
     keepAwake(true);
     clock.start({
       bpm: s.bpm,
       subdiv: subdiv(),
       beats: beatsPerBar(),
-      countInBars: app.countInBars,
+      countInBars: free ? 0 : app.countInBars,
       auto: s.auto && !tool.noAuto ? { inc: s.autoInc, bars: s.autoBars, max: s.autoMax } : null,
-      clickOn: app.clickOn,
+      clickOn: free || app.clickOn,
       onSchedule(ev) {
-        if (!rt.sound) return;
+        if (free || !rt.sound) return;
+        if (rt.soundOn === 'beat') { if (ev.sub === 0) rt.sound(stepAt(ev), ev); return; }
         if (rt.stepOn === 'bar' && !(ev.sub === 0 && ev.beat === 0 && ev.bar % (rt.barsPerStep || 1) === 0)) return;
         if (rt.stepOn === 'beat' && ev.sub !== 0) return;
         rt.sound(stepAt(ev), ev);
@@ -234,6 +240,10 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
       if (ev.sub === 0) $('nowBig').textContent = ev.beat + 1;
       return;
     }
+    if (free) {
+      if (+$('bpm').textContent !== ev.bpm) { drawTempo(ev.bpm); drawStatus(); }
+      return;
+    }
     const first = mode === 'count';
     if (first) setMode('playing');
     const next = stepAt(ev);
@@ -244,6 +254,8 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
 
   function stop() {
     const result = clock.stop();
+    const wasFree = free;
+    free = false;
     keepAwake(false);
     drawTempo(s.bpm);
     if (!result || result.seconds < MIN_SECONDS) {
@@ -255,7 +267,7 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     const before = toolStats(data.log, tool.id).best;
     lastRun = addRun({
       toolId: tool.id,
-      label: tool.describe ? tool.describe(s) : tool.title,
+      label: (tool.describe ? tool.describe(s) : tool.title) + (wasFree ? ', click only' : ''),
       settings: { ...s },
       startBpm: s.bpm,
       bpm: result.topBpm,
@@ -263,7 +275,7 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
       pace: tool.pace ? tool.pace(s, result.topBpm) : result.topBpm,
       seconds: Math.round(result.seconds),
     });
-    if (tool.track === 'time') {
+    if (tool.track === 'time' || wasFree) {
       toast(`Logged ${fmtDuration(lastRun.seconds)} of practice.`);
       setMode('setup');
       drawStep();
@@ -333,6 +345,7 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     if (t.dataset.midi) { ensureAudio(); if (rt.tap) rt.tap(+t.dataset.midi); return; }
     switch (t.dataset.act) {
       case 'start': start(); break;
+      case 'click': start(true); break;
       case 'bpm': setBpm(s.bpm + +t.dataset.v * app.bpmStep); break;
       case 'rate': updateRun(lastRun.id, { clean: t.dataset.v === 'true' }); toast(t.dataset.v === 'true' ? 'Logged as clean.' : 'Logged as not clean yet.'); setMode('setup'); break;
       case 'later': toast('Logged. You can rate it later in History.'); setMode('setup'); break;

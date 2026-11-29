@@ -4,7 +4,7 @@ A personal guitar practice app. One student (the owner) uses it to follow lesson
 
 ## How it is used
 - iPad in landscape in front of the player, guitar in hands. A laptop is the second target. Phones are not designed for.
-- The player taps Start, then does not touch the screen again until they stop.
+- The player taps Start, then does not touch the screen again until they stop. Every timed tool also has "Click only" beside Start: the metronome runs with no count-in, the screen stays still and nothing is played for them. It is logged as practice time, never asked "was it clean".
 - No page scrolling. Every screen fills the window exactly. If a tool has too many settings, they go in the side panel or a popover, never further down the page.
 
 ## Run it
@@ -53,6 +53,7 @@ Tool object:
   - `draw(el, i, live)`: draw step `i` into the main area. `live` is true during count-in and playing. Usually calls `fretboard(el, {...})`, but may set any HTML. It is called again whenever the window resizes, so it must be cheap and must not keep state in the DOM.
   - `now(i)`: `{ big, line, sub, color, aside }` for the readout above the main area, or `null` to hide it.
   - `strip(i)`: `[{ top, main, bottom, on, root, color, step }]` for the row of step buttons, or `[]`.
+  - `soundOn: 'beat'`: call `sound` on every beat even when steps are bars (used for the strummed backing).
   - `sound(i, ev)`: schedule this step's sound at `ev.time` (use `pluck`, `strum`, `chuck`, `tone` from `core/audio.js`). `ev` also has `sub`, `beat`, `bar`, `tick`, `bpm`.
   - `tap(midi)`: a dot on the neck was tapped in setup.
   - `act(name, value, element)`: an element with `data-tool="name" data-v="value"` was tapped. The stage redraws afterwards unless this returns `false`. `fretboard(el, { hit: true })` makes every fret tappable as `data-tool="fret" data-v="string:fret"`.
@@ -72,6 +73,7 @@ Every run of 10 seconds or more is saved when it stops: time, tool, settings, st
 - Playing state text must be readable from behind a guitar. Setup controls are at least 44px tall.
 - A dropdown always opens on its first option unless the owner has chosen something (the stage enforces this), so put the most sensible starting choice first in the list.
 - Default to 1 note per click on any timed tool.
+- Changes go live by pushing to `main` (Cloudflare builds and deploys it). The owner wants a commit and push at the end of each batch of edits, once tests and the build pass.
 - Copy style: plain, beginner-friendly, no em dashes.
 - Escape anything typed by the user or read from a backup file (`esc` in `ui/dom.js`).
 - Do not hardcode copyrighted song riffs or melodies. Songs come from user-uploaded tabs (Guitar Pro or text). Chord-name progressions are fine.

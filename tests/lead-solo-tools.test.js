@@ -361,3 +361,33 @@ describe('connect positions playback', () => {
     vi.useRealTimers();
   });
 });
+
+describe('ending a scale on the chord', () => {
+  const base = { ...scalePositions.defaults, bpm: 70, sound: true, scale: 'major' };
+  it('goes up, back down to the bottom note, then holds the chord for a bar', () => {
+    const rt = scalePositions.build({ ...base, endChord: true }, {});
+    const plain = scalePositions.build({ ...base, endChord: false }, {});
+    expect(rt.length).toBe(plain.length + 1 + 4);
+    expect(rt.now(rt.length - 4).line).toContain('End on the chord. Strum C');
+    expect(rt.now(rt.length - 5).line).toContain('Root');
+    expect(rt.strip(0).at(-1)).toMatchObject({ top: 'End', main: 'C', step: rt.length - 4 });
+    expect(plain.strip(0).at(-1).top).not.toBe('End');
+  });
+  it('strums the chord once, on the first beat of that bar', () => {
+    const rt = scalePositions.build({ ...base, endChord: true }, {});
+    strum.mockClear();
+    for (let k = 4; k >= 1; k--) rt.sound(rt.length - k, { time: 9, sub: 0 });
+    expect(strum).toHaveBeenCalledTimes(1);
+  });
+  it('holds longer at more notes per click, and uses a minor chord for a minor scale', () => {
+    expect(scalePositions.build({ ...base, endChord: true, subdiv: 2 }, {}).length).toBe(scalePositions.build({ ...base, endChord: false, subdiv: 2 }, {}).length + 1 + 8);
+    const minor = scalePositions.build({ ...base, scale: 'minpent', endChord: true }, {});
+    expect(minor.now(minor.length - 1).big).toBe('Am');
+    for (const [, key] of KEYS) for (const scale of Object.keys(SCALES)) for (const pos of ['C', 'A', 'G', 'E', 'D']) {
+      const rt = scalePositions.build({ ...base, key, scale, pos, endChord: true }, {});
+      const el = { clientWidth: 800, clientHeight: 400, innerHTML: '' };
+      rt.draw(el, rt.length - 1, true);
+      expect(el.innerHTML).toContain('chord');
+    }
+  });
+});
