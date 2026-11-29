@@ -7,7 +7,7 @@ import { fingerAt, handFret, positionFingers } from './fingering.js';
 import { COL, KEYS, MAXF, PROGS, SHAPE_COL, chordColor, chordName, chordTones, keyName, mod, noteName, pcAt, pickVoicing, progChords, regionOf, resolvePos, voicingMidis } from './theory.js';
 import { posOptions, scaleLabel, scaleOf, scaleOptions } from './lead.js';
 
-export const SOLO_DEFAULTS = { key: 0, prog: 0, scale: 'majpent', pos: 'C' };
+export const SOLO_DEFAULTS = { key: 0, prog: 0, scale: 'major', pos: 'C' };
 
 // The four controls both Solo tools share.
 export const soloControls = s => [

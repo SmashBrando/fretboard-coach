@@ -35,7 +35,7 @@ export function scaleDrill({ id, key }) {
     build(s) {
       const pv = resolvePos(s.pos, key);
       const g = regionOf(pv);
-      let notes = positionNotes(key, MAJ, g.from, g.to);
+      let notes = positionNotes(key, MAJ, g.from, g.to, { from: pv.min, to: pv.max });
       if (s.rootToRoot) notes = trimRoots(notes);
       const seq = upDown(notes);
       const text = (n, i) => (s.label === 'order' ? i + 1 : s.label === 'int' ? INT[n.iv] : noteName(n.midi, key));

@@ -16,7 +16,7 @@ export function neckHtml(width, height, opts) {
 
 const SCALE_SHORT = { majpent: 'major pentatonic', minpent: 'minor pentatonic', blues: 'blues scale', major: 'major scale' };
 
-export const scaleOf = id => SCALES[id] || SCALES.majpent;
+export const scaleOf = id => SCALES[id] || SCALES.major;
 export const scaleRoot = (key, id) => mod(key + scaleOf(id).rel);
 // "A minor pentatonic", "C major scale"
 export const scaleLabel = (key, id) => `${noteName(scaleRoot(key, id), key)} ${SCALE_SHORT[id] || scaleOf(id).name.toLowerCase()}`;
@@ -31,7 +31,7 @@ export function scaleInPosition(key, scaleId, pos, rootToRoot = false) {
   const sroot = mod(key + sc.rel);
   const pv = resolvePos(pos, key);
   const g = regionOf(pv);
-  let notes = positionNotes(sroot, sc.ints, g.from, g.to);
+  let notes = positionNotes(sroot, sc.ints, g.from, g.to, { from: pv.min, to: pv.max });
   if (rootToRoot) {
     // Only trim when the octave left over still has every note of the scale.
     // (In a narrow open position, a note can sit outside it.)
@@ -53,8 +53,8 @@ export function connectData(key, scaleId, pair = 0) {
   const k = Math.max(0, Math.min(ks.length - 2, Math.round(+pair) || 0));
   const a = ks[k], b = ks[k + 1];
   const ga = regionOf(a), gb = regionOf(b);
-  const low = positionNotes(sroot, sc.ints, ga.from, ga.to);
-  const high = positionNotes(sroot, sc.ints, gb.from, gb.to);
+  const low = positionNotes(sroot, sc.ints, ga.from, ga.to, { from: a.min, to: a.max });
+  const high = positionNotes(sroot, sc.ints, gb.from, gb.to, { from: b.min, to: b.max });
   const inHigh = new Map(high.map((n, i) => [spot(n), i]));
   const inLow = new Set(low.map(spot));
   const shared = low.filter(n => inHigh.has(spot(n)));

@@ -71,27 +71,35 @@ export function keyShapes(key, q = 'maj') {
   return Object.keys(SHAPES[q]).map(n => voicings(key, q, n)[0]).filter(Boolean).sort((a, b) => a.min - b.min);
 }
 
-export const regionOf = v => ({ from: Math.max(0, v.min - 1), to: Math.min(MAXF, v.max + 1) });
+// The frets a shape's scale position covers: one fret either side of the grip, and
+// never fewer than five frets, so the open position reaches fret 4 (A major needs it).
+export function regionOf(v) {
+  const from = Math.max(0, v.min - 1);
+  return { from, to: Math.min(MAXF, Math.max(v.max + 1, from + 4)) };
+}
 
 export function resolvePos(shape, key, q = 'maj') {
   const ks = keyShapes(key, q);
   return ks.find(v => v.shape === shape) || ks[0];
 }
 
-// Notes of a scale inside a fret window, strictly rising in pitch.
-export function positionNotes(root, ints, lo, hi) {
-  const out = [];
-  let last = -1;
+// Notes of a scale inside a fret window, one per pitch, rising.
+// When a pitch can be played in two places, take the one under the hand: inside
+// `core` (the frets the chord shape itself covers) if possible, otherwise the lower
+// fret. So in the open position B is the open B string, not fret 4 of the G string.
+export function positionNotes(root, ints, lo, hi, core = { from: lo, to: hi }) {
+  const best = new Map();
+  const reach = f => Math.max(0, core.from - f, f - core.to);
   for (let s = 0; s < 6; s++) {
     for (let f = lo; f <= hi; f++) {
       const midi = OPEN[s] + f;
       const iv = mod(midi - root);
-      if (!ints.includes(iv) || midi <= last) continue;
-      out.push({ s, f, midi, iv });
-      last = midi;
+      if (!ints.includes(iv)) continue;
+      const had = best.get(midi);
+      if (!had || reach(f) < reach(had.f) || (reach(f) === reach(had.f) && f < had.f)) best.set(midi, { s, f, midi, iv });
     }
   }
-  return out;
+  return [...best.values()].sort((a, b) => a.midi - b.midi);
 }
 
 // Keep only the lowest root through the highest root.
@@ -157,11 +165,12 @@ export const PROGS = [
 ];
 
 // rel is the scale root measured from the key note (9 = relative minor).
+// The major scale is first because it is what lessons use, and dropdowns open on the first entry.
 export const SCALES = {
+  major: { name: 'Major scale', rel: 0, ints: [0, 2, 4, 5, 7, 9, 11] },
   majpent: { name: 'Major pentatonic', rel: 0, ints: [0, 2, 4, 7, 9] },
   minpent: { name: 'Minor pentatonic', rel: 9, ints: [0, 3, 5, 7, 10] },
   blues: { name: 'Blues scale', rel: 9, ints: [0, 3, 5, 6, 7, 10], blue: 6 },
-  major: { name: 'Major scale', rel: 0, ints: [0, 2, 4, 5, 7, 9, 11] },
 };
 
 // The chords of a progression in a key: [{ root, q, deg, roman }]

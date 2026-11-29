@@ -18,7 +18,7 @@ export default {
   title: 'Scale positions',
   blurb: 'Any scale, one position, up and down',
   paceUnit: 'notes per minute',
-  defaults: { key: 0, scale: 'majpent', pos: 'C', label: 'order', subdiv: 1, rootToRoot: true, endChord: true },
+  defaults: { key: 0, scale: 'major', pos: 'C', label: 'order', subdiv: 1, rootToRoot: true, endChord: true },
   subdiv: s => s.subdiv,
   pace: (s, bpm) => bpm * s.subdiv,
   describe: s => `${scaleLabel(mod(+s.key || 0), s.scale)}, ${resolvePos(s.pos, mod(+s.key || 0)).shape} shape, ${s.subdiv} per click`,

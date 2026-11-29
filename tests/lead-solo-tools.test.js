@@ -392,3 +392,25 @@ describe('ending a scale on the chord', () => {
     }
   });
 });
+
+describe('open position scales as the instructor writes them', () => {
+  const S = ['E', 'A', 'D', 'G', 'B', 'e'];
+  const tab = (key, scale, pos, r2r = true) => scaleInPosition(key, scale, pos, r2r).notes.map(n => S[n.s] + n.f).join(' ');
+  it('C major: 3 on A, 0 2 3 on D, 0 2 on G, 0 1 on B', () => {
+    expect(tab(0, 'major', 'C')).toBe('A3 D0 D2 D3 G0 G2 B0 B1');
+  });
+  it('A major reaches fret 4 and uses open strings', () => {
+    expect(tab(9, 'major', 'A')).toBe('A0 A2 A4 D0 D2 D4 G1 G2');
+  });
+  it('A minor pentatonic at fret 5 is the usual two-notes-a-string box', () => {
+    expect(tab(0, 'minpent', 'G', false)).toBe('E5 E8 A5 A7 D5 D7 G5 G7 B5 B8 e5 e8');
+  });
+  it('never gives the same pitch twice, and lists the major scale first', () => {
+    for (const [, key] of KEYS) for (const id of Object.keys(SCALES)) for (const pos of ['C', 'A', 'G', 'E', 'D']) {
+      const midis = scaleInPosition(key, id, pos, false).notes.map(n => n.midi);
+      expect(new Set(midis).size).toBe(midis.length);
+      expect([...midis].sort((a, b) => a - b)).toEqual(midis);
+    }
+    expect(Object.keys(SCALES)[0]).toBe('major');
+  });
+});
