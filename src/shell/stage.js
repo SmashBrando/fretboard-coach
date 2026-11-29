@@ -5,8 +5,10 @@
 // away and everything is sized to be read from behind a guitar. Tap anywhere
 // to stop. When a run stops it is written to the practice log.
 //
-// Explore tools (tool.mode === 'explore') have no clock: no Start, no tempo.
-// They draw into the main area and handle their own taps through rt.act.
+// Explore tools (tool.mode === 'explore') have no clock of their own: no Start,
+// no steps. They draw into the main area and handle their own taps through rt.act.
+// They still get a plain metronome along the bottom (unless tool.noMetronome),
+// which shares its tempo with the Metronome screen and never changes what is on screen.
 //
 // See CLAUDE.md, "Adding a tool", for the full tool contract.
 
@@ -14,17 +16,20 @@ import { ensureAudio } from '../core/audio.js';
 import { clock } from '../core/clock.js';
 import { fmtDuration, toolStats } from '../core/stats.js';
 import { addRun, appSettings, data, deleteRun, savedTool, setApp, setTool, toolSettings, updateRun } from '../core/store.js';
-import { WHAT, wordsFor } from '../core/glossary.js';
+import { whatFor, wordsFor } from '../core/glossary.js';
 import { esc, parse, seg, select, toast, toggle } from '../ui/dom.js';
+import metro from '../tools/metronome.js';
 
 const MIN_SECONDS = 10; // shorter runs are not logged
 const APP_KEYS = new Set(['countInBars', 'clickOn', 'bpmStep']);
 const opts = (arr, cur) => arr.map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${v}</option>`).join('');
 
 export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponent(tool.group)}` : '#/', extraLinks = '' } = {}) {
-  const what = WHAT[tool.id] || '';
+  const what = whatFor(tool.id);
   const terms = wordsFor(tool.id);
   const timed = tool.mode !== 'explore';
+  const sideMetro = !timed && !tool.noMetronome; // a plain metronome under an explore tool
+  let metroOn = false;
   let s = toolSettings(tool);
   let app = appSettings();
   let idx = 0;
@@ -61,7 +66,7 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
   let rt = tool.build(s, api);
 
   root.innerHTML = `
-  <div class="stage" data-mode="setup" data-kind="${timed ? 'timed' : 'explore'}">
+  <div class="stage" data-mode="setup" data-kind="${timed ? 'timed' : 'explore'}" data-metro="${sideMetro ? 'on' : 'off'}">
     <header class="bar">
       <a class="navlink" href="${back}">Back</a>
       <h1>${esc(tool.title)}</h1>
@@ -93,6 +98,16 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
       <input type="range" id="bpmRange" min="30" max="240" step="1" aria-label="Tempo">
       <div class="meter" aria-hidden="true"><div class="beats" id="beats"></div><div class="subs" id="subs"></div></div>
       <p class="status" id="status"></p>
+    </footer>` : ''}
+    ${sideMetro ? `<footer class="transport slim">
+      <button type="button" class="start" data-act="metro" id="metroBtn" aria-pressed="false">Metronome</button>
+      <div class="tempo">
+        <button type="button" class="round" data-act="bpm" data-v="-1" aria-label="Slower">&minus;</button>
+        <div class="bpm"><b id="bpm"></b><span id="bpmNote">BPM</span></div>
+        <button type="button" class="round" data-act="bpm" data-v="1" aria-label="Faster">+</button>
+      </div>
+      <input type="range" id="bpmRange" min="30" max="240" step="1" aria-label="Tempo">
+      <div class="meter" aria-hidden="true"><div class="beats" id="beats"><i></i><i></i><i></i><i></i></div></div>
     </footer>` : ''}
     <div class="finish" id="finish" hidden></div>
     <div id="clockPop" popover class="tips paste"></div>
@@ -151,6 +166,7 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
       $('bpmNote').classList.toggle('warn', chooses && subdiv() > 1);
       drawTempo(s.bpm);
     }
+    if (sideMetro) drawTempo(curBpm());
   }
 
   function drawTempo(bpm) {
@@ -236,6 +252,7 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
   const offTick = clock.onTick(ev => {
     if (ev.sub === 0) root.querySelectorAll('#beats i').forEach((b, i) => b.classList.toggle('on', i === ev.beat));
     root.querySelectorAll('#subs i').forEach((b, i) => b.classList.toggle('on', i === ev.sub));
+    if (!timed) return; // the plain metronome only lights the beats
     if (ev.countIn) {
       if (ev.sub === 0) $('nowBig').textContent = ev.beat + 1;
       return;
@@ -322,11 +339,33 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     drawStatus();
   }
 
+  // Timed tools keep their own tempo. The plain metronome uses the Metronome screen's.
+  const curBpm = () => (timed ? s.bpm : toolSettings(metro).bpm);
+
   function setBpm(v) {
     const bpm = Math.max(30, Math.min(240, Math.round(v)));
-    setTool(tool, { bpm });
-    s = toolSettings(tool);
+    if (timed) { setTool(tool, { bpm }); s = toolSettings(tool); }
+    else { setTool(metro, { bpm }); if (metroOn) clock.setBpm(bpm); }
     drawTempo(bpm);
+  }
+
+  function metroToggle(on = !metroOn) {
+    if (on === metroOn) return;
+    metroOn = on;
+    if (on) {
+      ensureAudio();
+      keepAwake(true);
+      clock.start({ bpm: curBpm(), subdiv: 1, beats: 4, countInBars: 0, auto: null, clickOn: true });
+    } else {
+      const result = clock.stop();
+      root.querySelectorAll('#beats i').forEach(b => b.classList.remove('on'));
+      if (result && result.seconds >= MIN_SECONDS) {
+        addRun({ toolId: metro.id, label: `With ${tool.title}`, settings: {}, startBpm: curBpm(), bpm: curBpm(), subdiv: 1, pace: curBpm(), seconds: Math.round(result.seconds) });
+      }
+    }
+    $('metroBtn').textContent = on ? 'Stop' : 'Metronome';
+    $('metroBtn').setAttribute('aria-pressed', on);
+    el.dataset.ticking = on;
   }
 
   /* ---------- events ---------- */
@@ -346,7 +385,8 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     switch (t.dataset.act) {
       case 'start': start(); break;
       case 'click': start(true); break;
-      case 'bpm': setBpm(s.bpm + +t.dataset.v * app.bpmStep); break;
+      case 'bpm': setBpm(curBpm() + +t.dataset.v * app.bpmStep); break;
+      case 'metro': metroToggle(); break;
       case 'rate': updateRun(lastRun.id, { clean: t.dataset.v === 'true' }); toast(t.dataset.v === 'true' ? 'Logged as clean.' : 'Logged as not clean yet.'); setMode('setup'); break;
       case 'later': toast('Logged. You can rate it later in History.'); setMode('setup'); break;
       case 'discard': deleteRun(lastRun.id); toast('Run deleted.'); setMode('setup'); break;
@@ -365,7 +405,7 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     e.preventDefault();
     if (live()) stop(); else if (mode === 'setup') start();
   };
-  const onHide = () => { if (document.hidden && live()) stop(); };
+  const onHide = () => { if (!document.hidden) return; if (live()) stop(); if (metroOn) metroToggle(false); };
 
   root.addEventListener('click', onCapture, true);
   root.addEventListener('click', onClick);
@@ -382,7 +422,8 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
 
   // Called by the router when leaving this screen.
   return () => {
-    if (clock.running) stop();
+    if (metroOn) metroToggle(false);
+    else if (clock.running) stop();
     if (rt.destroy) rt.destroy();
     keepAwake(false);
     offTick();

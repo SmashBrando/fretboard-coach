@@ -42,6 +42,7 @@ export default {
   title: 'Tuner',
   blurb: 'Tune each string by ear or with the microphone',
   mode: 'explore',
+  noMetronome: true, // a click would get in the microphone's way
   history: false,
   defaults: {},
   controls: () => [],

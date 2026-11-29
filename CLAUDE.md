@@ -32,10 +32,14 @@ The home screen has four areas that match how lessons run: Drills, Chords, Scale
 Every music term the app uses is defined once in `src/core/glossary.js`, in one or two plain sentences. The same file holds one line per tool saying what it is and why (`WHAT`) and which terms each tool should explain (`WORDS`). They appear on the Words page and in each tool's "What is this?" panel. When a tool uses a new term, add it there.
 
 ## Metronome
-`src/shell/metronome.js` is its own screen, not a stage tool, and is independent of every drill. It keeps its own tempo (remembered between visits), every control works while it is running, and it can speed up by itself every N bars (default 5 BPM every 5 bars, switchable). A tempo set by hand is saved; tempo gained from the automatic speed-up is not, so the next start returns to the set tempo.
+The owner's instructor wants a metronome running whenever possible, so every practice screen has one: timed tools have the clock (and "Click only"), and explore tools get a slim metronome bar from the stage that shares its tempo with the Metronome screen (`noMetronome: true` leaves it off; only the tuner does). `src/shell/metronome.js` is its own screen, not a stage tool, and is independent of every drill. It keeps its own tempo (remembered between visits), every control works while it is running, and it can speed up by itself every N bars (default 5 BPM every 5 bars, switchable). A tempo set by hand is saved; tempo gained from the automatic speed-up is not, so the next start returns to the set tempo.
 
 ## Songs
-Songs are files the owner adds: Guitar Pro (`.gp`, `.gp3`, `.gp4`, `.gp5`, `.gpx`) read and played by alphaTab (`@coderline/alphatab`, loaded only when a Guitar Pro song is opened), or plain text tabs read by `core/texttab.js`. A text tab has no rhythm, so each column of notes is one step on the clock. A song's tool id is `song:<id>`; `tools/song-tool.js` turns a song into a tool object so it gets settings, logging and history.
+The Songs area holds two things, both ordinary tools in `tools/index.js`:
+- **Backing tracks** (`tools/solo-targets.js`, id kept from its first name): a chord progression in any of the twelve keys, strummed on the clock, with the scale on the neck to improvise over.
+- **Built-in songs** (`core/tunes.js` for the data, `tools/tune.js` for the tool, ids `tune-<id>`): public-domain melodies in C in the open position, with chords. Each bar is written as notes with lengths in half clicks; `layoutTune` throws if a bar does not add up, and `tests/tunes.test.js` checks every song. To add one, add an entry to `TUNES`. Only add melodies that are in the public domain, and keep the area to 8 tiles.
+
+Uploading files was removed from the home screen at the owner's request. The code that plays uploaded songs is still there (`shell/song.js`, `shell/songs.js`, `tools/song-tool.js`, `core/texttab.js`, alphaTab for Guitar Pro files), and any song saved earlier still shows as a tile. A saved song's tool id is `song:<id>`.
 
 ## Adding a tool
 Write a file in `src/tools/` that exports a tool object and add it to `tools` in `tools/index.js`. Copy `scale-drill.js` (timed, with a neck) or `metronome.js` (timed, no neck). The stage (`src/shell/stage.js`) gives every tool the layout, settings panel, clock, count-in, logging and history. Do not change a tool's `id` once it has logged runs. Keep each group to 8 tools or fewer.
@@ -44,7 +48,7 @@ Tool object:
 - `id`, `group` (one of `GROUPS` in `tools/index.js`: Drills, Chords, Scales), `title`, `blurb` (one short line for the home tile), `tips` (array of strings, shown in the "How to use it" popover).
 - `defaults`: this tool's settings. The stage adds `bpm`, `auto`, `autoInc`, `autoBars`, `autoMax`, `sound` for timed tools.
 - `controls(s)`: array for the side panel. Each is `{ key, label, type: 'seg' | 'select', options: [[value, text], ...] }`, `{ key, label, type: 'toggle' }`, `{ type: 'note', text }` or `{ type: 'button', label, act, value }` (calls `rt.act(act, value)`). At most about 6 (7 if none is a long note) so the panel never scrolls at 1024x768.
-- `mode`: leave out for a timed tool. `'explore'` for a tool with no clock (no Start, no tempo bar): explorers and quizzes.
+- `mode`: leave out for a timed tool. `'explore'` for a tool with no clock of its own (no Start, no steps): explorers and quizzes. It still gets the plain metronome bar unless `noMetronome: true`.
 - Timed only: `subdiv(s)` notes per click, `beats(s)` beats per bar (default 4), `pace(s, bpm)` the comparable speed number, `paceUnit`, `describe(s)` a short label saved with each run, `track: 'time'` to log minutes without asking "was it clean", `noAuto: true` to hide auto speed-up.
 - `headline(run)`: optional, returns `{ num, unit }` for the home tile and history when BPM is not the right number (for example a quiz score).
 - `history: false` for tools that never log anything.
@@ -76,7 +80,7 @@ Every run of 10 seconds or more is saved when it stops: time, tool, settings, st
 - Changes go live by pushing to `main` (Cloudflare builds and deploys it). The owner wants a commit and push at the end of each batch of edits, once tests and the build pass.
 - Copy style: plain, beginner-friendly, no em dashes.
 - Escape anything typed by the user or read from a backup file (`esc` in `ui/dom.js`).
-- Do not hardcode copyrighted song riffs or melodies. Songs come from user-uploaded tabs (Guitar Pro or text). Chord-name progressions are fine.
+- Do not hardcode copyrighted song riffs or melodies. Built-in songs must be in the public domain. Chord-name progressions are fine.
 
 ## Roadmap
 See `PLAN.md` for what is done and what is left.

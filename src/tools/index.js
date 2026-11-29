@@ -21,13 +21,15 @@ import shapeChanges from './shape-changes.js';
 import soloTargets from './solo-targets.js';
 import strumming from './strumming.js';
 import tuner from './tuner.js';
+import { TUNES } from '../core/tunes.js';
+import { tuneTool } from './tune.js';
 
 // The four areas match how lessons run: drills, chords, scales, songs.
 export const GROUPS = [
   { id: 'Drills', blurb: 'Timed exercises from your lessons. Every run is tracked so you can see if you are getting faster.' },
   { id: 'Chords', blurb: 'The shapes, how they move around the neck, and playing them in time.' },
-  { id: 'Scales', blurb: 'Where the notes are, one position at a time, and which ones fit over a chord.' },
-  { id: 'Songs', blurb: 'Your own tabs, slowed down and looped.' },
+  { id: 'Scales', blurb: 'Where the notes are, one position at a time, ending on the chord.' },
+  { id: 'Songs', blurb: 'Backing tracks in every key to improvise over, and well-known melodies in C that anyone is free to play.' },
 ];
 
 export const tools = [
@@ -44,7 +46,9 @@ export const tools = [
   // Scales
   scalePositions,
   neckNotes,
+  // Songs: backing tracks first, then the built-in public-domain melodies
   soloTargets,
+  ...TUNES.map(tuneTool),
 ];
 
 // No longer on the home screen (Scale positions in the Scales area covers both),
@@ -59,7 +63,7 @@ export const utilities = [tuner];
 //   intervals.js, connect-positions.js, techniques.js, phrase-prompts.js,
 //   ear-chords.js, ear-intervals.js
 
-// Songs are tools too. Their ids look like "song:<id>".
+// Songs the owner added before uploading was removed are tools too. Their ids look like "song:<id>".
 export function toolById(id) {
   if (id && id.startsWith('song:')) {
     const song = data.songs.find(x => `song:${x.id}` === id);

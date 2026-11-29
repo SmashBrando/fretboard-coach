@@ -15,7 +15,7 @@ Done:
 - Drills: alternate picking, CAGED shape changes (shows the next shape faded on the neck), one-minute changes. The C and A major scale drills were folded into Scale positions.
 - Chords: CAGED shapes, keys and chords, chord progressions, power chords, strumming patterns.
 - Scales: scale positions, notes on the neck, play a scale over chords.
-- Songs: Guitar Pro files (part picker, speed, loop a section, count-in) and text tabs.
+- Songs: backing tracks in all twelve keys, and six public-domain melodies in C with chords. Uploading Guitar Pro files and text tabs was built and then taken off the home screen (29 November 2026); the player code remains.
 - Metronome (own screen, remembers its tempo, adjustable while running, optional speed-up every N bars) and tuner.
 - Definitions: a Words page and a "What is this?" panel in every tool.
 - The old single-file app has been retired.
@@ -43,7 +43,7 @@ Every feature should serve at least one of these. The dashboard should make that
 - **iPad first, hands off.** Practice happens with an iPad in landscape in front of the player. Tap Start, then nothing needs touching until Stop. No page scrolling. The playing state is sized to read from behind a guitar.
 - **One master clock.** The metronome drives everything (chords, scale walks, drills, songs). Never add a second timer.
 - **Sound is optional but available.** Click, notes and chords can each be turned on or off.
-- **Copyright.** Never hardcode copyrighted riffs, melodies, lyrics or tabs. Songs come from files the user uploads. Chord-name progressions are fine.
+- **Copyright.** Never hardcode copyrighted riffs, melodies, lyrics or tabs. Built-in songs must be in the public domain. Chord-name progressions are fine.
 - **Writing style.** No em dashes in app copy.
 
 ---

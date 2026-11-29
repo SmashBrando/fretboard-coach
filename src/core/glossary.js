@@ -61,7 +61,8 @@ export const WHAT = {
   strumming: 'Patterns of down and up strokes over a steady count. Your hand keeps moving like a pendulum and only sometimes hits the strings.',
   'scale-positions': 'Any scale in any key, one position at a time. Learn one small area well before moving to the next.',
   'neck-notes': 'The name of the note at each fret. Knowing the notes on the two thick strings lets you find any chord or scale.',
-  'solo-targets': 'A scale played over changing chords. The ringed notes belong to the chord playing now, so they are the safe ones to land on.',
+  'solo-targets': 'A backing track: chords in any key, strummed in time, for you to improvise over with a scale. The ringed notes belong to the chord playing now, so they are the safe ones to land on.',
+  tune: 'A well-known melody in the key of C, one note at a time, with its chords underneath. It puts the C major scale to work as real music.',
   tuner: 'Get each string to the right note before you play.',
 };
 
@@ -82,6 +83,9 @@ const WORDS = {
   'solo-targets': ['target', 'scale', 'pentatonic', 'progression', 'roman', 'position'],
   tuner: ['strings', 'sharp'],
   song: ['tab', 'bar', 'bpm', 'perclick', 'clean'],
+  tune: ['key', 'majorscale', 'chord', 'bar', 'beat', 'bpm', 'fingers', 'clean'],
 };
 
-export const wordsFor = id => (WORDS[id && id.startsWith('song:') ? 'song' : id] || []).map(w => TERMS.find(t => t.id === w)).filter(Boolean);
+const family = id => (id && id.startsWith('song:') ? 'song' : id && id.startsWith('tune-') ? 'tune' : id);
+export const whatFor = id => WHAT[family(id)] || '';
+export const wordsFor = id => (WORDS[family(id)] || []).map(w => TERMS.find(t => t.id === w)).filter(Boolean);

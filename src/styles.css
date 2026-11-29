@@ -140,9 +140,12 @@ select { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px sol
 .panel .ghost { width: 100%; }
 .start:disabled { opacity: .45; }
 
-/* Tools with no clock: no transport bar. */
-.stage[data-kind="explore"] { grid-template-rows: auto minmax(0, 1fr); }
-.stage[data-kind="explore"] .play { padding-bottom: var(--pad-b); }
+/* Tools with no clock of their own get a slim, plain metronome. The tuner gets nothing. */
+.stage[data-metro="off"][data-kind="explore"] { grid-template-rows: auto minmax(0, 1fr); }
+.stage[data-metro="off"][data-kind="explore"] .play { padding-bottom: var(--pad-b); }
+.transport.slim { min-height: 72px; padding-top: 8px; }
+.transport.slim .start { height: 52px; min-width: 150px; font-size: 20px; background: var(--panel2); color: var(--ink); border: 1px solid var(--line); }
+.transport.slim .start[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .stage[data-panel="off"] { grid-template-columns: minmax(0, 1fr); }
 .stage[data-panel="off"] > .panel { display: none; }
 .stage[data-panel="off"] .play { padding-right: var(--pad-r); }

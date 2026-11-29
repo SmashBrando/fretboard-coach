@@ -7,7 +7,6 @@ import { GROUPS, headline, tools } from '../tools/index.js';
 import { songTool } from '../tools/song-tool.js';
 import { sparkline } from '../ui/chart.js';
 import { esc } from '../ui/dom.js';
-import { addSongFromFile, addSongFromText } from './songs.js';
 
 export function home(root, groupId) {
   const group = GROUPS.find(g => g.id === groupId) || GROUPS.find(g => g.id === appSettings().group) || GROUPS[0];
@@ -34,15 +33,11 @@ export function home(root, groupId) {
     </a>`;
   };
 
-  const tiles = group.id === 'Songs'
-    ? data.songs.map(s => tile(songTool(s), `#/song/${s.id}`)).join('') + `
-      <div class="tile add">
-        <h3>Add a song</h3>
-        <p class="tile-blurb">Guitar Pro files (.gp, .gp3, .gp4, .gp5, .gpx) or a text tab (.txt). They stay on this device.</p>
-        <label class="navlink strong">Choose a file<input type="file" id="songFile" accept=".gp,.gp3,.gp4,.gp5,.gpx,.gp7,.txt,text/plain" hidden></label>
-        <button type="button" class="navlink" popovertarget="paste">Paste a text tab</button>
-      </div>`
-    : tools.filter(t => t.group === group.id).map(t => tile(t, `#/tool/${t.id}`)).join('');
+  // Songs added back when files could be uploaded still show, after the built-in ones.
+  const tiles = [
+    ...tools.filter(t => t.group === group.id).map(t => tile(t, `#/tool/${t.id}`)),
+    ...(group.id === 'Songs' ? data.songs.map(s => tile(songTool(s), `#/song/${s.id}`)) : []),
+  ].slice(0, 8).join('');
 
   root.innerHTML = `
   <div class="home">
@@ -76,26 +71,9 @@ export function home(root, groupId) {
       <div class="tiles">${tiles || '<p class="empty">Nothing here yet.</p>'}</div>
     </section>
     ${data.durable ? '' : '<p class="warn home-warn">Saving is not available in this browser window, so nothing will be kept.</p>'}
-    <div id="paste" popover class="tips paste">
-      <h2>Paste a text tab</h2>
-      <input type="text" id="pasteTitle" placeholder="Song title" aria-label="Song title">
-      <textarea id="pasteText" placeholder="e|-----0-----|&#10;B|---1---1---|&#10;G|-0-------0-|&#10;D|-----------|&#10;A|-----------|&#10;E|-----------|" aria-label="Tab text"></textarea>
-      <button type="button" class="navlink strong" data-act="paste">Save song</button>
-    </div>
   </div>`;
 
-  root.onchange = async e => {
-    if (e.target.id !== 'songFile' || !e.target.files[0]) return;
-    const song = await addSongFromFile(e.target.files[0]);
-    if (song) location.hash = `#/song/${song.id}`;
-  };
-  root.onclick = e => {
-    if (e.target.closest('[data-act="paste"]')) {
-      const song = addSongFromText(root.querySelector('#pasteTitle').value, root.querySelector('#pasteText').value);
-      if (song) location.hash = `#/song/${song.id}`;
-    }
-  };
-  return () => { root.onchange = null; root.onclick = null; };
+  return () => {};
 }
 
 export const fmtDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long' });

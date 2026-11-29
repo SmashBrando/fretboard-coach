@@ -2,7 +2,7 @@
 // the chords of a progression, which scale notes fit the chord playing now,
 // the strummed backing, and the shuffled phrase prompts.
 
-import { strum } from './audio.js';
+import { pluck, strum } from './audio.js';
 import { fingerAt, handFret, positionFingers } from './fingering.js';
 import { COL, KEYS, MAXF, PROGS, SHAPE_COL, chordColor, chordName, chordTones, keyName, mod, noteName, pcAt, pickVoicing, progChords, regionOf, resolvePos, voicingMidis } from './theory.js';
 import { posOptions, scaleLabel, scaleOf, scaleOptions } from './lead.js';
@@ -77,11 +77,21 @@ export const soloLegend = (ctx, show, label) => [
   ...(label === 'finger' ? [[null, ctx.fingers ? `Numbers are fingers, first finger at fret ${ctx.hand}` : 'Pick one position to see fingers']] : []),
 ];
 
-// The backing: a full strum on beat 1, then a lighter strum of the top strings on the other beats.
-export function strumChord(chord, time, beat = 0) {
+// The backing for one beat of a bar.
+//   strum: a full strum on beat 1, then a lighter strum of the top strings.
+//   bass:  the lowest note of the chord on beats 1 and 3, the top strings on 2 and 4.
+//   ring:  one strum on beat 1, left to ring.
+export function strumChord(chord, time, beat = 0, feel = 'strum') {
   if (!chord || !chord.midis.length) return;
+  const top = chord.midis.slice(-4);
+  if (feel === 'ring') { if (beat === 0) strum(chord.midis, time); return; }
+  if (feel === 'bass') {
+    if (beat % 2 === 0) pluck(chord.midis[0], time, beat === 0 ? 0.42 : 0.34);
+    else strum(top, time, 0.16);
+    return;
+  }
   if (beat === 0) strum(chord.midis, time);
-  else strum(chord.midis.slice(-4), time, 0.12);
+  else strum(top, time, 0.12);
 }
 
 /* ---------- phrase prompts ---------- */
