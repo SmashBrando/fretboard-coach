@@ -23,7 +23,7 @@ Done:
 Built but put away until lessons reach them: intervals, connect two positions, techniques, phrase prompts, major or minor (ear), name the interval (ear).
 
 Not done:
-- Hosting at a private secure address. Needed for the tuner's microphone on the iPad, keeping the screen awake, and installing to the home screen.
+- Hosting is set up for Cloudflare Workers at fretboard-coach.brandonkidd.io (`wrangler.jsonc`). Still to check on the real iPad once it is live: the tuner's microphone, keeping the screen awake, and installing to the home screen. The address is open to anyone who has it; Cloudflare Access could limit it to the owner.
 - Offline use (service worker).
 - From the plan below: today's practice routine, custom finger patterns and saved instructor drills (5.1), chord chart editor (7.4), ear training for progressions, Karplus-Strong guitar tone, left-handed neck, 3-notes-per-string scales.
 
@@ -84,7 +84,7 @@ Move from one HTML file to a small, maintainable project before adding big featu
       tools/ (tuner.js, log.js)
   ```
 - [ ] Add **Vitest** and unit tests for the theory layer (see Testing below).
-- [ ] Hosting: GitHub Pages or Netlify so it opens on the phone. Needs HTTPS for the tuner's microphone.
+- [x] Hosting: Cloudflare Workers, static files only (`wrangler.jsonc`).
 - [ ] **Accept:** `npm run dev` runs the app with the same behavior as today's `index.html`. Tests pass.
 
 ### Clock upgrade (do in Phase 0)

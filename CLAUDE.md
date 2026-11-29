@@ -10,6 +10,7 @@ A personal guitar practice app. One student (the owner) uses it to follow lesson
 ## Run it
 - `npm run dev` for the laptop, `npm run ipad` to also serve it to the iPad over home Wi-Fi.
 - `npm test` (Vitest), `npm run build` (Vite, output in `dist/`).
+- Hosted on Cloudflare Workers as static files only (`wrangler.jsonc` serves `dist/`, no Worker script, no database) at fretboard-coach.brandonkidd.io. `npm run deploy` builds and publishes.
 
 ## Architecture
 Vite, plain JavaScript modules, no framework.
