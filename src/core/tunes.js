@@ -25,7 +25,7 @@ export const TUNES = [
     id: 'ode-to-joy', title: 'Ode to Joy', by: 'Beethoven, 1824', beats: 4,
     about: 'Almost every note is next door to the one before, so it is a good first melody.',
     bars: [
-      ODE_A, ODE_B, ODE_C, ['E4:3 D4:1 D4:4', 'G'],
+      ODE_A, ODE_B, ODE_C, ['E4:3 D4:1 D4:4', 'C G'],
       ODE_A, ODE_B, ODE_C, ODE_END,
       ['D4:2 D4:2 E4:2 C4:2', 'G C'], ['D4:2 E4:1 F4:1 E4:2 C4:2', 'G C'], ['D4:2 E4:1 F4:1 E4:2 D4:2', 'G C'], ['C4:2 D4:2 G3:4', 'C G'],
       ODE_A, ODE_B, ODE_C, ODE_END,
@@ -42,9 +42,9 @@ export const TUNES = [
     bars: [
       ['r:4 G3:2', 'C'],
       ['C4:4 E4:1 C4:1', 'C'], ['E4:4 D4:2', 'C'], ['C4:4 A3:2', 'F'], ['G3:4 G3:2', 'C'],
-      ['C4:4 E4:1 C4:1', 'C'], ['E4:4 D4:2', 'C'], ['G4:6', 'G'], ['G4:4 E4:2', 'G'],
-      ['G4:4 E4:2', 'C'], ['C4:4 G3:2', 'C'], ['A3:4 C4:1 A3:1', 'F'], ['G3:4 G3:2', 'C'],
-      ['C4:4 E4:1 C4:1', 'C'], ['E4:4 D4:2', 'G'], ['C4:6', 'C'], ['C4:4 r:2', 'C'],
+      ['C4:4 E4:1 C4:1', 'C'], ['E4:4 D4:2', 'C'], ['G4:6', 'G'], ['G4:4 E4:1 G4:1', 'G'],
+      ['G4:4 E4:1 C4:1', 'C'], ['E4:4 D4:2', 'C'], ['C4:4 A3:2', 'F'], ['G3:4 G3:2', 'C'],
+      ['C4:4 E4:1 C4:1', 'C'], ['E4:4 D4:2', 'C G'], ['C4:6', 'C'],
     ],
   },
   {

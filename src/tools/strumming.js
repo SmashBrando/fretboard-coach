@@ -34,7 +34,7 @@ export default {
   tips: [
     'Keep your strumming hand moving down and up the whole time, like a pendulum: down on the numbers, up on the "&"s.',
     'A miss means the hand still moves but passes the strings without touching them. Faded arrows are misses.',
-    'For a muted strum (the X), relax your fretting hand so the strings stop ringing, then strum. You should hear a short click.',
+    'For a muted strum (the X), let the side of your strumming hand land on the strings as you strum, so they are stopped as they are hit. You should hear a short click with no note in it.',
     'Count out loud: "1 and 2 and 3 and 4 and".',
     'Start around 60 BPM. Mute all the strings and get the hand right first, then add the chord.',
   ],

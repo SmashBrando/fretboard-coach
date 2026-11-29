@@ -36,7 +36,6 @@ export const SHAPES = {
 
 export const mod = (n, m = 12) => ((n % m) + m) % m;
 export const pcAt = (s, f) => mod(OPEN[s] + f);
-export const noteName = (pc, key = 0) => (FLAT_KEYS.has(mod(key)) ? FLAT : SHARP)[mod(pc)];
 export const keyName = key => KEYS.find(k => k[1] === mod(key))[0];
 export const suffix = q => (q === 'min' ? 'm' : q === 'dim' ? '°' : '');
 export const chordColor = iv => (iv === 0 ? COL.root : iv === 3 || iv === 4 ? COL.third : iv === 7 ? COL.fifth : COL.other);
@@ -46,7 +45,35 @@ export function spellIn(key, i) {
   i = mod(i, 7);
   const L = (LETTERS.indexOf(keyName(key)[0]) + i) % 7;
   const d = mod(mod(key + MAJ[i]) - NAT[L]);
-  return LETTERS[L] + ({ 0: '', 1: '#', 2: '##', 11: 'b', 10: 'bb' }[d] || '');
+  return LETTERS[L] + (ACC[d] || '');
+}
+
+const ACC = { 0: '', 1: '#', 2: '##', 11: 'b', 10: 'bb' };
+const lower = n => (n.endsWith('#') ? n.slice(0, -1) : `${n}b`);
+
+// The name of a note as it is written in a major key. Notes of the key get their
+// proper letter (the 7th note of F# major is E#, not F). A note outside the key is
+// written as the flat of the key note above it, so the blue note in A blues is Eb.
+export function noteName(pc, key = 0) {
+  const rel = mod(pc - key);
+  const d = MAJ.indexOf(rel);
+  return d >= 0 ? spellIn(key, d) : lower(spellIn(key, MAJ.indexOf(rel + 1)));
+}
+
+// What a chord is called. Major chords use the key names (Db, Ab). Minor chords
+// use the names players use for them (C#m, G#m, Bbm, Ebm).
+const MINOR_ROOT = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+export const chordRoot = (pc, q = 'maj') => (q === 'min' || q === 'dim' ? MINOR_ROOT[mod(pc)] : keyName(pc));
+
+// The name of the note `iv` semitones above a named root, spelled by letter:
+// the minor 3rd of C is Eb (a kind of E), never D#.
+const DEGREE = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6];
+export function spellFrom(rootName, iv) {
+  iv = mod(iv);
+  const r = LETTERS.indexOf(rootName[0]);
+  const rootPc = mod(NAT[r] + (rootName.match(/#/g) || []).length - (rootName.slice(1).match(/b/g) || []).length);
+  const L = (r + DEGREE[iv]) % 7;
+  return LETTERS[L] + (ACC[mod(rootPc + iv - NAT[L])] ?? '');
 }
 
 // Every playable CAGED grip for a chord, within frets 0 to MAXF.

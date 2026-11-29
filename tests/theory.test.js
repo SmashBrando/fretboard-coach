@@ -80,3 +80,30 @@ describe('shape changes', () => {
     expect(seq).toEqual([0, 1, 2, 3, 4, 3, 2, 1]);
   });
 });
+
+describe('note spelling', async () => {
+  const { noteName, spellFrom, chordRoot, SCALES } = await import('../src/core/theory.js');
+  const scale = (key, id) => SCALES[id].ints.map(iv => noteName(key + SCALES[id].rel + iv, key)).join(' ');
+  it('spells scales by letter, with no letter used twice in a major scale', () => {
+    expect(scale(6, 'major')).toBe('F# G# A# B C# D# E#');
+    expect(scale(0, 'major')).toBe('C D E F G A B');
+    expect(scale(5, 'major')).toBe('F G A Bb C D E');
+    for (const [, key] of KEYS) expect(new Set(scale(key, 'major').split(' ').map(n => n[0])).size).toBe(7);
+  });
+  it('writes the blue note as a flat 5th', () => {
+    expect(scale(0, 'blues')).toBe('A C D Eb E G');
+    expect(scale(7, 'blues')).toBe('E G A Bb B D');
+    expect(scale(2, 'blues')).toBe('B D E F F# A');
+  });
+  it('spells chord notes from the chord root', () => {
+    const chord = (pc, q) => (q === 'min' ? [0, 3, 7] : [0, 4, 7]).map(iv => spellFrom(chordRoot(pc, q), iv)).join(' ');
+    expect(chord(0, 'min')).toBe('C Eb G');
+    expect(chord(7, 'min')).toBe('G Bb D');
+    expect(chord(1, 'min')).toBe('C# E G#');
+    expect(chord(8, 'min')).toBe('G# B D#');
+    expect(chord(1, 'maj')).toBe('Db F Ab');
+    expect(chord(6, 'maj')).toBe('F# A# C#');
+    expect(chord(4, 'maj')).toBe('E G# B');
+    for (let pc = 0; pc < 12; pc++) for (const q of ['maj', 'min']) expect(new Set(chord(pc, q).split(' ').map(n => n[0])).size).toBe(3);
+  });
+});

@@ -75,3 +75,16 @@ describe('built-in songs', () => {
     expect(t.notes.slice(0, 8).map(n => n.midi)).toEqual([64, 64, 65, 67, 67, 65, 64, 62]);
   });
 });
+
+describe('Amazing Grace', () => {
+  it('is 16 bars, and its third line starts high and falls like the first', () => {
+    const tune = TUNES.find(x => x.id === 'amazing-grace');
+    expect(tune.bars).toHaveLength(16);
+    const t = layoutTune(tune);
+    const line = bar => t.notes.filter(n => n.bar === bar).map(n => n.midi);
+    expect(line(9)).toEqual([67, 64, 60]); // once (G), was (E C)
+    expect(line(10)).toEqual([64, 62]); // lost (E), but (D)
+    expect(line(11)).toEqual([60, 57]); // now (C), am (A)
+    expect(line(12)).toEqual([55, 55]); // found (G), was (G)
+  });
+});

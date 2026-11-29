@@ -57,7 +57,7 @@ export const WHAT = {
   caged: 'The five open chords you know are also five movable shapes. This shows how they slide up the neck and link together.',
   'keys-chords': 'Every key has seven notes and seven chords that sound good together. This shows which chords belong to a key and why.',
   'chord-progressions': 'Chords in a set order, one per bar, changing with the click. This is how most songs are built.',
-  'power-chords': 'Two-finger rock chords that move anywhere. One shape and the note under your first finger names the chord.',
+  'power-chords': 'Rock chords made with two or three fingers that move anywhere. One shape and the note under your first finger names the chord.',
   strumming: 'Patterns of down and up strokes over a steady count. Your hand keeps moving like a pendulum and only sometimes hits the strings.',
   'scale-positions': 'Any scale in any key, one position at a time. Learn one small area well before moving to the next.',
   'neck-notes': 'The name of the note at each fret. Knowing the notes on the two thick strings lets you find any chord or scale.',

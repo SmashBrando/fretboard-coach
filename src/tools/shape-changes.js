@@ -2,7 +2,7 @@
 
 import { strum } from '../core/audio.js';
 import { FINGER_KEY, gripFingers } from '../core/fingering.js';
-import { COL, COMMON, INT, KEYS, OPEN, SHAPE_COL, chordColor, mod, pcAt, shapeSeq, suffix } from '../core/theory.js';
+import { COL, INT, KEYS, OPEN, SHAPE_COL, chordColor, chordRoot, mod, pcAt, shapeSeq, suffix } from '../core/theory.js';
 import { chordBox } from '../ui/chordbox.js';
 import { fretboard } from '../ui/fretboard.js';
 
@@ -15,7 +15,7 @@ export default {
   defaults: { key: 0, q: 'maj', bars: 2, subdiv: 1, label: 'int', next: true },
   subdiv: () => 1,
   pace: (s, bpm) => Math.round((bpm / (4 * s.bars)) * 10) / 10,
-  describe: s => `${COMMON[s.key]}${suffix(s.q)}, ${s.bars} ${s.bars === 1 ? 'bar' : 'bars'} per shape`,
+  describe: s => `${chordRoot(+s.key, s.q)}${suffix(s.q)}, ${s.bars} ${s.bars === 1 ? 'bar' : 'bars'} per shape`,
 
   controls: () => [
     { key: 'key', label: 'Chord', type: 'select', options: KEYS.map(([n, pc]) => [pc, n]) },
@@ -37,7 +37,7 @@ export default {
   build(s) {
     const key = +s.key;
     const { order, seq } = shapeSeq(key, s.q);
-    const name = COMMON[key] + suffix(s.q);
+    const name = chordRoot(key, s.q) + suffix(s.q);
     const at = i => order[seq[i]];
     const fing = s.label === 'finger';
     const ghost = s.next !== false; // off: only the shape being played is drawn

@@ -4,7 +4,7 @@
 import './caged.css';
 import { audioTime, pluck, strum } from '../core/audio.js';
 import { FINGER_KEY, gripFingers } from '../core/fingering.js';
-import { COL, COMMON, INT, KEYS, MAXF, SHAPES, SHAPE_COL, STR_NAME, chordColor, keyShapes, mod, noteName, pcAt, suffix, voicingMidis, voicings } from '../core/theory.js';
+import { COL, COMMON, INT, KEYS, MAXF, SHAPES, SHAPE_COL, STR_NAME, chordColor, chordRoot, keyShapes, mod, pcAt, spellFrom, suffix, voicingMidis, voicings } from '../core/theory.js';
 import { chordBox } from '../ui/chordbox.js';
 import { fretboard } from '../ui/fretboard.js';
 
@@ -87,13 +87,14 @@ export default {
     let at = 0; // which shape of the chord step 2 is on, counted from the nut
 
     const fing = s.label === 'finger';
-    const label = (iv, pc, root) => (s.label === 'note' ? noteName(pc, root) : INT[iv]);
+    // Note names are spelled from the chord's own root: the 3rd of C minor is Eb, not D#.
+    const label = (iv, pc, root, quality = q) => (s.label === 'note' ? spellFrom(chordRoot(root, quality), iv) : INT[iv]);
     const gripDots = v => {
       const fg = fing ? gripFingers(v) : null;
       return v.frets.map((f, st) => {
         if (f == null) return null;
         const pc = pcAt(st, f), iv = mod(pc - v.root);
-        return { s: st, f, color: chordColor(iv), text: fg ? fg[st] : label(iv, pc, v.root) };
+        return { s: st, f, color: chordColor(iv), text: fg ? fg[st] : label(iv, pc, v.root, v.q) };
       }).filter(Boolean);
     };
     const box = (v, scale) => chordBox(v, scale, fing);
@@ -102,7 +103,7 @@ export default {
     // Steps 2 and 3: the shapes of this chord, low to high. Step 3 can show one or all.
     const order = keyShapes(key, q);
     const show = order.some(v => v.shape === s.show) ? s.show : 'all';
-    const cn = COMMON[key] + suffix(q);
+    const cn = chordRoot(key, q) + suffix(q);
 
     const current = () => (step === 'open' ? slideVoicing(openShape, 'maj', 0) : step === 'slide' ? order[at] : order.find(v => v.shape === show));
 
@@ -137,7 +138,7 @@ export default {
       const home = COMMON[HOME[v.shape]] + suffix(q);
       const how = v.min === 0
         ? `This is the open ${home} chord you already know.`
-        : `This is the open ${home} chord shape moved up ${v.min} ${v.min === 1 ? 'fret' : 'frets'}. Its root on the ${STR_NAME[rs]} string is at fret ${v.base}, and that note is ${COMMON[key]}.`;
+        : `This is the open ${home} chord shape moved up ${v.min} ${v.min === 1 ? 'fret' : 'frets'}. Its root on the ${STR_NAME[rs]} string is at fret ${v.base}, and that note is ${chordRoot(key, q)}.`;
       const last = at === order.length - 1;
       const move = `Next is the ${next.shape} shape, frets ${next.min} to ${next.max}${ghost ? ', shown faded' : ''}${last ? '. That is back at the bottom of the neck' : ''}. Find its red root first, then build the shape around it.`;
       const info = `<div class="caged-box">${box(v, 0.8)}</div><div class="caged-text"><h2 style="color:${SHAPE_COL[v.shape]}">${cn} with the ${v.shape} shape, ${at + 1} of ${order.length}</h2><p>${how}</p><p>${move}</p></div>`;
