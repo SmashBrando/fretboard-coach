@@ -12,14 +12,14 @@ export function notes(root) {
 
   function drawList() {
     root.querySelector('#list').innerHTML = data.notes.length
-      ? data.notes.map(n => `<li><button type="button" data-id="${n.id}" class="${current && n.id === current.id ? 'on' : ''}"><b>${fmtDate(n.date)}</b><span>${esc(n.text.split('\n')[0].slice(0, 60)) || 'Empty'}</span></button></li>`).join('')
+      ? data.notes.map(n => `<li><button type="button" data-id="${esc(n.id)}" class="${current && n.id === current.id ? 'on' : ''}"><b>${fmtDate(n.date)}</b><span>${esc(n.text.split('\n')[0].slice(0, 60)) || 'Empty'}</span></button></li>`).join('')
       : '<li class="empty">No lessons written up yet.</li>';
   }
 
   function drawEditor() {
     confirmDelete = false;
     root.querySelector('#editor').innerHTML = current
-      ? `<div class="editor-top"><label>Lesson date <input type="date" id="date" value="${current.date}"></label><button type="button" class="ghost" data-act="del">Delete entry</button></div>
+      ? `<div class="editor-top"><label>Lesson date <input type="date" id="date" value="${esc(current.date)}"></label><button type="button" class="ghost" data-act="del">Delete entry</button></div>
          <textarea id="text" placeholder="What did you work on? What did your instructor say to fix? What should you practise before next time?">${esc(current.text)}</textarea>`
       : '<p class="empty">Press New lesson to write up your first one.</p>';
   }

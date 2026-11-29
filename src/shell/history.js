@@ -11,7 +11,7 @@ export function history(root, toolId) {
   const tool = toolById(toolId ? decodeURIComponent(toolId) : '') || list[0];
   const isSong = tool.id.startsWith('song:');
   const practise = isSong ? `#/song/${tool.id.slice(5)}` : `#/tool/${tool.id}`;
-  const big = r => { const h = headline(tool, r); return `${h.num} ${h.unit}`; };
+  const big = r => { const h = headline(tool, r); return esc(`${h.num} ${h.unit}`); };
 
   function draw() {
     const st = toolStats(data.log, tool.id);
@@ -29,7 +29,7 @@ export function history(root, toolId) {
       </header>
       <section class="chartpane">
         <div class="facts">
-          <div><b>${st.best ? headline(tool, st.best).num : '–'}</b><span>Best ${st.best ? headline(tool, st.best).unit : ''}${st.best ? `<br>${esc(st.best.label)}` : ''}</span></div>
+          <div><b>${st.best ? esc(headline(tool, st.best).num) : '–'}</b><span>Best ${st.best ? esc(headline(tool, st.best).unit) : ''}${st.best ? `<br>${esc(st.best.label)}` : ''}</span></div>
           <div><b>${st.count}</b><span>Runs logged</span></div>
           <div><b>${Math.round(st.seconds / 60)}</b><span>Minutes in total</span></div>
         </div>
@@ -42,10 +42,10 @@ export function history(root, toolId) {
           <li>
             <div class="run-main"><b>${big(r)}</b><span>${esc(r.label)}</span><span class="muted">${when(r.at)}, ${fmtDuration(r.seconds)}</span></div>
             <div class="seg small" role="group">
-              <button type="button" data-rate="${r.id}" data-v="true" aria-pressed="${r.clean === true}">Clean</button>
-              <button type="button" data-rate="${r.id}" data-v="false" aria-pressed="${r.clean === false}">Not yet</button>
+              <button type="button" data-rate="${esc(r.id)}" data-v="true" aria-pressed="${r.clean === true}">Clean</button>
+              <button type="button" data-rate="${esc(r.id)}" data-v="false" aria-pressed="${r.clean === false}">Not yet</button>
             </div>
-            <button type="button" class="x" data-del="${r.id}" aria-label="Delete this run">&times;</button>
+            <button type="button" class="x" data-del="${esc(r.id)}" aria-label="Delete this run">&times;</button>
           </li>`).join('')}</ol>` : '<p class="empty">Nothing logged yet. Results show up here after you use it.</p>'}
       </section>
     </div>`;

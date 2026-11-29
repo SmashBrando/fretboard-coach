@@ -28,7 +28,7 @@ export function home(root, groupId) {
     return `<a class="tile" href="${href}">
       <h3>${esc(t.title)}</h3>
       <p class="tile-blurb">${esc(t.blurb || '')}</p>
-      <div class="tile-num">${h ? `<b>${h.num}</b><span>${h.unit}<br>${st.best && !t.track ? 'best' : 'last time'}</span>` : ''}</div>
+      <div class="tile-num">${h ? `<b>${esc(h.num)}</b><span>${esc(h.unit)}<br>${st.best && !t.track ? 'best' : 'last time'}</span>` : ''}</div>
       <div class="tile-spark">${clean.length > 1 ? sparkline(clean.slice(-12).map(r => ({ v: r.pace })), 220, 32) : ''}</div>
       <p class="tile-foot"><span>${t.history === false ? '' : fmtAgo(st.daysSince)}</span>${trend}</p>
     </a>`;

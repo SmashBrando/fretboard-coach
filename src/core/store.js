@@ -137,14 +137,46 @@ export function exportBackup() {
 }
 
 // Adds anything from the file that is not already here. Never deletes.
-export async function importBackup(text) {
-  const b = JSON.parse(text);
-  if (b.app !== 'fretboard-coach' || !Array.isArray(b.log)) throw new Error('This is not a Fretboard Coach backup file.');
+// A backup file is outside input, so every record is rebuilt field by field
+// before it is kept. Anything that is not the right type is dropped.
+const ID = /^[\w-]{1,64}$/;
+const TOOL_ID = /^[\w:.-]{1,80}$/;
+const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+
+export function cleanRun(r) {
+  if (!r || typeof r !== 'object' || !ID.test(r.id) || !TOOL_ID.test(r.toolId) || num(r.at) == null) return null;
+  const settings = {};
+  if (r.settings && typeof r.settings === 'object' && !Array.isArray(r.settings)) {
+    for (const [k, v] of Object.entries(r.settings).slice(0, 40)) {
+      if (!ID.test(k)) continue;
+      if (typeof v === 'boolean' || num(v) != null) settings[k] = v;
+      else if (typeof v === 'string' && v.length <= 80) settings[k] = v;
+    }
+  }
+  return {
+    id: r.id, at: r.at, toolId: r.toolId, label: text(r.label, 200), settings,
+    startBpm: num(r.startBpm), bpm: num(r.bpm), subdiv: num(r.subdiv), pace: num(r.pace) ?? 0, seconds: num(r.seconds) ?? 0,
+    clean: r.clean === true || r.clean === false ? r.clean : null,
+  };
+}
+
+export function cleanNote(n) {
+  if (!n || typeof n !== 'object' || !ID.test(n.id) || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) return null;
+  return { id: n.id, date: n.date, text: text(n.text, 20000), at: num(n.at) ?? 0 };
+}
+
+export async function importBackup(file) {
+  let b;
+  try { b = JSON.parse(file); } catch { b = null; }
+  if (!b || b.app !== 'fretboard-coach' || !Array.isArray(b.log)) throw new Error('This is not a Fretboard Coach backup file.');
+  const log = b.log.map(cleanRun).filter(Boolean);
+  const notes = (Array.isArray(b.notes) ? b.notes : []).map(cleanNote).filter(Boolean);
   const have = new Set(data.log.map(r => r.id));
   const haveN = new Set(data.notes.map(n => n.id));
   let added = 0;
-  for (const r of b.log) if (!have.has(r.id)) { data.log.push(r); await save('log', r); added++; }
-  for (const n of b.notes || []) if (!haveN.has(n.id)) { data.notes.push(n); await save('notes', n); added++; }
+  for (const r of log) if (!have.has(r.id)) { have.add(r.id); data.log.push(r); await save('log', r); added++; }
+  for (const n of notes) if (!haveN.has(n.id)) { haveN.add(n.id); data.notes.push(n); await save('notes', n); added++; }
   data.log.sort((a, b2) => a.at - b2.at);
   data.notes.sort((a, b2) => b2.date.localeCompare(a.date) || b2.at - a.at);
   return added;
