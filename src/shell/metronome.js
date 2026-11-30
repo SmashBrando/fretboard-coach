@@ -176,12 +176,8 @@ export function metronome(root) {
     $('tap').textContent = `Set to ${cur} BPM. Keep tapping to adjust`;
   }
 
-  async function keepAwake(on) {
-    try {
-      if (on && navigator.wakeLock) wake = await navigator.wakeLock.request('screen');
-      else if (!on && wake) { await wake.release(); wake = null; }
-    } catch { /* the screen may dim; nothing else breaks */ }
-  }
+  // The screen is kept on for the whole app now (core/awake.js), so there is nothing to do here.
+  function keepAwake() {}
 
   /* ---------- events ---------- */
 

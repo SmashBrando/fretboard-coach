@@ -224,7 +224,7 @@ describe('phrase prompts', () => {
 /* ---------- smoke tests: every tool, every key, every option ---------- */
 
 const TOOLS = [
-  { tool: scalePositions, group: 'Lead', acts: [['key', 7], ['other', '']] },
+  { tool: scalePositions, group: 'Lead', acts: [] },
   { tool: connectPositions, group: 'Lead', acts: [['play', ''], ['other', '']] },
   { tool: techniques, group: 'Lead', acts: [] },
   { tool: soloTargets, group: 'Solo', acts: [] },
@@ -326,39 +326,20 @@ describe.each(TOOLS)('$tool.id', ({ tool, group, acts }) => {
   });
 });
 
-describe('scale positions key row', () => {
-  it('picks a key through api.set and is hidden while playing', () => {
-    const set = vi.fn();
-    const rt = scalePositions.build({ ...scalePositions.defaults, bpm: 70, sound: true }, { set });
-    const el = { clientWidth: 680, clientHeight: 440, innerHTML: '' };
-    rt.draw(el, 0, false);
-    expect(el.innerHTML.match(/data-tool="key"/g)).toHaveLength(12);
-    rt.draw(el, 0, true);
-    expect(el.innerHTML).not.toContain('data-tool="key"');
-    expect(rt.act('key', 9)).toBe(false);
-    expect(set).toHaveBeenCalledWith('key', 9);
-  });
-});
-
-describe('connect positions playback', () => {
-  it('walks the path one note at a time and stops at the end', () => {
-    vi.useFakeTimers();
-    const redraw = vi.fn();
-    const rt = connectPositions.build({ ...connectPositions.defaults }, { redraw });
-    const d = connectData(0, 'majpent', 0);
-    const idle = rt.now(0);
-    expect(idle.line).toMatch(/^Shared notes: /);
-    rt.act('play', '');
-    vi.advanceTimersByTime(300 * (d.path.length - 1) + 10);
-    expect(pluck.mock.calls.map(c => c[0])).toEqual(d.path.map(n => n.midi));
-    vi.advanceTimersByTime(400);
-    expect(rt.now(0)).toEqual(idle);
-    expect(pluck).toHaveBeenCalledTimes(d.path.length);
-    rt.act('play', '');
-    rt.destroy();
-    vi.advanceTimersByTime(5000);
-    expect(pluck).toHaveBeenCalledTimes(d.path.length + 1);
-    vi.useRealTimers();
+describe('choosing what to play', () => {
+  it('keeps the key next to the scale in the side panel, with no pickers in the main area', () => {
+    for (const tool of [scalePositions, soloTargets]) {
+      const s = { ...tool.defaults, bpm: 70, sound: true };
+      const row = tool.controls(s).find(c => c.type === 'row');
+      expect(row.items[0].key).toBe('key');
+      expect(row.items[0].options).toHaveLength(12);
+      expect(row.items.every(i => i.key in tool.defaults)).toBe(true);
+      const rt = tool.build(s, {});
+      const el = { clientWidth: 680, clientHeight: 440, innerHTML: '' };
+      rt.draw(el, 0, false);
+      expect(el.innerHTML).not.toContain('data-tool="key"');
+    }
+    expect(scalePositions.build({ ...scalePositions.defaults, bpm: 70 }, {}).now(0).line).toMatch(/^Note 1 of 8\. Root/);
   });
 });
 

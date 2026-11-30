@@ -55,7 +55,7 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     if (!tool.controls) return;
     for (let pass = 0; pass < 4; pass++) {
       const saved = savedTool(tool);
-      const fix = tool.controls(s).find(c => c.type === 'select' && c.options.length && (
+      const fix = tool.controls(s).flatMap(c => (c.type === 'row' ? c.items.map(i => ({ ...i, type: 'select' })) : [c])).find(c => c.type === 'select' && c.options.length && (
         !(c.key in saved) ? String(s[c.key]) !== String(c.options[0][0]) : !c.options.some(o => String(o[0]) === String(s[c.key]))));
       if (!fix) return;
       setTool(tool, { [fix.key]: fix.options[0][0] });
@@ -136,6 +136,7 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     const control = c => {
       if (c.type === 'toggle') return toggle(c.key, c.label, s[c.key]);
       if (c.type === 'note') return `<p class="panel-note">${c.text}</p>`;
+      if (c.type === 'row') return `<div class="field"><span class="lbl">${c.label}</span><div class="pair">${c.items.map(i => select(i.key, i.options, s[i.key])).join('')}</div></div>`;
       if (c.type === 'button') return `<button type="button" class="ghost" data-tool="${c.act}" data-v="${c.value ?? ''}">${c.label}</button>`;
       const body = c.type === 'seg' ? seg(c.key, c.options, s[c.key]) : select(c.key, c.options, s[c.key]);
       return `<div class="field"><span class="lbl">${c.label}</span>${body}</div>`;
@@ -319,12 +320,8 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     drawStep();
   }
 
-  async function keepAwake(on) {
-    try {
-      if (on && navigator.wakeLock) wake = await navigator.wakeLock.request('screen');
-      else if (!on && wake) { await wake.release(); wake = null; }
-    } catch { /* the screen may dim; nothing else breaks */ }
-  }
+  // The screen is kept on for the whole app now (core/awake.js), so there is nothing to do here.
+  function keepAwake() {}
 
   /* ---------- settings ---------- */
 
@@ -374,8 +371,6 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
   const onCapture = e => { if (live()) { e.preventDefault(); e.stopPropagation(); stop(); } };
 
   const onClick = e => {
-    // Quizzes and explorers have no Start button, so keep the screen awake from the first tap.
-    if (!timed && !wake) keepAwake(true);
     const t = e.target.closest('[data-act],[data-set],[data-step],[data-tool],[data-midi]');
     if (!t || t.disabled) return;
     if (t.dataset.set && t.tagName === 'BUTTON') return change(t.dataset.set, parse(t.dataset.v));

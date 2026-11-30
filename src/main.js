@@ -11,6 +11,7 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/instrument-sans';
 import './styles.css';
 
+import { stayAwake } from './core/awake.js';
 import { loadData } from './core/store.js';
 import { history } from './shell/history.js';
 import { home } from './shell/home.js';
@@ -40,5 +41,6 @@ function route() {
   else leave = home(root, screen === 'g' ? id : '');
 }
 
+stayAwake();
 window.addEventListener('hashchange', route);
 loadData().then(route);

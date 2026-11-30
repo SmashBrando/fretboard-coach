@@ -1,16 +1,13 @@
 // Scale positions: any key and scale, one CAGED shape area, up and back down on the clock.
-// The key is picked from a row of buttons above the neck (setup only), which
-// keeps the side panel to six controls.
+// What to play is chosen in one place, the side panel: the key and scale side by
+// side ("D" "Major scale"), then the position. The main area only shows the notes.
 
-import './scale-positions.css';
 import { pluck, strum } from '../core/audio.js';
 import { fingerAt, handFret, positionFingers } from '../core/fingering.js';
 import { gripDots } from '../core/rhythm.js';
-import { neckHtml, posOptions, scaleInPosition, scaleLabel, scaleOf, scaleOptions } from '../core/lead.js';
+import { posOptions, scaleInPosition, scaleLabel, scaleOf, scaleOptions } from '../core/lead.js';
 import { COL, INT, KEYS, SHAPE_COL, STR_NAME, keyName, mod, noteName, pickVoicing, resolvePos, upDown, voicingMidis } from '../core/theory.js';
 import { fretboard } from '../ui/fretboard.js';
-
-const KEYS_H = 54; // height of the key row, including the gap under it
 
 export default {
   id: 'scale-positions',
@@ -24,7 +21,10 @@ export default {
   describe: s => `${scaleLabel(mod(+s.key || 0), s.scale)}, ${resolvePos(s.pos, mod(+s.key || 0)).shape} shape, ${s.subdiv} per click`,
 
   controls: s => [
-    { key: 'scale', label: 'Scale', type: 'select', options: scaleOptions() },
+    { type: 'row', label: 'Scale', items: [
+      { key: 'key', options: KEYS.map(([n, pc]) => [pc, n]) },
+      { key: 'scale', options: scaleOptions() },
+    ] },
     { key: 'pos', label: 'Position', type: 'select', options: posOptions(mod(+s.key || 0)) },
     { key: 'label', label: 'Show on dots', type: 'seg', options: [['order', 'Order'], ['finger', 'Fingers'], ['int', 'Intervals'], ['note', 'Notes']] },
     { key: 'subdiv', label: 'Notes per click', type: 'seg', options: [[1, '1'], [2, '2'], [3, '3'], [4, '4']] },
@@ -34,7 +34,8 @@ export default {
   ],
 
   tips: [
-    'Pick the key from the row above the neck, then the scale and position at the side.',
+    'Everything you choose is in the side panel. Scale is two dropdowns that read as one name, such as "D" and "Major scale". Position is where on the neck to play it.',
+    'The row of numbered boxes above the neck is the scale itself, in the order you play it. The big letter is the note you are on. Tap a box to see where that note is.',
     'Play one note per click, slowly. Speed comes later.',
     'End on the chord is a habit worth building: go up the scale, come back down to the root, take the four clicks of space to get your fingers on the chord, then strum it and let it ring for a bar. It teaches your ear that the scale and the chord belong together.',
     'Switch the dots to Intervals and say each one as you play it.',
@@ -45,7 +46,7 @@ export default {
     'Pentatonic is the easiest scale to start with: 5 notes and almost nothing sounds wrong.',
   ],
 
-  build(s, api) {
+  build(s) {
     const key = mod(+s.key || 0);
     const { sc, sroot, pv, g, notes } = scaleInPosition(key, s.scale, s.pos, s.rootToRoot);
     // With "End on the chord": up, back down to the bottom note, one bar to get the hand
@@ -68,8 +69,6 @@ export default {
     const fingers = positionFingers(notes, hand);
     const text = (n, i) => (fing ? fingerAt(fingers, n, hand) : s.label === 'int' ? INT[n.iv] : s.label === 'note' ? noteName(n.midi, key) : i + 1);
     const dotColor = n => (n.iv === 0 ? COL.root : sc.blue === n.iv ? COL.blue : COL.other);
-    const keyRow = `<div class="scale-positions-keys" role="group" aria-label="Key">${KEYS.map(([n, pc]) =>
-      `<button type="button" data-tool="key" data-v="${pc}" aria-pressed="${pc === key}">${n}</button>`).join('')}</div>`;
 
     return {
       length: seq.length,
@@ -85,11 +84,6 @@ export default {
         pluck(seq[i].midi, ev.time, ev.sub === 0 ? 0.38 : 0.28);
       },
       tap: midi => pluck(midi),
-      act(act, value) {
-        if (act !== 'key') return false;
-        api.set('key', value); // rebuilds and redraws
-        return false;
-      },
       draw(el, i, live) {
         const cur = seq[i].order;
         const opts = seq[i].chord ? {
@@ -101,8 +95,7 @@ export default {
           regions: [{ from: g.from, to: g.to, label: `${pv.shape} shape`, color: SHAPE_COL[pv.shape] }],
           ...(live ? { from: g.from - 1, to: g.to + 1 } : {}),
         };
-        if (live) fretboard(el, opts);
-        else el.innerHTML = keyRow + neckHtml(el.clientWidth || 800, (el.clientHeight || 300) - KEYS_H, opts);
+        fretboard(el, opts);
       },
       now(i) {
         const n = seq[i];
@@ -110,7 +103,7 @@ export default {
         if (n.chord) return { big: chord.name, line: `End on the chord. Strum ${chord.name} and let it ring.`, sub: 'The scale starts again after this bar.' };
         const what = n.iv === 0 ? 'Root' : sc.blue === n.iv ? `Blue note ${INT[n.iv]}` : `Scale note ${INT[n.iv]}`;
         const g = fingerAt(fingers, n, hand);
-        return { big: noteName(n.midi, key), line: `${what}, ${STR_NAME[n.s]} string, fret ${n.f}${fing ? (g ? `, finger ${g}` : ', open string') : ''}` };
+        return { big: noteName(n.midi, key), line: `Note ${n.order + 1} of ${notes.length}. ${what}, ${STR_NAME[n.s]} string, fret ${n.f}${fing ? (g ? `, finger ${g}` : ', open string') : ''}` };
       },
       strip(i) {
         const cur = seq[i].order;

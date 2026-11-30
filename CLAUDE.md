@@ -20,6 +20,7 @@ Vite, plain JavaScript modules, no framework.
 - `src/core/audio.js`: `click`, `pluck`, `strum`, `chuck`, `tone`. All take a start time. Must be unlocked by a tap (`ensureAudio`).
 - `src/core/store.js`: settings in `localStorage` (`fretcoach2`); practice log, lesson notes and songs in IndexedDB (`fretcoach`); JSON backup of the log and notes (song files are not in the backup).
 - `src/core/fingering.js`: which finger plays each note. `gripFingers(v)` for a chord grip, `positionFingers(notes)` for a scale in one position. Open chords come from a small table of the usual beginner fingerings; everything else is worked out. Unit tested.
+- `src/core/awake.js`: keeps the screen on for the whole app (Wake Lock), taking the lock again whenever the app comes back to the front. Screens do not manage it.
 - `src/core/stats.js`: practice log maths (best clean run, trend, minutes per week, streak). Unit tested.
 - `src/ui/`: `fretboard.js` (SVG neck that fills its container, can zoom to a fret range, can be made tappable), `chordbox.js`, `chart.js`, `dom.js`.
 - `src/shell/`: `home.js` (areas on the left, tiles on the right), `stage.js` (the practice screen every tool runs in), `history.js`, `notes.js`, `metronome.js`, `words.js`, `song.js` (one song: text tabs run on the stage, Guitar Pro files use the alphaTab player), `songs.js` (adding songs).
@@ -47,7 +48,7 @@ Write a file in `src/tools/` that exports a tool object and add it to `tools` in
 Tool object:
 - `id`, `group` (one of `GROUPS` in `tools/index.js`: Drills, Chords, Scales), `title`, `blurb` (one short line for the home tile), `tips` (array of strings, shown in the "How to use it" popover).
 - `defaults`: this tool's settings. The stage adds `bpm`, `auto`, `autoInc`, `autoBars`, `autoMax`, `sound` for timed tools.
-- `controls(s)`: array for the side panel. Each is `{ key, label, type: 'seg' | 'select', options: [[value, text], ...] }`, `{ key, label, type: 'toggle' }`, `{ type: 'note', text }` or `{ type: 'button', label, act, value }` (calls `rt.act(act, value)`). At most about 6 (7 if none is a long note) so the panel never scrolls at 1024x768.
+- `controls(s)`: array for the side panel. Each is `{ key, label, type: 'seg' | 'select', options: [[value, text], ...] }`, `{ key, label, type: 'toggle' }`, `{ type: 'row', label, items: [{ key, options }, { key, options }] }` (two dropdowns side by side that read as one choice, the first one short), `{ type: 'note', text }` or `{ type: 'button', label, act, value }` (calls `rt.act(act, value)`). At most about 6 (7 if none is a long note) so the panel never scrolls at 1024x768.
 - `mode`: leave out for a timed tool. `'explore'` for a tool with no clock of its own (no Start, no steps): explorers and quizzes. It still gets the plain metronome bar unless `noMetronome: true`.
 - Timed only: `subdiv(s)` notes per click, `beats(s)` beats per bar (default 4), `pace(s, bpm)` the comparable speed number, `paceUnit`, `describe(s)` a short label saved with each run, `track: 'time'` to log minutes without asking "was it clean", `noAuto: true` to hide auto speed-up.
 - `headline(run)`: optional, returns `{ num, unit }` for the home tile and history when BPM is not the right number (for example a quiz score).
@@ -77,6 +78,7 @@ Every run of 10 seconds or more is saved when it stops: time, tool, settings, st
 - Playing state text must be readable from behind a guitar. Setup controls are at least 44px tall.
 - A dropdown always opens on its first option unless the owner has chosen something (the stage enforces this), so put the most sensible starting choice first in the list.
 - Default to 1 note per click on any timed tool.
+- Everything the owner chooses goes in the side panel. Do not put pickers (a row of key buttons, for example) in the main area next to the notes: rows of letters that mean different things confused him.
 - Changes go live by pushing to `main` (Cloudflare builds and deploys it). The owner wants a commit and push at the end of each batch of edits, once tests and the build pass.
 - Copy style: plain, beginner-friendly, no em dashes.
 - Escape anything typed by the user or read from a backup file (`esc` in `ui/dom.js`).
