@@ -15,10 +15,10 @@ export default {
   title: 'Scale positions',
   blurb: 'Any scale, one position, up and down',
   paceUnit: 'notes per minute',
-  defaults: { key: 0, scale: 'major', pos: 'C', label: 'order', subdiv: 1, rootToRoot: true, endChord: true },
-  subdiv: s => s.subdiv,
-  pace: (s, bpm) => bpm * s.subdiv,
-  describe: s => `${scaleLabel(mod(+s.key || 0), s.scale)}, ${resolvePos(s.pos, mod(+s.key || 0)).shape} shape, ${s.subdiv} per click`,
+  defaults: { key: 0, scale: 'major', pos: 'C', label: 'order', rootToRoot: true, endChord: true },
+  subdiv: () => 1, // always one note per click, whatever an older saved setting says
+  pace: (s, bpm) => bpm,
+  describe: s => `${scaleLabel(mod(+s.key || 0), s.scale)}, ${resolvePos(s.pos, mod(+s.key || 0)).shape} shape`,
 
   controls: s => [
     { type: 'row', label: 'Scale', step: 'key', items: [
@@ -27,7 +27,6 @@ export default {
     ] },
     { key: 'pos', label: 'Position', type: 'select', options: posOptions(mod(+s.key || 0)) },
     { key: 'label', label: 'Show on dots', type: 'seg', options: [['order', 'Order'], ['finger', 'Fingers'], ['int', 'Intervals'], ['note', 'Notes']] },
-    { key: 'subdiv', label: 'Notes per click', type: 'seg', options: [[1, '1'], [2, '2'], [3, '3'], [4, '4']] },
     { key: 'rootToRoot', label: 'Root to root', type: 'toggle' },
     { key: 'endChord', label: 'End on the chord', type: 'toggle' },
     { key: 'sound', label: 'Play the notes', type: 'toggle' },
@@ -36,7 +35,7 @@ export default {
   tips: [
     'Everything you choose is in the side panel. Scale is two dropdowns that read as one name, such as "D" and "Major scale". Position is where on the neck to play it.',
     'The row of numbered boxes above the neck is the scale itself, in the order you play it. The big letter is the note you are on. Tap a box to see where that note is.',
-    'Play one note per click, slowly. Speed comes later.',
+    'Play one note on every click, slowly. To go faster, raise the tempo.',
     'End on the chord is a habit worth building: go up the scale, come back down to the root, take the four clicks of space to get your fingers on the chord, then strum it and let it ring for a bar. It teaches your ear that the scale and the chord belong together.',
     'Switch the dots to Intervals and say each one as you play it.',
     'Show on dots can be switched to Fingers: 1 index, 2 middle, 3 ring, 4 little finger, 0 for an open string. It is a good starting fingering. If your instructor shows you another, use theirs.',
@@ -56,7 +55,7 @@ export default {
       const v = minor ? pickVoicing({ root: sroot, q: 'min' }, pv.min === 0 ? 'open' : Math.round((pv.min + pv.max) / 2)) : pv;
       return v ? { v, name: noteName(sroot, key) + (minor ? 'm' : '') } : null;
     })();
-    const hold = 4 * (+s.subdiv || 1);
+    const hold = 4; // one bar of clicks
     const seq = chord
       ? [...upDown(notes), { ...notes[0], order: 0 },
         ...Array.from({ length: hold }, (_, k) => ({ chord: true, ready: 4 - Math.floor(k / (hold / 4)), order: -1 })),

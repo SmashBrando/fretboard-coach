@@ -50,7 +50,7 @@ Tool object:
 - `defaults`: this tool's settings. The stage adds `bpm`, `auto`, `autoInc`, `autoBars`, `autoMax`, `sound` for timed tools.
 - `controls(s)`: array for the side panel. Each is `{ key, label, type: 'seg' | 'select', options: [[value, text], ...] }`, `{ key, label, type: 'toggle' }`, `{ type: 'row', label, items: [{ key, options }, { key, options }] }` (two dropdowns side by side that read as one choice, the first one short; add `step: 'key'` for back and next buttons that move the first dropdown one choice at a time), `{ type: 'note', text }` or `{ type: 'button', label, act, value }` (calls `rt.act(act, value)`). At most about 6 (7 if none is a long note) so the panel never scrolls at 1024x768.
 - `mode`: leave out for a timed tool. `'explore'` for a tool with no clock of its own (no Start, no steps): explorers and quizzes. It still gets the plain metronome bar unless `noMetronome: true`.
-- Timed only: `subdiv(s)` notes per click, `beats(s)` beats per bar (default 4), `pace(s, bpm)` the comparable speed number, `paceUnit`, `describe(s)` a short label saved with each run, `track: 'time'` to log minutes without asking "was it clean", `noAuto: true` to hide auto speed-up.
+- Timed only: `subdiv(s)` clock steps per click (1 for almost everything; see Conventions), `beats(s)` beats per bar (default 4), `pace(s, bpm)` the comparable speed number, `paceUnit`, `describe(s)` a short label saved with each run, `track: 'time'` to log minutes without asking "was it clean", `noAuto: true` to hide auto speed-up.
 - `headline(run)`: optional, returns `{ num, unit }` for the home tile and history when BPM is not the right number (for example a quiz score).
 - `history: false` for tools that never log anything.
 - `build(s, api)` returns the runtime `rt`:
@@ -77,7 +77,7 @@ Every run of 10 seconds or more is saved when it stops: time, tool, settings, st
 - Type: Bricolage Grotesque for headings and big numbers, Instrument Sans for everything else. Both bundled, no web requests.
 - Playing state text must be readable from behind a guitar. Setup controls are at least 44px tall.
 - A dropdown always opens on its first option unless the owner has chosen something (the stage enforces this), so put the most sensible starting choice first in the list.
-- Default to 1 note per click on any timed tool.
+- One note per click, always. No tool has a "Notes per click" setting (removed at the owner's request so the metronome is as plain as possible); to go faster you raise the tempo. `subdiv` above 1 is only for tools whose material really has notes between clicks (strumming counts "1 and", the built-in songs have quick notes) and is never a setting.
 - Everything the owner chooses goes in the side panel. Do not put pickers (a row of key buttons, for example) in the main area next to the notes: rows of letters that mean different things confused him.
 - Changes go live by pushing to `main` (Cloudflare builds and deploys it). The owner wants a commit and push at the end of each batch of edits, once tests and the build pass.
 - Copy style: plain, beginner-friendly, no em dashes.

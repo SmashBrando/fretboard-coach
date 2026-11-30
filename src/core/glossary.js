@@ -41,7 +41,7 @@ export const TERMS = [
   { id: 'beat', term: 'Beat', area: 3, text: 'The steady pulse you tap your foot to. Each metronome click is one beat.' },
   { id: 'bar', term: 'Bar', area: 3, text: 'A group of beats, usually four. The first beat of each bar has a higher click and a gold light.' },
   { id: 'bpm', term: 'BPM', area: 3, text: 'Beats per minute: how fast the click is. 60 is one click a second.' },
-  { id: 'perclick', term: 'Notes per click', area: 3, text: 'How many notes you play in each beat. Two per click are eighth notes ("1 and"). Three per click are triplets ("1 trip let").' },
+  { id: 'perclick', term: 'Between the clicks', area: 3, text: 'Drills here are always one note on every click. Strumming and some songs also have notes halfway between two clicks, counted "1 and 2 and".' },
   { id: 'countin', term: 'Count in', area: 3, text: 'Clicks before the exercise starts, so you can get your hands ready and feel the speed.' },
   { id: 'strum', term: 'Down and up strokes', area: 3, text: 'Strumming toward the floor is a downstroke, back toward you is an upstroke. Downs land on the numbers, ups land on the "and".' },
   { id: 'clean', term: 'Clean', area: 3, text: 'Every note rang clearly, in time, with no fumbles. Your logged speed only counts when it was clean.' },
@@ -68,9 +68,9 @@ export const WHAT = {
 
 // Which words to explain inside each tool.
 const WORDS = {
-  'c-major-scale': ['majorscale', 'root', 'position', 'picking', 'perclick', 'bpm', 'clean'],
-  'a-major-scale': ['majorscale', 'root', 'position', 'picking', 'perclick', 'bpm', 'clean'],
-  'picking-triplets': ['picking', 'fret', 'perclick', 'bpm', 'clean'],
+  'c-major-scale': ['majorscale', 'root', 'position', 'picking', 'bpm', 'clean'],
+  'a-major-scale': ['majorscale', 'root', 'position', 'picking', 'bpm', 'clean'],
+  'picking-triplets': ['picking', 'fret', 'bpm', 'clean'],
   'shape-changes': ['caged', 'shape', 'root', 'third', 'fifth', 'bar', 'clean'],
   'chord-changes': ['chord', 'barre', 'clean'],
   caged: ['caged', 'shape', 'root', 'third', 'fifth', 'majmin', 'barre'],
@@ -82,8 +82,8 @@ const WORDS = {
   'neck-notes': ['fret', 'strings', 'sharp', 'octave'],
   'solo-targets': ['target', 'scale', 'pentatonic', 'progression', 'roman', 'position'],
   tuner: ['strings', 'sharp'],
-  song: ['tab', 'bar', 'bpm', 'perclick', 'clean'],
-  tune: ['key', 'majorscale', 'chord', 'bar', 'beat', 'bpm', 'fingers', 'clean'],
+  song: ['tab', 'bar', 'bpm', 'clean'],
+  tune: ['key', 'majorscale', 'chord', 'bar', 'beat', 'perclick', 'bpm', 'clean'],
 };
 
 const family = id => (id && id.startsWith('song:') ? 'song' : id && id.startsWith('tune-') ? 'tune' : id);

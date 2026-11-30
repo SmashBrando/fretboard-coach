@@ -30,20 +30,19 @@ export function songTool(song) {
   return {
     ...base,
     paceUnit: 'notes per minute',
-    defaults: { subdiv: 1, fromBar: 1, toBar: 0 },
-    subdiv: s => s.subdiv,
-    pace: (s, bpm) => bpm * s.subdiv,
-    describe: s => `${s.fromBar > 1 || (s.toBar && s.toBar < bars()) ? `Bars ${s.fromBar} to ${s.toBar || bars()}` : 'Whole tab'}, ${s.subdiv} per click`,
+    defaults: { fromBar: 1, toBar: 0 },
+    subdiv: () => 1,
+    pace: (s, bpm) => bpm,
+    describe: s => `${s.fromBar > 1 || (s.toBar && s.toBar < bars()) ? `Bars ${s.fromBar} to ${s.toBar || bars()}` : 'Whole tab'}`,
     controls: () => [
       ...(bars() > 1 ? [
         { key: 'fromBar', label: 'Start at', type: 'select', options: barOpts() },
         { key: 'toBar', label: 'Loop back after', type: 'select', options: [[0, 'The last bar'], ...barOpts()] },
       ] : []),
-      { key: 'subdiv', label: 'Notes per click', type: 'seg', options: [[1, '1'], [2, '2'], [4, '4']] },
       { key: 'sound', label: 'Play the notes', type: 'toggle' },
     ],
     tips: [
-      'A text tab has no rhythm in it, so the app plays one column of the tab on each click (or 2 or 4 per click). Use it to learn where the notes are, then play the real rhythm by ear.',
+      'A text tab has no rhythm in it, so the app plays one column of the tab on each click. Use it to learn where the notes are, then play the real rhythm by ear.',
       'Pick a start bar and an end bar to loop one section.',
       'Gold dots are the notes to play now. Faded dots are what comes next.',
     ],

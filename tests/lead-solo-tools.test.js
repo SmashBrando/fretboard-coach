@@ -361,8 +361,11 @@ describe('ending a scale on the chord', () => {
     for (let k = 8; k >= 1; k--) rt.sound(rt.length - k, { time: 9, sub: 0 });
     expect(strum).toHaveBeenCalledTimes(1);
   });
-  it('holds longer at more notes per click, and uses a minor chord for a minor scale', () => {
-    expect(scalePositions.build({ ...base, endChord: true, subdiv: 2 }, {}).length).toBe(scalePositions.build({ ...base, endChord: false, subdiv: 2 }, {}).length + 1 + 16);
+  it('ignores an old notes-per-click setting, and uses a minor chord for a minor scale', () => {
+    expect(scalePositions.subdiv({ subdiv: 3 })).toBe(1);
+    expect(scalePositions.pace({ subdiv: 3 }, 80)).toBe(80);
+    expect(scalePositions.controls({ ...base, subdiv: 2 }).some(c => c.key === 'subdiv')).toBe(false);
+    expect(scalePositions.build({ ...base, endChord: true, subdiv: 2 }, {}).length).toBe(scalePositions.build({ ...base, endChord: false }, {}).length + 1 + 8);
     const minor = scalePositions.build({ ...base, scale: 'minpent', endChord: true }, {});
     expect(minor.now(minor.length - 1).big).toBe('Am');
     for (const [, key] of KEYS) for (const scale of Object.keys(SCALES)) for (const pos of ['C', 'A', 'G', 'E', 'D']) {

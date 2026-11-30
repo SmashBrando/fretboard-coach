@@ -163,11 +163,7 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     if (timed) {
       $('beats').innerHTML = '<i></i>'.repeat(beatsPerBar());
       $('subs').innerHTML = subdiv() > 1 ? '<i></i>'.repeat(subdiv()) : '';
-      // Say plainly how the notes relate to the click, so it is never a surprise.
-      // Only for tools where you choose it yourself (a "Notes per click" setting).
-      const chooses = controls.some(c => c.key === 'subdiv');
-      $('bpmNote').textContent = !chooses ? 'BPM' : subdiv() > 1 ? `clicks a minute, ${subdiv()} notes per click` : 'clicks a minute, 1 note per click';
-      $('bpmNote').classList.toggle('warn', chooses && subdiv() > 1);
+      $('bpmNote').textContent = 'clicks a minute';
       drawTempo(s.bpm);
     }
     if (sideMetro) drawTempo(curBpm());

@@ -13,17 +13,16 @@ export default {
   title: 'Alternate picking',
   blurb: 'Fingers 1-4-2-1-3-2-4-3 against the high e',
   paceUnit: 'notes per minute',
-  defaults: { strings: 'all', fret: 5, reps: 2, subdiv: 1, label: 'order' },
-  subdiv: s => s.subdiv,
-  pace: (s, bpm) => bpm * s.subdiv,
-  describe: s => `${s.strings === 'all' ? 'All strings' : `${STR_SHORT[+s.strings]} and e`}, fret ${s.fret}, ${s.subdiv} per click`,
+  defaults: { strings: 'all', fret: 5, reps: 2, label: 'order' },
+  subdiv: () => 1, // always one note per click, whatever an older saved setting says
+  pace: (s, bpm) => bpm,
+  describe: s => `${s.strings === 'all' ? 'All strings' : `${STR_SHORT[+s.strings]} and e`}, fret ${s.fret}`,
 
   controls: s => [
     { key: 'strings', label: 'Lower string', type: 'seg', options: STRING_OPTS },
     { key: 'fret', label: 'First finger at', type: 'select', options: Array.from({ length: 12 }, (_, i) => [i + 1, `Fret ${i + 1} (covers ${i + 1} to ${i + 4})`]) },
     ...(s.strings === 'all' ? [{ key: 'reps', label: 'Times on each string', type: 'seg', options: [[1, '1'], [2, '2'], [4, '4']] }] : []),
     { key: 'label', label: 'Show on dots', type: 'seg', options: [['order', 'Order'], ['finger', 'Fingers'], ['pick', 'Picking']] },
-    { key: 'subdiv', label: 'Notes per click', type: 'seg', options: [[1, '1'], [2, '2'], [3, '3'], [4, '4']] },
     { key: 'sound', label: 'Play the notes', type: 'toggle' },
   ],
 
@@ -31,8 +30,7 @@ export default {
     'Show on dots switches what the dots say: Order is the sequence to play them in (1 to 8), Fingers is which finger to use, Picking is the pick direction. The row above the neck always shows all three.',
     'One finger per fret. Finger 1 stays at the starting fret and your hand does not move.',
     'Alternate picking: down, up, down, up. Here the lower string is always a downstroke and the high e is always an upstroke.',
-    'Start with 1 note per click so every note lands on the metronome. When that is easy, try 2, then 3 (triplets).',
-    'At 3 notes per click, count "1 trip let, 2 trip let". The finger pattern is 8 notes long, so it will not line up with the count: its first note lands on a different beat each time. That is expected.',
+    'Play one note on every click. To go faster, raise the tempo.',
     'Start slow enough to stay clean. If it starts to feel tense, drop 10 BPM.',
   ],
 

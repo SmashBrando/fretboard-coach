@@ -12,15 +12,14 @@ export function scaleDrill({ id, key }) {
     title: `${kn} major scale`,
     blurb: 'One position, up and down',
     paceUnit: 'notes per minute',
-    defaults: { pos: kn, label: 'order', subdiv: 1, rootToRoot: true },
-    subdiv: s => s.subdiv,
-    pace: (s, bpm) => bpm * s.subdiv,
-    describe: s => `${resolvePos(s.pos, key).shape} shape, ${s.subdiv} per click`,
+    defaults: { pos: kn, label: 'order', rootToRoot: true },
+    subdiv: () => 1,
+    pace: (s, bpm) => bpm,
+    describe: s => `${resolvePos(s.pos, key).shape} shape`,
 
     controls: s => [
       { key: 'pos', label: 'Position', type: 'select', options: keyShapes(key).map(v => { const r = regionOf(v); return [v.shape, `${v.shape} shape, frets ${r.from} to ${r.to}`]; }) },
       { key: 'label', label: 'Show on dots', type: 'seg', options: [['order', 'Order'], ['int', 'Intervals'], ['note', 'Notes']] },
-      { key: 'subdiv', label: 'Notes per click', type: 'seg', options: [[1, '1'], [2, '2'], [3, '3'], [4, '4']] },
       { key: 'rootToRoot', label: 'Root to root', type: 'toggle' },
       { key: 'sound', label: 'Play the notes', type: 'toggle' },
     ],
@@ -29,7 +28,6 @@ export function scaleDrill({ id, key }) {
       'Use the position your instructor showed you. If unsure, start with the lowest one on the neck.',
       'Alternate pick every note: down, up, down, up.',
       'Find a tempo where it is clean, then turn on Speed up as I play.',
-      'When 1 note per click feels easy at your target, drop the tempo and switch to 2 notes per click.',
     ],
 
     build(s) {
