@@ -21,7 +21,7 @@ export default {
   describe: s => `${scaleLabel(mod(+s.key || 0), s.scale)}, ${resolvePos(s.pos, mod(+s.key || 0)).shape} shape, ${s.subdiv} per click`,
 
   controls: s => [
-    { type: 'row', label: 'Scale', items: [
+    { type: 'row', label: 'Scale', step: 'key', items: [
       { key: 'key', options: KEYS.map(([n, pc]) => [pc, n]) },
       { key: 'scale', options: scaleOptions() },
     ] },

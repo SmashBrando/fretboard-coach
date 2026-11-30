@@ -22,6 +22,7 @@ import metro from '../tools/metronome.js';
 
 const MIN_SECONDS = 10; // shorter runs are not logged
 const APP_KEYS = new Set(['countInBars', 'clickOn', 'bpmStep']);
+const cap = w => w[0].toUpperCase() + w.slice(1);
 const opts = (arr, cur) => arr.map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${v}</option>`).join('');
 
 export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponent(tool.group)}` : '#/', extraLinks = '' } = {}) {
@@ -136,7 +137,9 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     const control = c => {
       if (c.type === 'toggle') return toggle(c.key, c.label, s[c.key]);
       if (c.type === 'note') return `<p class="panel-note">${c.text}</p>`;
-      if (c.type === 'row') return `<div class="field"><span class="lbl">${c.label}</span><div class="pair">${c.items.map(i => select(i.key, i.options, s[i.key])).join('')}</div></div>`;
+      // A row can have back and next buttons for its first dropdown, so a common change is one tap.
+      const steps = c.step ? `<span class="steps"><button type="button" class="ghost" data-cycle="${c.items[0].key}" data-v="-1" aria-label="Previous ${c.step}">&lsaquo; ${cap(c.step)}</button><button type="button" class="ghost" data-cycle="${c.items[0].key}" data-v="1" aria-label="Next ${c.step}">${cap(c.step)} &rsaquo;</button></span>` : '';
+      if (c.type === 'row') return `<div class="field"><span class="lbl${c.step ? ' with-steps' : ''}">${c.label}${steps}</span><div class="pair">${c.items.map(i => select(i.key, i.options, s[i.key])).join('')}</div></div>`;
       if (c.type === 'button') return `<button type="button" class="ghost" data-tool="${c.act}" data-v="${c.value ?? ''}">${c.label}</button>`;
       const body = c.type === 'seg' ? seg(c.key, c.options, s[c.key]) : select(c.key, c.options, s[c.key]);
       return `<div class="field"><span class="lbl">${c.label}</span>${body}</div>`;
@@ -146,8 +149,8 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
       ${controls.length ? `<section>${controls.map(control).join('')}</section>` : ''}
       ${timed && !tool.noAuto ? `<section>
         ${`${toggle('auto', 'Speed up as I play', s.auto)}
-        <p class="autoline" ${s.auto ? '' : 'hidden'}>Add <select data-set="autoInc">${opts([1, 2, 3, 5, 10], s.autoInc)}</select> BPM every
-          <select data-set="autoBars">${opts([1, 2, 4, 5, 8, 16], s.autoBars)}</select> bars, up to
+        <p class="autoline" ${s.auto ? '' : 'hidden'}>+<select data-set="autoInc">${opts([1, 2, 3, 5, 10], s.autoInc)}</select> BPM every
+          <select data-set="autoBars">${opts([1, 2, 4, 5, 8, 16], s.autoBars)}</select> bars to
           <select data-set="autoMax">${opts(Array.from({ length: 19 }, (_, i) => 60 + i * 10), s.autoMax)}</select></p>`}
       </section>` : ''}`;
     if (timed) $('clockPop').innerHTML = `<h2>Clock options</h2>
@@ -336,6 +339,15 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     drawStatus();
   }
 
+  // Move a dropdown to its next or previous choice, going round at the ends.
+  function cycle(key, by) {
+    const item = tool.controls(s).flatMap(c => c.items || [c]).find(c => c.key === key && c.options);
+    if (!item) return;
+    const n = item.options.length;
+    const at = Math.max(0, item.options.findIndex(o => String(o[0]) === String(s[key])));
+    change(key, item.options[(at + by + n) % n][0]);
+  }
+
   // Timed tools keep their own tempo. The plain metronome uses the Metronome screen's.
   const curBpm = () => (timed ? s.bpm : toolSettings(metro).bpm);
 
@@ -371,8 +383,9 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
   const onCapture = e => { if (live()) { e.preventDefault(); e.stopPropagation(); stop(); } };
 
   const onClick = e => {
-    const t = e.target.closest('[data-act],[data-set],[data-step],[data-tool],[data-midi]');
+    const t = e.target.closest('[data-act],[data-set],[data-step],[data-tool],[data-midi],[data-cycle]');
     if (!t || t.disabled) return;
+    if (t.dataset.cycle) return cycle(t.dataset.cycle, +t.dataset.v);
     if (t.dataset.set && t.tagName === 'BUTTON') return change(t.dataset.set, parse(t.dataset.v));
     if (t.dataset.tool) { ensureAudio(); if (rt.act && rt.act(t.dataset.tool, parse(t.dataset.v ?? ''), t) !== false) drawStep(); return; }
     if (t.dataset.step != null) { ensureAudio(); idx = +t.dataset.step; drawStep(); if (rt.sound) rt.sound(idx, { time: undefined, sub: 0, beat: 0, bar: 0, tick: idx }); return; }

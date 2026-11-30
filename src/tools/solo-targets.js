@@ -21,7 +21,7 @@ export default {
   describe: s => `${soloContext(s).describe}, ${s.show === 'targets' ? 'targets only' : 'scale and targets'}`,
 
   controls: s => [
-    { type: 'row', label: 'Key and chords', items: [
+    { type: 'row', label: 'Key and chords', step: 'key', items: [
       { key: 'key', options: KEYS.map(([n, pc]) => [pc, n]) },
       { key: 'prog', options: PROGS.map((p, i) => [i, p.name]) },
     ] },
