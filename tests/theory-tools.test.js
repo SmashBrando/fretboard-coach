@@ -222,6 +222,9 @@ describe('CAGED shapes tool', () => {
     for (const [, key] of KEYS) for (const q of ['maj', 'min']) for (const label of ['int', 'finger', 'note']) {
       run(caged, { step: 'slide', key, q, label }, [['move', 1], ['move', 1], ['move', -1], ['hear'], ...Array.from({ length: 7 }, () => ['move', 1]), ['go', 2], ['go', 99], ['move', -1]]);
     }
+    for (const [, key] of KEYS) for (const q of ['maj', 'min']) for (const part of ['top', 'low']) for (const label of ['int', 'finger', 'note']) for (const next of [true, false]) {
+      run(caged, { step: 'slide', key, q, part, label, next }, [['hear'], ...Array.from({ length: 6 }, () => ['move', 1])]);
+    }
     for (const [, key] of KEYS) for (const q of ['maj', 'min']) for (const show of ['all', 'C', 'A', 'G', 'E', 'D']) {
       run(caged, { step: 'connect', key, q, show }, [['hear'], ['show', 'E']]);
     }
@@ -250,6 +253,23 @@ describe('CAGED shapes tool', () => {
     const minor = caged.build(settings(caged, { step: 'slide', key: 9, q: 'min' }), api);
     minor.draw(el, 0, false);
     expect(el.innerHTML).toContain('Am with the A shape, 1 of 3');
+  });
+  it('plays just the top or low triad of each shape and names its inversion', () => {
+    const api = fakeApi(), el = fakeEl();
+    const seen = part => {
+      const rt = caged.build(settings(caged, { step: 'slide', key: 0, part }), api);
+      return ['C', 'A', 'G', 'E', 'D'].map(() => { rt.draw(el, 0, false); const h = el.innerHTML; rt.act('move', 1); return h; });
+    };
+    const top = seen('top');
+    expect(top[0]).toContain('C triad, top of the C shape, 1 of 5');
+    expect(top[0]).toContain('Play only the G, B and e strings. Low to high: 5, R, 3. The 5th is the lowest note, so this is the 2nd inversion.');
+    expect(top[1]).toContain('Low to high: R, 3, 5. The root is the lowest note, so this is root position.');
+    expect(top[2]).toContain('Play only the D, G and B strings');
+    expect(top[3]).toContain('Low to high: 3, 5, R. The 3rd is the lowest note, so this is the 1st inversion.');
+    expect(top[4]).toContain('This shape holds only one triad.');
+    const low = seen('low');
+    expect(low[0]).toContain('Play only the A, D and G strings. Low to high: R, 3, 5.');
+    expect(low[2]).toContain('Play only the E, A and D strings');
   });
   it('saves a picked shape through settings', () => {
     const { api } = run(caged, { step: 'open' }, [['pick', 'D']]);

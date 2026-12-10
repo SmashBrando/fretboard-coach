@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KEYS, MAJ, MAXF, OPEN, SHAPES, keyShapes, mod, positionNotes, regionOf, shapeSeq, spellIn, trimRoots, tripletSeq, upDown, voicings } from '../src/core/theory.js';
+import { KEYS, MAJ, MAXF, OPEN, SHAPES, keyShapes, mod, positionNotes, regionOf, shapeSeq, spellIn, trimRoots, tripletSeq, upDown, voicings, triadsIn } from '../src/core/theory.js';
 
 describe('voicings', () => {
   it('every shape of every chord has only chord tones, within the neck', () => {
@@ -105,5 +105,26 @@ describe('note spelling', async () => {
     expect(chord(6, 'maj')).toBe('F# A# C#');
     expect(chord(4, 'maj')).toBe('E G# B');
     for (let pc = 0; pc < 12; pc++) for (const q of ['maj', 'min']) expect(new Set(chord(pc, q).split(' ').map(n => n[0])).size).toBe(3);
+  });
+});
+
+describe('triads inside a shape', () => {
+  it('finds root position and both inversions in the open chords', () => {
+    const of = (root, shape) => triadsIn(voicings(root, 'maj', shape)[0]).map(t => [t.strings.join(''), t.inv]);
+    expect(of(0, 'C')).toEqual([['123', 0], ['234', 1], ['345', 2]]);
+    expect(of(9, 'A')).toEqual([['234', 2], ['345', 0]]);
+    expect(of(7, 'G')).toEqual([['012', 0], ['123', 1], ['234', 2]]);
+    expect(of(4, 'E')).toEqual([['123', 2], ['234', 0], ['345', 1]]);
+    expect(of(2, 'D')).toEqual([['345', 2]]);
+  });
+  it('gives every shape in every key at least one triad of three different notes', () => {
+    for (const [, key] of KEYS) for (const q of ['maj', 'min']) for (const v of keyShapes(key, q)) {
+      const ts = triadsIn(v);
+      expect(ts.length).toBeGreaterThan(0);
+      for (const t of ts) {
+        expect(t.frets.filter(f => f != null).length).toBe(3);
+        expect([...t.ivs].sort((a, b) => a - b)).toEqual(q === 'min' ? [0, 3, 7] : [0, 4, 7]);
+      }
+    }
   });
 });

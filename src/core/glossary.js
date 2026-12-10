@@ -25,6 +25,8 @@ export const TERMS = [
   { id: 'shape', term: 'Shape', area: 1, text: 'A finger pattern. Move the whole pattern up the neck and you get the same kind of chord with a new name.' },
   { id: 'caged', term: 'CAGED', area: 1, text: 'The five open chord shapes C, A, G, E and D. Each one can slide up the neck, and together the five cover the whole neck for any chord.' },
   { id: 'barre', term: 'Barre', area: 1, text: 'Laying one finger flat across several strings to stand in for the open strings when a shape moves up the neck.' },
+  { id: 'triad', term: 'Triad', area: 1, text: 'The smallest full chord: just three notes, a root, a 3rd and a 5th. Every CAGED shape has triads inside it on three strings next to each other, and players often use those instead of the whole shape.' },
+  { id: 'inversion', term: 'Inversion', area: 1, text: 'Which note of a triad is the lowest. Root lowest is root position, 3rd lowest is the 1st inversion, 5th lowest is the 2nd inversion. Same chord, slightly different sound.' },
   { id: 'power', term: 'Power chord', area: 1, text: 'Just the root and the 5th, with no 3rd, so it is neither major nor minor. Written with a 5, like G5.' },
 
   // Scales and keys
@@ -73,7 +75,7 @@ const WORDS = {
   'picking-triplets': ['picking', 'fret', 'bpm', 'clean'],
   'shape-changes': ['caged', 'shape', 'root', 'third', 'fifth', 'bar', 'clean'],
   'chord-changes': ['chord', 'barre', 'clean'],
-  caged: ['caged', 'shape', 'root', 'third', 'fifth', 'majmin', 'barre'],
+  caged: ['caged', 'shape', 'root', 'third', 'fifth', 'majmin', 'barre', 'triad', 'inversion'],
   'keys-chords': ['key', 'majorscale', 'chord', 'roman', 'majmin', 'relminor'],
   'chord-progressions': ['progression', 'roman', 'key', 'bar', 'shape', 'power'],
   'power-chords': ['power', 'root', 'fifth', 'octave', 'roman'],

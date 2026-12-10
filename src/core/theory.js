@@ -208,6 +208,22 @@ export function progChords(key, prog) {
 export const keyChords = key => MAJ.map((_, i) => ({ root: mod(key + MAJ[i]), q: QUAL[i], deg: i + 1, roman: ROM[i] }));
 export const chordName = (c, key) => (c.deg != null && key != null ? spellIn(key, c.deg - 1) : COMMON[c.root]) + suffix(c.q);
 export const chordTones = c => (c.q === 'min' ? [0, 3, 7] : c.q === 'dim' ? [0, 3, 6] : [0, 4, 7]).map(i => mod(c.root + i));
+// The triads (three-note chords) inside a grip: every set of three neighbouring strings
+// that holds a root, a 3rd and a 5th, lowest strings first. `inv` says which note is
+// lowest: 0 the root (root position), 1 the 3rd (1st inversion), 2 the 5th (2nd inversion).
+// Each one is the grip itself with the other strings left out.
+export function triadsIn(v) {
+  const out = [];
+  for (let s = 0; s <= 3; s++) {
+    const strings = [s, s + 1, s + 2];
+    if (strings.some(x => v.frets[x] == null)) continue;
+    const ivs = strings.map(x => mod(pcAt(x, v.frets[x]) - v.root));
+    if (new Set(ivs).size !== 3) continue;
+    out.push({ ...v, frets: v.frets.map((f, x) => (strings.includes(x) ? f : null)), strings, ivs, inv: ivs[0] === 0 ? 0 : ivs[0] === 7 ? 2 : 1 });
+  }
+  return out;
+}
+
 export const voicingMidis = v => v.frets.map((f, s) => (f == null ? null : OPEN[s] + f)).filter(m => m != null);
 
 // Choose a grip for a chord. pos is 'open' (lowest, easiest) or a fret number to stay near.
