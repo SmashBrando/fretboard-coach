@@ -27,13 +27,13 @@ Vite, plain JavaScript modules, no framework.
 - `src/tools/`: one file per tool, listed in `tools/index.js` together with the home screen groups.
 
 ## Areas
-The home screen is one row of four tiles and nothing else to pick from. The owner cut it down in December 2026 to what he is working on: chords through the CAGED shapes, and scales.
-- Chords: CAGED shapes, CAGED shape changes.
-- Scales: Scale positions, Backing tracks.
+The home screen is one row of three tiles and nothing else to pick from. The owner cut it down in December 2026 to what he is working on: chords through the CAGED shapes, and scales.
+- Chords: CAGED shapes. One page in four steps: 1 Open, 2 Slide, 3 All, 4 In time. Steps 1 to 3 are `tools/caged.js` (an explore tool). Step 4 is the timed drill `tools/shape-changes.js`, a tool of its own that is not on the home screen. Both show the same Step control (`STEPS`), and each has a `go(key, value, s)` hook: the stage calls it before a setting changes, and if it returns a hash the stage goes there. That is how tapping a step moves between the two, taking the chord, major or minor, and the Play choice along. Runs are logged under `shape-changes`; the CAGED tile shows them through `statsFrom`.
+- Scales: Scale positions, Backing tracks. Backing tracks has a Band feel (drums, bass and a plucked-string guitar from `core/audio.js`: `drum`, `bass`, `string`, `strumStrings`; the pattern is `bandBeat` in `core/solo.js`). All of it is synthesised, with no sound files.
 
 The metronome, tuner, Words (definitions), lesson notes and history are in the top bar. Everything else is put away, not deleted: `tools/index.js` keeps the other tools in `retired` (so runs already logged still show in History) and says how to bring one back. Do not add a tool to the home screen unless the owner asks for it.
 
-In CAGED shapes step 2, "Play" switches between the proper shape (every string) and the common grip, the part most players really use (`commonGrip` in `tools/caged.js`): E and A minor shapes in full, A major and C without the high e string, G on the D, G and B strings, D on the top three.
+In CAGED shapes steps 2 and 4, "Play" switches between the proper shape (every string) and the common grip, the part most players really use (`commonGrip` in `tools/caged.js`): E and A minor shapes in full, A major and C without the high e string, G on the D, G and B strings, D on the top three.
 
 ## Definitions
 Every music term the app uses is defined once in `src/core/glossary.js`, in one or two plain sentences. The same file holds one line per tool saying what it is and why (`WHAT`) and which terms each tool should explain (`WORDS`). They appear on the Words page and in each tool's "What is this?" panel. When a tool uses a new term, add it there.

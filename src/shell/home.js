@@ -17,7 +17,7 @@ export function home(root) {
   const note = data.notes[0];
 
   const tile = (t, href) => {
-    const st = toolStats(data.log, t.id);
+    const st = toolStats(data.log, t.statsFrom || t.id);
     const clean = st.runs.filter(r => r.clean === true);
     const shown = st.best || st.last;
     const h = shown ? headline(t, shown) : null;
@@ -27,7 +27,7 @@ export function home(root) {
       <p class="tile-blurb">${esc(t.blurb || '')}</p>
       <div class="tile-num">${h ? `<b>${esc(h.num)}</b><span>${esc(h.unit)}<br>${st.best && !t.track ? 'best' : 'last time'}</span>` : ''}</div>
       <div class="tile-spark">${clean.length > 1 ? sparkline(clean.slice(-12).map(r => ({ v: r.pace })), 220, 32) : ''}</div>
-      <p class="tile-foot"><span>${t.history === false ? '' : fmtAgo(st.daysSince)}</span>${trend}</p>
+      <p class="tile-foot"><span>${t.history === false && !t.statsFrom ? '' : fmtAgo(st.daysSince)}</span>${trend}</p>
     </a>`;
   };
 

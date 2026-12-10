@@ -2,6 +2,7 @@
 // neck, and all the shapes of one chord linked together in a key.
 
 import './caged.css';
+import { setTool } from '../core/store.js';
 import { audioTime, pluck, strum } from '../core/audio.js';
 import { FINGER_KEY, gripFingers } from '../core/fingering.js';
 import { COL, COMMON, INT, KEYS, MAXF, SHAPES, SHAPE_COL, STR_NAME, STR_SHORT, chordColor, chordRoot, keyShapes, mod, pcAt, spellFrom, suffix, triadsIn, voicingMidis, voicings } from '../core/theory.js';
@@ -30,7 +31,12 @@ const SLIDE_TIPS = {
 const INV = ['root position', '1st inversion', '2nd inversion'];
 const LOWEST = ['root', '3rd', '5th'];
 
-const STEP_HEAD = { open: 'Step 1 of 3. The open chords you know', slide: 'Step 2 of 3. One chord, shape by shape', connect: 'Step 3 of 3. One chord all over the neck' };
+const STEP_HEAD = { open: 'Step 1 of 4. The open chords you know', slide: 'Step 2 of 4. One chord, shape by shape', connect: 'Step 3 of 4. One chord all over the neck' };
+
+// The four steps, in the order to learn them. Step 4 is the timed drill, a tool of its own
+// (tools/shape-changes.js) that shows this same control, so the two read as one page.
+export const STEPS = { key: 'step', label: 'Step', type: 'seg', options: [['open', '1 Open'], ['slide', '2 Slide'], ['connect', '3 All'], ['time', '4 In time']] };
+const DRILL = { id: 'shape-changes' };
 
 // What most players really play for a shape. The proper shape is every string of the
 // open chord moved up the neck; away from the nut only the E and A shapes are
@@ -69,13 +75,14 @@ export default {
   id: 'caged',
   group: 'Chords',
   title: 'CAGED shapes',
-  blurb: 'Five chord shapes that cover the neck',
+  blurb: 'Five chord shapes that cover the neck, in four steps',
   mode: 'explore',
   history: false,
+  statsFrom: 'shape-changes', // the home tile shows how step 4 is going
   defaults: { step: 'open', shape: 'C', q: 'maj', key: 0, show: 'all', label: 'int', next: true, part: 'proper' },
 
   controls: s => {
-    const step = { key: 'step', label: 'Step', type: 'seg', options: [['open', '1 Open'], ['slide', '2 Slide'], ['connect', '3 Connect']] };
+    const step = STEPS;
     const names = { key: 'label', label: 'Show on dots', type: 'seg', options: [['int', 'Intervals'], ['finger', 'Fingers'], ['note', 'Notes']] };
     const hear = { type: 'button', label: 'Hear the chord', act: 'hear' };
     const chord = { type: 'row', label: 'Chord', step: 'key', items: [{ key: 'key', options: KEYS.map(([n, pc]) => [pc, n]) }, { key: 'q', options: [['maj', 'Major'], ['min', 'Minor']] }] };
@@ -85,18 +92,26 @@ export default {
     }
     if (s.step === 'connect') {
       return [step, chord, names, hear,
-        { type: 'note', text: 'Want this in time? Use the CAGED shape changes drill.' }];
+        { type: 'note', text: 'Tap a shape above the neck to see it alone. Step 4 plays the changes in time.' }];
     }
     return [step, names, hear, { type: 'note', text: 'Tap a chord at the top to see it on the neck. Tap any dot to hear that note.' }];
   },
 
+  // Step 4 is the timed drill. Going there takes the chord and the display choices along.
+  go(key, value, s) {
+    if (key !== 'step' || value !== 'time') return null;
+    setTool(DRILL, { key: s.key, q: s.q, part: s.part, next: s.next, label: s.label === 'finger' ? 'finger' : 'int' });
+    return '#/tool/shape-changes';
+  },
+
   tips: [
-    'Work through the three steps in order. Each one builds on the one before.',
+    'Work through the four steps in order. Each one builds on the one before.',
     'Step 1: these are the open chords you already play. Each one gives its name to a shape.',
     'Step 2: one chord, one shape at a time. Play it, then slide to the next shape up the neck. The next shape is shown faded so you can aim for it. Turn off Show the next shape to see one shape at a time.',
     'In step 2, tap Slide to the next shape, or tap any shape in the row above the neck to jump to it. Minor chords have three shapes here: A, E and D.',
     'In step 2, Play has two choices. Proper shape is every string of the shape, which is how you learn where it sits. Common grip is the part most players really use: the E and A shapes stay barre chords, and the C shape drops its top string, and the G and D shapes shrink to three strings.',
     'Step 3: one chord, played with every shape. The shapes always link in the order C, A, G, E, D.',
+    'Step 4: the same walk as step 2, but in time with the click. Tap Start and change shape when the screen does.',
     'Watch the red roots. Find the root and you know the chord.',
     'Show on dots can be switched to Fingers: 1 index, 2 middle, 3 ring, 4 little finger, 0 for an open string. It is a good starting fingering. If your instructor shows you another, use theirs.',
   ],

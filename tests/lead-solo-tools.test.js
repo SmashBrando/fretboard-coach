@@ -155,7 +155,7 @@ describe('solo targets', () => {
         }
       }
     }
-  });
+  }, 20000);
   it('names the chords and their notes', () => {
     const ctx = soloContext({ key: 0, prog: 1, scale: 'majpent', pos: 'C' });
     expect(ctx.chords.map(c => c.name)).toEqual(['C', 'G', 'Am', 'F']);

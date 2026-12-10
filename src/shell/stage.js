@@ -325,6 +325,9 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
   /* ---------- settings ---------- */
 
   function change(key, value) {
+    // A tool can answer a choice by going to another screen (CAGED step 4 is its own timed tool).
+    const to = tool.go ? tool.go(key, value, s) : null;
+    if (to) { location.hash = to; return; }
     if (APP_KEYS.has(key)) { setApp({ [key]: value }); app = appSettings(); }
     else { setTool(tool, { [key]: value }); s = toolSettings(tool); firstOptions(); }
     if (rt.destroy) rt.destroy();

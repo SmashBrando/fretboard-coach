@@ -270,6 +270,24 @@ describe('CAGED shapes tool', () => {
     expect(of(2, 'maj').C).toBe('x 5 4 2 3 x');
     expect(of(11, 'min')).toEqual({ A: 'x 2 4 4 3 2', E: '7 9 9 7 7 7', D: 'x x x 11 12 10' });
   });
+  it('step 4 is the timed drill, and the chord goes with you both ways', async () => {
+    const { default: drill } = await import('../src/tools/shape-changes.js');
+    const { toolSettings } = await import('../src/core/store.js');
+    const s = settings(caged, { step: 'slide', key: 9, q: 'min', part: 'common', label: 'note' });
+    expect(caged.go('key', 2, s)).toBeNull();
+    expect(caged.go('step', 'connect', s)).toBeNull();
+    expect(caged.go('step', 'time', s)).toBe('#/tool/shape-changes');
+    expect(toolSettings(drill)).toMatchObject({ key: 9, q: 'min', part: 'common', label: 'int', step: 'time' });
+    expect(drill.controls(toolSettings(drill))[0]).toBe(caged.controls(s)[0]);
+    expect(drill.go('step', 'time', toolSettings(drill))).toBeNull();
+    expect(drill.go('step', 'slide', { ...toolSettings(drill), key: 4 })).toBe('#/tool/caged');
+    expect(toolSettings(caged)).toMatchObject({ step: 'slide', key: 4, q: 'min', part: 'common' });
+    const rt = drill.build({ ...toolSettings(drill), key: 0, q: 'maj', part: 'common' }, fakeApi());
+    const el = fakeEl();
+    rt.draw(el, 2, true);
+    expect(rt.heading).toBe('Step 4 of 4. C in 5 places, in time');
+    expect(el.innerHTML).toContain('G shape');
+  });
   it('saves a picked shape through settings', () => {
     const { api } = run(caged, { step: 'open' }, [['pick', 'D']]);
     expect(api.sets).toContainEqual(['shape', 'D']);

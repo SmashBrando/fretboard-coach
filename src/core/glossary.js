@@ -54,7 +54,7 @@ export const WHAT = {
   'c-major-scale': 'The C major scale in one position, up and down in time. It trains your fingers to know where the seven notes of the key are.',
   'a-major-scale': 'The A major scale in one position, up and down in time. Same idea as C major, in a different key and place on the neck.',
   'picking-triplets': 'A finger and picking workout, not a piece of music. It builds the left and right hand working together across two strings.',
-  'shape-changes': 'One chord played in five places on the neck, changing in time. It teaches you to move between CAGED shapes without stopping.',
+  'shape-changes': 'Step 4 of CAGED shapes. One chord played in five places on the neck, changing in time. It teaches you to move between the shapes without stopping.',
   'chord-changes': 'Count how many times you can switch cleanly between two chords in a minute. Fast, clean changes are what make songs playable.',
   caged: 'The five open chords you know are also five movable shapes. This shows how they slide up the neck and link together.',
   'keys-chords': 'Every key has seven notes and seven chords that sound good together. This shows which chords belong to a key and why.',

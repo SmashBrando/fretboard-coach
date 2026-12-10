@@ -34,7 +34,6 @@ export const GROUPS = [
 export const tools = [
   // Chords
   caged,
-  shapeChanges,
   // Scales
   scalePositions,
   soloTargets,
@@ -50,6 +49,9 @@ const retired = [
   scaleDrill({ id: 'c-major-scale', key: 0 }), scaleDrill({ id: 'a-major-scale', key: 9 }),
 ];
 
+// Step 4 of CAGED shapes: a timed tool of its own, reached from inside CAGED shapes.
+const inside = [shapeChanges];
+
 // Reached from the top bar of the home screen, not from an area.
 export const utilities = [tuner];
 
@@ -64,12 +66,12 @@ export function toolById(id) {
     const song = data.songs.find(x => `song:${x.id}` === id);
     return song ? songTool(song) : null;
   }
-  return [...tools, ...utilities, ...retired, metronome].find(t => t.id === id) || null;
+  return [...tools, ...inside, ...utilities, ...retired, metronome].find(t => t.id === id) || null;
 }
 
 // Everything that can have history: the tools, the metronome, then the songs.
 export const allTools = () => [
-  ...tools.filter(t => t.history !== false),
+  ...[...tools, ...inside].filter(t => t.history !== false),
   ...retired.filter(t => t.history !== false && data.log.some(r => r.toolId === t.id)),
   metronome,
   ...data.songs.map(songTool),
