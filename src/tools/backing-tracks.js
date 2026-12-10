@@ -3,11 +3,11 @@
 // holds no audio. Tap a track, then press play in the player.
 
 import './backing-tracks.css';
-import { ARTIST, TRACKS, embedUrl, trackKeys, tracksFor } from '../core/backing.js';
+import { ARTIST, GENRES, TEMPOS, TRACKS, embedUrl, trackKeys, tracksFor } from '../core/backing.js';
 import { esc } from '../ui/dom.js';
 
 const MAX = 24; // four across, six down: what fits with no scrolling
-const KINDS = ['all', 'major', 'minor', 'blues'];
+const KINDS = ['all', 'major', 'minor'];
 
 export default {
   id: 'backing-tracks',
@@ -17,16 +17,17 @@ export default {
   mode: 'explore',
   history: false,
   noMetronome: true, // every track has its own drummer
-  defaults: { root: 'C', kind: 'all', track: '' },
+  defaults: { root: 'C', kind: 'all', genre: 'all', tempo: 'all', track: '' },
 
   controls: () => [
     { key: 'root', label: 'Key', type: 'select', options: trackKeys().map(k => [k, k]) },
-    { key: 'kind', label: 'Type', type: 'seg', options: [['all', 'All'], ['major', 'Major'], ['minor', 'Minor'], ['blues', 'Blues']] },
-    { type: 'note', text: `Tracks by ${ARTIST.name}, played from his Bandcamp page, so this screen needs the internet.` },
+    { key: 'kind', label: 'Type', type: 'seg', options: [['all', 'All'], ['major', 'Major'], ['minor', 'Minor']] },
+    { key: 'genre', label: 'Genre', type: 'select', options: [['all', 'All genres'], ...GENRES.map(g => [g, g])] },
+    { key: 'tempo', label: 'Tempo in BPM', type: 'seg', options: [['all', 'All'], ['slow', '50 to 80'], ['medium', '81 to 100'], ['fast', '101 up']] },
   ],
 
   tips: [
-    'Pick a key, tap a track, then press play in the player at the top. The player belongs to Bandcamp, so play, pause and the slider are its own.',
+    'Pick a key, then narrow the list by type, genre or tempo if you like. Tap a track, then press play in the player at the top. The player belongs to Bandcamp, so play, pause and the slider are its own.',
     'Tracks are listed slowest first. Start slow.',
     'The line under the track name says which scale to use. Find that scale in steps 1 to 3 first, in the same key.',
     'Play short phrases of 3 to 5 notes, then rest. End a phrase on the root and it will sound finished.',
@@ -37,7 +38,9 @@ export default {
   build(s, api) {
     const root = trackKeys().includes(s.root) ? s.root : trackKeys()[0];
     const kind = KINDS.includes(s.kind) ? s.kind : 'all';
-    const all = tracksFor(root, kind);
+    const genre = GENRES.includes(s.genre) ? s.genre : 'all';
+    const tempo = TEMPOS[s.tempo] ? s.tempo : 'all';
+    const all = tracksFor(root, kind, genre, tempo);
     const list = all.slice(0, MAX);
     const now = TRACKS.find(t => t.id === String(s.track)) || null;
 
@@ -51,7 +54,7 @@ export default {
     const cards = () => (list.length
       ? list.map(t => `<button type="button" data-tool="pick" data-v="${t.id}" class="${now && t.id === now.id ? 'on' : ''}">
           <b>${esc(t.keyName)}${t.bpm ? ` · ${t.bpm}` : ''}</b><span>${esc(t.style)}${t.chords ? `: ${esc(t.chords)}` : ''}</span></button>`).join('')
-      : `<p class="empty">No ${kind} tracks in ${esc(root)}. Try another type or key.</p>`);
+      : `<p class="empty">No tracks like that in ${esc(root)}. Try another type, genre, tempo or key.</p>`);
 
     return {
       length: 1,
@@ -69,7 +72,7 @@ export default {
         const [p, l] = box.children;
         const pSig = now ? now.id : 'none';
         if (p.dataset.sig !== pSig) { p.dataset.sig = pSig; p.className = `bt-player${now ? '' : ' empty'}`; p.innerHTML = player(); }
-        const lSig = `${root}|${kind}|${pSig}`;
+        const lSig = `${root}|${kind}|${genre}|${tempo}|${pSig}`;
         if (l.dataset.sig !== lSig) { l.dataset.sig = lSig; l.innerHTML = cards(); }
       },
       act(name, value) {

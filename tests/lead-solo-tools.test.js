@@ -23,7 +23,7 @@ import phrasePrompts from '../src/tools/phrase-prompts.js';
 import scalePositions, { scaleAll } from '../src/tools/scale-positions.js';
 import scaleChord from '../src/tools/scale-chord.js';
 import backingTracks from '../src/tools/backing-tracks.js';
-import { TRACKS, embedUrl, trackKeys, tracksFor } from '../src/core/backing.js';
+import { GENRES, TRACKS, embedUrl, trackKeys, tracksFor } from '../src/core/backing.js';
 import soloTargets from '../src/tools/solo-targets.js';
 import techniques from '../src/tools/techniques.js';
 
@@ -394,16 +394,25 @@ describe('Backing tracks', () => {
     expect(new Set(TRACKS.map(t => t.id)).size).toBe(114);
     for (const t of TRACKS) {
       expect(t.id).toMatch(/^\d+$/);
-      expect(['major', 'minor', 'blues', 'drums']).toContain(t.kind);
+      expect(['major', 'minor', 'drums']).toContain(t.kind);
+      expect([...GENRES, 'Drums']).toContain(t.genre);
       if (t.kind !== 'drums') expect(trackKeys()).toContain(t.root);
       expect(t.scale.length).toBeGreaterThan(5);
     }
     const no = n => TRACKS.find(t => t.no === n);
-    expect(no('0069')).toMatchObject({ root: 'E', kind: 'minor', bpm: 100, chords: 'Em G D C', keyName: 'E minor', scale: 'E minor pentatonic' });
-    expect(no('0070')).toMatchObject({ root: 'E', kind: 'blues', scale: 'E minor pentatonic or the E blues scale' });
+    expect(no('0069')).toMatchObject({ root: 'E', kind: 'minor', bpm: 100, chords: 'Em G D C', keyName: 'E Minor', genre: 'Pop Rock', scale: 'E minor pentatonic' });
+    expect(no('0070')).toMatchObject({ root: 'E', kind: 'major', blues: true, genre: 'Blues', keyName: 'E Major', scale: 'E minor pentatonic or the E blues scale' });
     expect(no('0026')).toMatchObject({ root: 'A', kind: 'minor' });
     expect(no('0073')).toMatchObject({ kind: 'major', keyName: 'A Mixolydian', scale: 'A major pentatonic' });
-    expect(no('0117').kind).toBe('drums');
+    expect(no('0117')).toMatchObject({ kind: 'drums', keyName: 'Drums Only' });
+    expect(no('0119').genre).toBe('Ballad');
+    expect(no('0060').genre).toBe('Southern and Country');
+    expect(tracksFor('A', 'all', 'Blues').length).toBeGreaterThan(2);
+    expect(tracksFor('A', 'all', 'Blues').every(t => t.blues && t.root === 'A')).toBe(true);
+    for (const g of GENRES) expect(TRACKS.some(t => t.genre === g)).toBe(true);
+    expect(tracksFor('A', 'all', 'all', 'slow').every(t => t.bpm <= 80)).toBe(true);
+    expect(tracksFor('A', 'all', 'all', 'fast').every(t => t.bpm > 100)).toBe(true);
+    expect(['slow', 'medium', 'fast'].reduce((n, k) => n + tracksFor('A', 'major', 'all', k).length, 0)).toBe(tracksFor('A', 'major').filter(t => t.bpm).length);
     expect(tracksFor('C', 'major').every(t => t.root === 'C' && t.kind === 'major')).toBe(true);
     const tempos = tracksFor('C').filter(t => t.kind !== 'drums').map(t => t.bpm || 999);
     expect(tempos).toEqual([...tempos].sort((a, b) => a - b));

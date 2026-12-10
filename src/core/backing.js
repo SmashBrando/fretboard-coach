@@ -137,14 +137,26 @@ export function parseTrack(line) {
   const root = km ? km[1] : '';
   const mode = !km ? '' : km[3] && km[3] !== 'Minor' && km[3] !== 'Major' ? km[3] : km[2] || km[3] === 'Minor' ? 'Minor' : 'Major';
   const minor = MINOR_MODES.includes(mode);
-  const kind = drums ? 'drums' : /blues/i.test(style) ? 'blues' : minor ? 'minor' : 'major';
-  const keyName = drums ? 'Drums only' : `${root} ${mode === 'Major' ? 'major' : mode === 'Minor' ? 'minor' : mode}`;
+  const blues = /blues/i.test(style);
+  const kind = drums ? 'drums' : minor ? 'minor' : 'major';
+  const keyName = drums ? 'Drums Only' : `${root} ${mode}`;
   // What to play over it, in the scales this app teaches.
   const scale = drums ? 'Any scale or chord. It is only a drum beat.'
-    : kind === 'blues' ? `${root} minor pentatonic or the ${root} blues scale`
+    : blues ? `${root} minor pentatonic or the ${root} blues scale`
       : minor ? `${root} minor pentatonic`
         : mode === 'Major' ? `${root} major pentatonic or the ${root} major scale` : `${root} major pentatonic`;
-  return { id, no, style, root, mode, kind, keyName, bpm, chords, scale };
+  return { id, no, style, genre: genreOf(style), root, mode, kind, blues, keyName, bpm, chords, scale };
+}
+
+// The many style names in the titles, gathered into a few genres for the filter.
+export const GENRES = ['Pop Rock', 'Rock', 'Blues', 'Ballad', 'Southern and Country', 'Acoustic'];
+function genreOf(style) {
+  if (/drum/i.test(style)) return 'Drums';
+  if (/blues/i.test(style)) return 'Blues';
+  if (/ballad/i.test(style)) return 'Ballad';
+  if (/southern|country/i.test(style)) return 'Southern and Country';
+  if (/acoustic/i.test(style)) return 'Acoustic';
+  return /pop/i.test(style) ? 'Pop Rock' : 'Rock';
 }
 
 export const TRACKS = RAW.trim().split('\n').map(parseTrack);
@@ -154,9 +166,15 @@ export const ARTIST = { name: 'Tim Thurau (TGuitar)', url: 'https://tguitar.band
 const ORDER = ['C', 'G', 'D', 'A', 'E', 'B', 'F', 'F#', 'C#', 'Bb', 'Db'];
 export const trackKeys = () => ORDER.filter(k => TRACKS.some(t => t.root === k));
 
-// The tracks for one key and type, slowest first. Drum-only tracks fit every key.
-export function tracksFor(root, kind = 'all') {
-  return TRACKS.filter(t => (t.kind === 'drums' ? kind === 'all' : t.root === root && (kind === 'all' || t.kind === kind)))
+// Tempo ranges for the filter, in BPM.
+export const TEMPOS = { slow: [0, 80], medium: [81, 100], fast: [101, 999] };
+
+// The tracks for one key, type (major or minor), genre and tempo range, slowest first.
+// Drum-only tracks fit every key, so they show unless a type or genre is picked.
+export function tracksFor(root, kind = 'all', genre = 'all', tempo = 'all') {
+  const [lo, hi] = TEMPOS[tempo] || [0, 999];
+  const inTempo = t => !TEMPOS[tempo] || (t.bpm != null && t.bpm >= lo && t.bpm <= hi);
+  return TRACKS.filter(t => inTempo(t) && (t.kind === 'drums' ? kind === 'all' && genre === 'all' : t.root === root && (kind === 'all' || t.kind === kind) && (genre === 'all' || t.genre === genre)))
     .sort((a, b) => (a.kind === 'drums') - (b.kind === 'drums') || (a.bpm || 999) - (b.bpm || 999));
 }
 
