@@ -16,7 +16,8 @@ const MAX_UNCLEAR = 0.2; // if no dip gets this low, there is no clear pitch
 let scratch = new Float32Array(0);
 
 // Frequency in Hz of the clearest pitch in the samples, or null.
-export function detectPitch(samples, sampleRate) {
+// minRms: quieter than this is silence. The tuner passes its own, measured from the room.
+export function detectPitch(samples, sampleRate, minRms = MIN_RMS) {
   const n = samples.length;
   if (!n || !sampleRate) return null;
 
@@ -25,7 +26,7 @@ export function detectPitch(samples, sampleRate) {
   mean /= n;
   let power = 0;
   for (let i = 0; i < n; i++) { const v = samples[i] - mean; power += v * v; }
-  if (!(Math.sqrt(power / n) >= MIN_RMS)) return null;
+  if (!(Math.sqrt(power / n) >= minRms)) return null;
 
   const tauMin = Math.max(2, Math.floor(sampleRate / MAX_HZ));
   const tauMax = Math.min(Math.ceil(sampleRate / MIN_HZ), Math.floor(n / 2));

@@ -14,6 +14,9 @@ const IN_TUNE = 5; // cents either side that counts as in tune
 const RANGE = 50; // cents shown either side of the middle of the meter
 const HOLD_MS = 1200; // keep the last reading on screen this long after the sound stops
 const EVERY_MS = 45; // how often the pitch is worked out
+const QUIETEST = 0.00008; // nothing quieter than this is ever read as a note
+const LOUD_ENOUGH = 0.001; // anything this loud is always listened to, whatever the hiss
+const ABOVE_HISS = 1.8; // a note must be this many times louder than the room's hiss
 const RETRY_MS = 1500; // total silence this long after the microphone comes on: listen again on a fresh audio context
 const DEAF_MS = 4000; // microphone on this long with total silence means no sound is reaching the app
 const DEAF_MSG = 'The microphone is on but no sound is reaching the app. Turn it off and on again. If that does not help, close the app and open it again.';
@@ -78,6 +81,7 @@ export default {
     let loudest = 0; // the loudest sample seen since then
     let level = 0; // how loud the microphone is now, 0 to 1 along the level bar
     let retried = false;
+    let floor = 0; // the quietest the microphone has been lately: the hiss of the room
 
     // A new audio context for listening, or the shared one where a second cannot be made.
     const freshCtx = () => {
@@ -142,8 +146,14 @@ export default {
       // The level bar: from very quiet (-70 dB) to loud (-10 dB), falling back slowly.
       let power = 0;
       for (let i = 0; i < buf.length; i += 4) power += buf[i] * buf[i];
-      const db = 20 * Math.log10(Math.sqrt(power / (buf.length / 4)) || 1e-9);
-      level = Math.max(Math.max(0, Math.min(1, (db + 70) / 60)), level * 0.85);
+      const rms = Math.sqrt(power / (buf.length / 4));
+      const db = 20 * Math.log10(rms || 1e-9);
+      level = Math.max(Math.max(0, Math.min(1, (db + 80) / 55)), level * 0.85);
+      // An iPad hears a guitar very quietly (about a thousandth of full volume), so there is no
+      // fixed "too quiet" line. The room's hiss is tracked: it drops at once to anything quieter
+      // and creeps up slowly, and a note is anything clearly louder than it.
+      if (rms > 0) floor = floor ? Math.min(rms, floor * 1.01) : rms;
+      const quiet = Math.max(QUIETEST, Math.min(LOUD_ENOUGH, floor * ABOVE_HISS));
       // Nothing at all is arriving: an iPad sometimes hands a context pure silence. Try once on a new one.
       if (loudest === 0 && !retried && performance.now() - onAt > RETRY_MS) {
         retried = true;
@@ -153,7 +163,7 @@ export default {
         wire();
         return;
       }
-      const hz = detectPitch(buf, micCtx.sampleRate);
+      const hz = detectPitch(buf, micCtx.sampleRate, quiet);
       if (hz) {
         // A jump to another note starts fresh; small wobbles are smoothed out.
         if (recent.length && Math.abs(1200 * Math.log2(hz / median(recent))) > 80) recent = [];
@@ -176,7 +186,7 @@ export default {
       // The shared context is left alone: only one made for the microphone is closed.
       if (micCtx && micCtx !== audioContext()) micCtx.close?.().catch(() => {});
       stream = source = analyser = sink = micCtx = null;
-      onAt = loudest = level = 0;
+      onAt = loudest = level = floor = 0;
       retried = false;
       // Give the iPad back its normal playback mode (set in core/audio.js).
       const nav = globalThis.navigator;

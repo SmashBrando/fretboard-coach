@@ -431,6 +431,18 @@ describe('tuner tool', () => {
     expect(nodes['.tuner-marker'].style.left).toBe('38%');
     expect(nodes['.tuner'].dataset.state).toBe('flat');
 
+    // An iPad hears a guitar at about a thousandth of full volume. After a moment of room hiss
+    // (quieter still), a note that quiet is read; the hiss by itself is not.
+    const hiss = Float32Array.from({ length: 4096 }, (_, i) => 0.00005 * Math.sin(i * 12.9898) * Math.cos(i * 78.233));
+    const faint = heard.map((v, i) => v * 0.0004 + hiss[i]);
+    let now = hiss;
+    analyser.getFloatTimeDomainData = buf => buf.set(now);
+    for (let k = 0; k < 40; k++) frames.shift()(3000 + k * 50);
+    expect(nodes['.tuner-letter'].textContent).toBe('');
+    now = faint;
+    for (let k = 0; k < 4; k++) frames.shift()(6000 + k * 50);
+    expect(nodes['.tuner-letter'].textContent).toBe('A');
+
     rt.destroy();
     expect(track.stop).toHaveBeenCalledTimes(1);
     expect(cancelAnimationFrame).toHaveBeenCalled();
