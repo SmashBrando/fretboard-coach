@@ -23,9 +23,9 @@ export default {
   describe: s => `${soloContext(s).describe}, ${s.show === 'targets' ? 'targets only' : 'scale and targets'}`,
 
   controls: s => [
-    { type: 'row', label: 'Key and chords', step: 'key', items: [
-      { key: 'key', options: KEYS.map(([n, pc]) => [pc, n]) },
-      { key: 'prog', options: PROGS.map((p, i) => [i, p.name]) },
+    { type: 'row', items: [
+      { key: 'key', label: 'Key', options: KEYS.map(([n, pc]) => [pc, n]) },
+      { key: 'prog', label: 'Chords', options: PROGS.map((p, i) => [i, p.name]) },
     ] },
     ...soloControls(s).filter(c => c.key !== 'key' && c.key !== 'prog'),
     { key: 'feel', label: 'Backing', type: 'seg', options: [['band', 'Band'], ['strum', 'Strum'], ['ring', 'Let ring']] },

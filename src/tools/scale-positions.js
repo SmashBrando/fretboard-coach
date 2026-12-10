@@ -24,9 +24,9 @@ const scaleTool = ({ id, title, blurb, all, tips }) => ({
   describe: s => `${scaleLabel(mod(+s.key || 0), s.scale)}, ${all ? 'every position' : `${scaleInPosition(mod(+s.key || 0), s.scale, s.pos).pv.shape} shape`}`,
 
   controls: s => [
-    { type: 'row', label: 'Scale', step: 'key', items: [
-      { key: 'key', options: KEYS.map(([n, pc]) => [pc, n]) },
-      { key: 'scale', options: scaleOptions() },
+    { type: 'row', items: [
+      { key: 'key', label: 'Key', options: KEYS.map(([n, pc]) => [pc, n]) },
+      { key: 'scale', label: 'Scale', options: scaleOptions() },
     ] },
     ...(all ? [] : [{ key: 'pos', label: 'Position', type: 'select', options: posOptions(mod(+s.key || 0)) }]),
     { key: 'label', label: 'Show on dots', type: 'seg', options: [['order', 'Order'], ['finger', 'Fingers'], ['int', 'Intervals'], ['note', 'Notes']] },

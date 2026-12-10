@@ -20,7 +20,7 @@ export default {
   describe: s => `${chordRoot(+s.key, s.q)}${suffix(s.q)}, ${s.bars} ${s.bars === 1 ? 'bar' : 'bars'} per shape`,
 
   controls: () => [
-    { type: 'row', label: 'Chord', step: 'key', items: [{ key: 'key', options: KEYS.map(([n, pc]) => [pc, n]) }, { key: 'q', options: [['maj', 'Major'], ['min', 'Minor']] }] },
+    { type: 'row', items: [{ key: 'key', label: 'Key', options: KEYS.map(([n, pc]) => [pc, n]) }, { key: 'q', label: 'Major or minor', options: [['maj', 'Major'], ['min', 'Minor']] }] },
     { key: 'part', label: 'Play', type: 'seg', options: [['proper', 'Proper shape'], ['common', 'Common grip']] },
     { key: 'bars', label: 'Bars per shape', type: 'seg', options: [[1, '1'], [2, '2'], [4, '4']] },
     { key: 'label', label: 'Show on dots', type: 'seg', options: [['int', 'Intervals'], ['finger', 'Fingers']] },

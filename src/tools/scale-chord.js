@@ -21,9 +21,9 @@ export default {
   defaults: { key: 0, scale: 'major', pos: 'C', show: 'both', label: 'int' },
 
   controls: s => [
-    { type: 'row', label: 'Scale', step: 'key', items: [
-      { key: 'key', options: KEYS.map(([n, pc]) => [pc, n]) },
-      { key: 'scale', options: scaleOptions() },
+    { type: 'row', items: [
+      { key: 'key', label: 'Key', options: KEYS.map(([n, pc]) => [pc, n]) },
+      { key: 'scale', label: 'Scale', options: scaleOptions() },
     ] },
     { key: 'pos', label: 'Position', type: 'select', options: posOptions(mod(+s.key || 0)) },
     { key: 'show', label: 'Show', type: 'seg', options: [['both', 'Both'], ['scale', 'Scale'], ['chord', 'Chord']] },

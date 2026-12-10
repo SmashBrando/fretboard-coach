@@ -102,10 +102,10 @@ const cagedStep = step => ({
   controls: s => {
     const names = { key: 'label', label: 'Show on dots', type: 'seg', options: [['int', 'Intervals'], ['finger', 'Fingers'], ['note', 'Notes']] };
     const hear = { type: 'button', label: 'Hear the chord', act: 'hear' };
-    const chord = { type: 'row', label: 'Chord', step: 'key', items: [{ key: 'key', options: KEYS.map(([n, pc]) => [pc, n]) }, { key: 'q', options: [['maj', 'Major'], ['min', 'Minor']] }] };
+    const chord = { type: 'row', items: [{ key: 'key', label: 'Key', options: KEYS.map(([n, pc]) => [pc, n]) }, { key: 'q', label: 'Major or minor', options: [['maj', 'Major'], ['min', 'Minor']] }] };
     const part = { key: 'part', label: 'Play', type: 'seg', options: [['proper', 'Proper shape'], ['common', 'Common grip']] };
     if (step === 'slide') {
-      return [chord, names, part, { key: 'next', label: 'Show the next shape', type: 'toggle' }, { type: 'button', label: 'Slide to the next shape', act: 'move', value: 1 }, hear];
+      return [chord, names, part, { key: 'next', label: 'Show the next shape', type: 'toggle' }, { type: 'button', label: 'Slide to the next shape', act: 'move', value: 1, big: true }, hear];
     }
     if (step === 'connect') {
       return [chord, names, hear,
