@@ -6,7 +6,7 @@ import { INT, chordColor, mod, pcAt } from '../core/theory.js';
 
 export function chordBox(v, scale = 1, fingers = false) {
   const fr = v.frets;
-  const fing = fingers ? gripFingers(v) : null;
+  const fing = fingers ? v.fingers || gripFingers(v) : null;
   const used = fr.filter(f => f != null && f > 0);
   const maxF = used.length ? Math.max(...used) : 0;
   const minF = used.length ? Math.min(...used) : 1;

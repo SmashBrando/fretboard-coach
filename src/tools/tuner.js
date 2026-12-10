@@ -14,6 +14,8 @@ const IN_TUNE = 5; // cents either side that counts as in tune
 const RANGE = 50; // cents shown either side of the middle of the meter
 const HOLD_MS = 1200; // keep the last reading on screen this long after the sound stops
 const EVERY_MS = 45; // how often the pitch is worked out
+const DEAF_MS = 4000; // microphone on this long with total silence means no sound is reaching the app
+const DEAF_MSG = 'The microphone is on but no sound is reaching the app. Turn it off and on again. If that does not help, close the app and open it again.';
 const NEED_MSG = 'The tuner needs the app to be opened from a secure address (https or localhost) and permission to use the microphone. You can still use the reference notes below.';
 
 // What the readout says for a pitch. Pure, so it can be tested.
@@ -69,6 +71,9 @@ export default {
     let recent = [];
     let shown = null; // the reading on screen
     let oldSession = null;
+    let micCtx = null; // the tuner listens on its own audio context
+    let onAt = 0; // when the microphone came on
+    let loudest = 0; // the loudest sample seen since then
 
     const find = sel => (host && host.querySelector ? host.querySelector(sel) : null);
     const setText = (sel, text) => { const e = find(sel); if (e && e.textContent !== text) e.textContent = text; };
@@ -84,7 +89,8 @@ export default {
       if (msg) msg.hidden = mic !== 'blocked';
       setText('.tuner-letter', shown ? shown.name : '');
       setText('.tuner-string', shown ? `${STR_NAME[shown.string]} string` : '');
-      setText('.tuner-cents', shown ? shown.amount : mic === 'on' ? 'Play one open string' : mic === 'blocked' ? 'Microphone is off' : 'Turn on the microphone, or tune by ear with the notes below');
+      const deaf = mic === 'on' && loudest === 0 && onAt && performance.now() - onAt > DEAF_MS;
+      setText('.tuner-cents', shown ? shown.amount : deaf ? DEAF_MSG : mic === 'on' ? 'Listening. Play one open string' : mic === 'blocked' ? 'Microphone is off' : 'Turn on the microphone, or tune by ear with the notes below');
       setText('.tuner-advice', shown ? shown.advice : '');
       const marker = find('.tuner-marker');
       if (marker) { marker.hidden = !shown; if (shown) marker.style.left = `${shown.pos}%`; }
@@ -102,7 +108,10 @@ export default {
         analyser.getByteTimeDomainData(bytes);
         for (let i = 0; i < buf.length; i++) buf[i] = (bytes[i] - 128) / 128;
       }
-      const hz = detectPitch(buf, audioContext().sampleRate);
+      // iPad can pause the context when the microphone starts or the app comes back.
+      if (micCtx.state !== 'running') micCtx.resume?.().catch(() => {});
+      if (loudest === 0) for (let i = 0; i < buf.length; i += 16) { const a = Math.abs(buf[i]); if (a > loudest) loudest = a; }
+      const hz = detectPitch(buf, micCtx.sampleRate);
       if (hz) {
         // A jump to another note starts fresh; small wobbles are smoothed out.
         if (recent.length && Math.abs(1200 * Math.log2(hz / median(recent))) > 80) recent = [];
@@ -122,7 +131,10 @@ export default {
       raf = null;
       if (stream) stream.getTracks().forEach(tr => tr.stop());
       try { source?.disconnect(); analyser?.disconnect(); sink?.disconnect(); } catch { /* already gone */ }
-      stream = source = analyser = sink = null;
+      // The shared context is left alone: only one made for the microphone is closed.
+      if (micCtx && micCtx !== audioContext()) micCtx.close?.().catch(() => {});
+      stream = source = analyser = sink = micCtx = null;
+      onAt = loudest = 0;
       // Give the iPad back its normal playback mode (set in core/audio.js).
       const nav = globalThis.navigator;
       if (oldSession && nav?.audioSession) { try { nav.audioSession.type = oldSession; } catch { /* not supported */ } }
@@ -138,20 +150,29 @@ export default {
       mic = 'asking';
       // On iPad the app plays sound in "playback" mode, which cannot record.
       if (nav.audioSession) { try { oldSession = nav.audioSession.type; nav.audioSession.type = 'play-and-record'; } catch { oldSession = null; } }
-      nav.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(got => {
+      // Echo cancelling and noise removal eat a ringing string, so both are off. The automatic
+      // volume is left on: without it an iPad hears a guitar too quietly to read.
+      nav.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } }).then(got => {
         if (dead || mic !== 'asking') { got.getTracks().forEach(tr => tr.stop()); return; }
         stream = got;
-        source = ctx.createMediaStreamSource(stream);
-        analyser = ctx.createAnalyser();
+        // A context made after the microphone is granted. On iPad one made earlier, for
+        // playing sound, can hand the microphone nothing but silence.
+        const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
+        try { micCtx = Ctx ? new Ctx() : ctx; } catch { micCtx = ctx; }
+        const ctx2 = micCtx;
+        source = ctx2.createMediaStreamSource(stream);
+        analyser = ctx2.createAnalyser();
         analyser.fftSize = 4096;
         analyser.smoothingTimeConstant = 0;
         buf = new Float32Array(analyser.fftSize);
         // The analyser goes to a silent gain so the browser keeps it running. The microphone is never heard.
-        sink = ctx.createGain();
+        sink = ctx2.createGain();
         sink.gain.value = 0;
         source.connect(analyser);
-        analyser.connect(sink).connect(ctx.destination);
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        analyser.connect(sink).connect(ctx2.destination);
+        if (ctx2.state !== 'running') ctx2.resume?.().catch(() => {});
+        onAt = performance.now();
+        loudest = 0;
         mic = 'on';
         sync();
         raf = requestAnimationFrame(frame);
@@ -200,6 +221,8 @@ export default {
       now: () => null,
       strip: () => [],
       act(name, value) {
+        // Any tap is a chance to wake a paused microphone context.
+        if (micCtx && micCtx.state !== 'running') micCtx.resume?.().catch(() => {});
         if (name === 'ref') {
           const i = +value;
           if (OPEN[i] != null) pluck(OPEN[i], undefined, 0.4);

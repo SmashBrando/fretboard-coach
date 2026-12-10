@@ -23,11 +23,17 @@ Vite, plain JavaScript modules, no framework.
 - `src/core/awake.js`: keeps the screen on for the whole app (Wake Lock), taking the lock again whenever the app comes back to the front. Screens do not manage it.
 - `src/core/stats.js`: practice log maths (best clean run, trend, minutes per week, streak). Unit tested.
 - `src/ui/`: `fretboard.js` (SVG neck that fills its container, can zoom to a fret range, can be made tappable), `chordbox.js`, `chart.js`, `dom.js`.
-- `src/shell/`: `home.js` (areas on the left, tiles on the right), `stage.js` (the practice screen every tool runs in), `history.js`, `notes.js`, `metronome.js`, `words.js`, `song.js` (one song: text tabs run on the stage, Guitar Pro files use the alphaTab player), `songs.js` (adding songs).
+- `src/shell/`: `home.js` (one row of tiles), `stage.js` (the practice screen every tool runs in), `history.js`, `notes.js`, `metronome.js`, `words.js`, `song.js` (one song: text tabs run on the stage, Guitar Pro files use the alphaTab player), `songs.js` (adding songs).
 - `src/tools/`: one file per tool, listed in `tools/index.js` together with the home screen groups.
 
 ## Areas
-The home screen has four areas that match how lessons run: Drills, Chords, Scales, Songs. The metronome, tuner, Words (definitions), lesson notes and history are in the top bar. Keep it this small: add a tool only when lessons reach it. Six tools are built but put away (intervals, connect positions, techniques, phrase prompts, two ear trainers); `tools/index.js` says how to bring one back.
+The home screen is one row of four tiles and nothing else to pick from. The owner cut it down in December 2026 to what he is working on: chords through the CAGED shapes, and scales.
+- Chords: CAGED shapes, CAGED shape changes.
+- Scales: Scale positions, Backing tracks.
+
+The metronome, tuner, Words (definitions), lesson notes and history are in the top bar. Everything else is put away, not deleted: `tools/index.js` keeps the other tools in `retired` (so runs already logged still show in History) and says how to bring one back. Do not add a tool to the home screen unless the owner asks for it.
+
+In CAGED shapes step 2, "Play" switches between the proper shape (every string) and the common grip, the part most players really use (`commonGrip` in `tools/caged.js`): E and A minor shapes in full, A major and C without the high e string, G on the D, G and B strings, D on the top three.
 
 ## Definitions
 Every music term the app uses is defined once in `src/core/glossary.js`, in one or two plain sentences. The same file holds one line per tool saying what it is and why (`WHAT`) and which terms each tool should explain (`WORDS`). They appear on the Words page and in each tool's "What is this?" panel. When a tool uses a new term, add it there.
@@ -36,17 +42,13 @@ Every music term the app uses is defined once in `src/core/glossary.js`, in one 
 The owner's instructor wants a metronome running whenever possible, so every practice screen has one: timed tools have the clock (and "Click only"), and explore tools get a slim metronome bar from the stage that shares its tempo with the Metronome screen (`noMetronome: true` leaves it off; only the tuner does). `src/shell/metronome.js` is its own screen, not a stage tool, and is independent of every drill. It keeps its own tempo (remembered between visits), every control works while it is running, and it can speed up by itself every N bars (default 5 BPM every 5 bars, switchable). A tempo set by hand is saved; tempo gained from the automatic speed-up is not, so the next start returns to the set tempo.
 
 ## Songs
-The Songs area holds two things, both ordinary tools in `tools/index.js`:
-- **Backing tracks** (`tools/solo-targets.js`, id kept from its first name): a chord progression in any of the twelve keys, strummed on the clock, with the scale on the neck to improvise over.
-- **Built-in songs** (`core/tunes.js` for the data, `tools/tune.js` for the tool, ids `tune-<id>`): public-domain melodies in C in the open position, with chords. Each bar is written as notes with lengths in half clicks; `layoutTune` throws if a bar does not add up, and `tests/tunes.test.js` checks every song. To add one, add an entry to `TUNES`. Only add melodies that are in the public domain, and keep the area to 8 tiles.
-
-Uploading files was removed from the home screen at the owner's request. The code that plays uploaded songs is still there (`shell/song.js`, `shell/songs.js`, `tools/song-tool.js`, `core/texttab.js`, alphaTab for Guitar Pro files), and any song saved earlier still shows as a tile. A saved song's tool id is `song:<id>`.
+There is no Songs area any more. Backing tracks (`tools/solo-targets.js`, id kept from its first name) now sits under Scales: a chord progression in any of the twelve keys, strummed on the clock, with the scale on the neck to improvise over. The built-in public-domain melodies (`core/tunes.js`, `tools/tune.js`, ids `tune-<id>`) and the code that plays uploaded songs (`shell/song.js`, `shell/songs.js`, `tools/song-tool.js`, `core/texttab.js`, alphaTab) are put away but still in the repo and still tested. If melodies come back, only add ones in the public domain.
 
 ## Adding a tool
 Write a file in `src/tools/` that exports a tool object and add it to `tools` in `tools/index.js`. Copy `scale-drill.js` (timed, with a neck) or `metronome.js` (timed, no neck). The stage (`src/shell/stage.js`) gives every tool the layout, settings panel, clock, count-in, logging and history. Do not change a tool's `id` once it has logged runs. Keep each group to 8 tools or fewer.
 
 Tool object:
-- `id`, `group` (one of `GROUPS` in `tools/index.js`: Drills, Chords, Scales), `title`, `blurb` (one short line for the home tile), `tips` (array of strings, shown in the "How to use it" popover).
+- `id`, `group` (one of `GROUPS` in `tools/index.js`: Chords, Scales), `title`, `blurb` (one short line for the home tile), `tips` (array of strings, shown in the "How to use it" popover).
 - `defaults`: this tool's settings. The stage adds `bpm`, `auto`, `autoInc`, `autoBars`, `autoMax`, `sound` for timed tools.
 - `controls(s)`: array for the side panel. Each is `{ key, label, type: 'seg' | 'select', options: [[value, text], ...] }`, `{ key, label, type: 'toggle' }`, `{ type: 'row', label, items: [{ key, options }, { key, options }] }` (two dropdowns side by side that read as one choice, the first one short; add `step: 'key'` for back and next buttons that move the first dropdown one choice at a time), `{ type: 'note', text }` or `{ type: 'button', label, act, value }` (calls `rt.act(act, value)`). At most about 6 (7 if none is a long note) so the panel never scrolls at 1024x768.
 - `mode`: leave out for a timed tool. `'explore'` for a tool with no clock of its own (no Start, no steps): explorers and quizzes. It still gets the plain metronome bar unless `noMetronome: true`.

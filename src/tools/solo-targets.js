@@ -11,7 +11,7 @@ export default {
   id: 'solo-targets',
   noAuto: true, // improvising has no target speed, and the panel needs the room
   track: 'time', // improvising is logged as practice minutes, with no "was it clean" question
-  group: 'Songs',
+  group: 'Scales',
   title: 'Backing tracks',
   blurb: 'Chords in any key to improvise over',
   paceUnit: 'BPM',

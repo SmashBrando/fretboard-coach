@@ -270,7 +270,9 @@ dd { margin: 0; font-size: 16px; line-height: 1.4; color: var(--ink); }
 .groups { grid-column: 1; display: grid; align-content: start; gap: 4px; padding: 16px 0 0 var(--pad); }
 .groups a { display: flex; align-items: center; min-height: 50px; padding: 0 16px; border-radius: 14px; text-decoration: none; font: 650 21px/1 var(--display); color: var(--muted); }
 .groups a.on { background: var(--ink); color: var(--bg); }
-.group { grid-column: 2; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 16px var(--pad-r) 0 0; min-height: 0; }
+.group { grid-column: 1 / -1; display: grid; grid-template-rows: minmax(0, 1fr); padding: 16px var(--pad-r) 0 var(--pad); min-height: 0; }
+.tiles.one-row { grid-template-rows: minmax(0, 300px); }
+.tile-area { display: block; font: 600 14px/1.2 var(--body, inherit); color: var(--accent); margin-bottom: 6px; }
 .group-blurb { font-size: 17px; color: var(--muted); min-height: 24px; }
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; min-height: 0; overflow: hidden; }
 .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; text-decoration: none; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 2px; min-height: 0; overflow: hidden; }

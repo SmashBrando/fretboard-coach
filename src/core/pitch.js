@@ -9,7 +9,7 @@ import { OPEN, STR_SHORT, midiHz } from './theory.js';
 
 const MIN_HZ = 60; // below the low E (82.4 Hz), with room for a slack string
 const MAX_HZ = 1200;
-const MIN_RMS = 0.004; // quieter than this is treated as silence
+const MIN_RMS = 0.002; // quieter than this is treated as silence (an iPad microphone hears a guitar quietly)
 const THRESHOLD = 0.12; // first dip under this is taken as the period
 const MAX_UNCLEAR = 0.2; // if no dip gets this low, there is no clear pitch
 

@@ -1,16 +1,14 @@
-// Home: pick a group on the left, see its tools on the right.
+// Home: every tool on one screen, each tile marked with its area (Chords or Scales).
+// There are few enough tools that there is nothing to pick first.
 // Above that: minutes this week and the latest lesson note.
 
 import { fmtAgo, streak, toolStats, weekMinutes } from '../core/stats.js';
-import { appSettings, data, setApp } from '../core/store.js';
+import { data } from '../core/store.js';
 import { GROUPS, headline, tools } from '../tools/index.js';
-import { songTool } from '../tools/song-tool.js';
 import { sparkline } from '../ui/chart.js';
 import { esc } from '../ui/dom.js';
 
-export function home(root, groupId) {
-  const group = GROUPS.find(g => g.id === groupId) || GROUPS.find(g => g.id === appSettings().group) || GROUPS[0];
-  if (appSettings().group !== group.id) setApp({ group: group.id });
+export function home(root) {
 
   const week = weekMinutes(data.log);
   const total = week.reduce((a, d) => a + d.minutes, 0);
@@ -25,7 +23,7 @@ export function home(root, groupId) {
     const h = shown ? headline(t, shown) : null;
     const trend = st.trend > 0 ? '<span class="trend up">Up on last time</span>' : st.trend < 0 ? '<span class="trend down">Down on last time</span>' : '';
     return `<a class="tile" href="${href}">
-      <h3>${esc(t.title)}</h3>
+      <h3><span class="tile-area">${esc(t.group)}</span>${esc(t.title)}</h3>
       <p class="tile-blurb">${esc(t.blurb || '')}</p>
       <div class="tile-num">${h ? `<b>${esc(h.num)}</b><span>${esc(h.unit)}<br>${st.best && !t.track ? 'best' : 'last time'}</span>` : ''}</div>
       <div class="tile-spark">${clean.length > 1 ? sparkline(clean.slice(-12).map(r => ({ v: r.pace })), 220, 32) : ''}</div>
@@ -33,11 +31,8 @@ export function home(root, groupId) {
     </a>`;
   };
 
-  // Songs added back when files could be uploaded still show, after the built-in ones.
-  const tiles = [
-    ...tools.filter(t => t.group === group.id).map(t => tile(t, `#/tool/${t.id}`)),
-    ...(group.id === 'Songs' ? data.songs.map(s => tile(songTool(s), `#/song/${s.id}`)) : []),
-  ].slice(0, 8).join('');
+  const shown = GROUPS.flatMap(g => tools.filter(x => x.group === g.id)).slice(0, 8);
+  const tiles = shown.map(x => tile(x, `#/tool/${x.id}`)).join('');
 
   root.innerHTML = `
   <div class="home">
@@ -63,12 +58,8 @@ export function home(root, groupId) {
         <p>${note ? esc(note.text.slice(0, 300)) : 'Nothing written yet. After a lesson, put your instructor\'s notes and feedback here so they are in front of you when you practise.'}</p>
       </a>
     </section>
-    <nav class="groups" aria-label="Practice areas">
-      ${GROUPS.map(g => `<a href="#/g/${g.id}" class="${g.id === group.id ? 'on' : ''}" ${g.id === group.id ? 'aria-current="page"' : ''}>${g.id}</a>`).join('')}
-    </nav>
     <section class="group">
-      <p class="group-blurb">${group.blurb}</p>
-      <div class="tiles">${tiles || '<p class="empty">Nothing here yet.</p>'}</div>
+      <div class="tiles${shown.length <= 4 ? ' one-row' : ''}">${tiles || '<p class="empty">Nothing here yet.</p>'}</div>
     </section>
     ${data.durable ? '' : '<p class="warn home-warn">Saving is not available in this browser window, so nothing will be kept.</p>'}
   </div>`;

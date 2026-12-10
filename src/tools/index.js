@@ -24,42 +24,37 @@ import tuner from './tuner.js';
 import { TUNES } from '../core/tunes.js';
 import { tuneTool } from './tune.js';
 
-// The four areas match how lessons run: drills, chords, scales, songs.
+// Two areas, and nothing else: the owner is working on chords through the CAGED
+// shapes and on scales. The metronome and the tuner are in the top bar.
 export const GROUPS = [
-  { id: 'Drills', blurb: 'Timed exercises from your lessons. Every run is tracked so you can see if you are getting faster.' },
-  { id: 'Chords', blurb: 'The shapes, how they move around the neck, and playing them in time.' },
-  { id: 'Scales', blurb: 'Where the notes are, one position at a time, ending on the chord.' },
-  { id: 'Songs', blurb: 'Backing tracks in every key to improvise over, and well-known melodies in C that anyone is free to play.' },
+  { id: 'Chords', blurb: 'The five CAGED shapes: learn where they sit, then change between them in time.' },
+  { id: 'Scales', blurb: 'One position at a time, ending on the chord. Then improvise over a backing track.' },
 ];
 
 export const tools = [
-  // Drills
-  pickingTriplets,
-  shapeChanges,
-  chordChanges,
   // Chords
   caged,
-  keysChords,
-  chordProgressions,
-  powerChords,
-  strumming,
+  shapeChanges,
   // Scales
   scalePositions,
-  neckNotes,
-  // Songs: backing tracks first, then the built-in public-domain melodies
   soloTargets,
-  ...TUNES.map(tuneTool),
 ];
 
-// No longer on the home screen (Scale positions in the Scales area covers both),
-// but kept so any runs already logged under them still show in History.
-const retired = [scaleDrill({ id: 'c-major-scale', key: 0 }), scaleDrill({ id: 'a-major-scale', key: 9 })];
+// Put away at the owner's request (December 2026) to keep the home screen to what he
+// is working on. They are still built, and still listed here so runs already logged
+// under them show in History. To bring one back, move it into `tools` and give it a
+// `group` from GROUPS.
+const retired = [
+  pickingTriplets, chordChanges, keysChords, chordProgressions, powerChords, strumming, neckNotes,
+  ...TUNES.map(tuneTool),
+  scaleDrill({ id: 'c-major-scale', key: 0 }), scaleDrill({ id: 'a-major-scale', key: 9 }),
+];
 
 // Reached from the top bar of the home screen, not from an area.
 export const utilities = [tuner];
 
-// Built but put away until lessons reach them. To bring one back, import it
-// here and add it to `tools` with a `group` from GROUPS:
+// Also built, never reached in lessons, and not imported at all. To bring one back,
+// import it here and add it to `tools` with a `group` from GROUPS:
 //   intervals.js, connect-positions.js, techniques.js, phrase-prompts.js,
 //   ear-chords.js, ear-intervals.js
 
@@ -75,7 +70,7 @@ export function toolById(id) {
 // Everything that can have history: the tools, the metronome, then the songs.
 export const allTools = () => [
   ...tools.filter(t => t.history !== false),
-  ...retired.filter(t => data.log.some(r => r.toolId === t.id)),
+  ...retired.filter(t => t.history !== false && data.log.some(r => r.toolId === t.id)),
   metronome,
   ...data.songs.map(songTool),
 ];

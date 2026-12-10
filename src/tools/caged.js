@@ -32,6 +32,24 @@ const LOWEST = ['root', '3rd', '5th'];
 
 const STEP_HEAD = { open: 'Step 1 of 3. The open chords you know', slide: 'Step 2 of 3. One chord, shape by shape', connect: 'Step 3 of 3. One chord all over the neck' };
 
+// What most players really play for a shape. The proper shape is every string of the
+// open chord moved up the neck; away from the nut only the E and A shapes are
+// normally played like that. Returns the same grip when the two are the same.
+export function commonGrip(v) {
+  if (v.min === 0 || v.shape === 'E') return v; // open chords and the E barre: all of it
+  const t = triadsIn(v);
+  if (v.shape === 'A') {
+    if (v.q === 'min') return v; // the A minor barre is played in full
+    // The A barre without the high e string: finger 1 on the root, finger 3 flat across the rest.
+    return { ...v, frets: v.frets.map((f, s) => (s === 5 ? null : f)), fingers: [null, 1, 3, 3, 3, null] };
+  }
+  // The C shape without the high e string needs no barre. (Its top three strings are the same
+  // notes as the D shape's, so that would show one grip twice.)
+  if (v.shape === 'C') return { ...v, frets: v.frets.map((f, s) => (s === 5 ? null : f)) };
+  if (v.shape === 'G') return t.find(x => x.strings[0] === 2) || v; // D, G and B strings, one fret
+  return t[t.length - 1] || v; // D shape: the top three strings
+}
+
 // An open chord shape moved up n frets.
 export function slideVoicing(shape, q, n) {
   const base = voicings(HOME[shape], q, shape)[0];
@@ -54,14 +72,14 @@ export default {
   blurb: 'Five chord shapes that cover the neck',
   mode: 'explore',
   history: false,
-  defaults: { step: 'open', shape: 'C', q: 'maj', key: 0, show: 'all', label: 'int', next: true, part: 'full' },
+  defaults: { step: 'open', shape: 'C', q: 'maj', key: 0, show: 'all', label: 'int', next: true, part: 'proper' },
 
   controls: s => {
     const step = { key: 'step', label: 'Step', type: 'seg', options: [['open', '1 Open'], ['slide', '2 Slide'], ['connect', '3 Connect']] };
     const names = { key: 'label', label: 'Show on dots', type: 'seg', options: [['int', 'Intervals'], ['finger', 'Fingers'], ['note', 'Notes']] };
     const hear = { type: 'button', label: 'Hear the chord', act: 'hear' };
     const chord = { type: 'row', label: 'Chord', step: 'key', items: [{ key: 'key', options: KEYS.map(([n, pc]) => [pc, n]) }, { key: 'q', options: [['maj', 'Major'], ['min', 'Minor']] }] };
-    const part = { key: 'part', label: 'Play', type: 'seg', options: [['full', 'Whole'], ['top', 'Top triad'], ['low', 'Low triad']] };
+    const part = { key: 'part', label: 'Play', type: 'seg', options: [['proper', 'Proper shape'], ['common', 'Common grip']] };
     if (s.step === 'slide') {
       return [step, chord, names, part, { key: 'next', label: 'Show the next shape', type: 'toggle' }, { type: 'button', label: 'Slide to the next shape', act: 'move', value: 1 }, hear];
     }
@@ -77,7 +95,7 @@ export default {
     'Step 1: these are the open chords you already play. Each one gives its name to a shape.',
     'Step 2: one chord, one shape at a time. Play it, then slide to the next shape up the neck. The next shape is shown faded so you can aim for it. Turn off Show the next shape to see one shape at a time.',
     'In step 2, tap Slide to the next shape, or tap any shape in the row above the neck to jump to it. Minor chords have three shapes here: A, E and D.',
-    'In step 2, Play can be set to Top triad or Low triad. A triad is just three notes: root, 3rd and 5th. Most players use these small pieces of a shape far more often than the whole barre chord. The top triad is the one you will hear most.',
+    'In step 2, Play has two choices. Proper shape is every string of the shape, which is how you learn where it sits. Common grip is the part most players really use: the E and A shapes stay barre chords, and the C shape drops its top string, and the G and D shapes shrink to three strings.',
     'Step 3: one chord, played with every shape. The shapes always link in the order C, A, G, E, D.',
     'Watch the red roots. Find the root and you know the chord.',
     'Show on dots can be switched to Fingers: 1 index, 2 middle, 3 ring, 4 little finger, 0 for an open string. It is a good starting fingering. If your instructor shows you another, use theirs.',
@@ -91,10 +109,11 @@ export default {
     let at = 0; // which shape of the chord step 2 is on, counted from the nut
 
     const fing = s.label === 'finger';
+    const fingersOf = v => v.fingers || gripFingers(v);
     // Note names are spelled from the chord's own root: the 3rd of C minor is Eb, not D#.
     const label = (iv, pc, root, quality = q) => (s.label === 'note' ? spellFrom(chordRoot(root, quality), iv) : INT[iv]);
     const gripDots = v => {
-      const fg = fing ? gripFingers(v) : null;
+      const fg = fing ? fingersOf(v) : null;
       return v.frets.map((f, st) => {
         if (f == null) return null;
         const pc = pcAt(st, f), iv = mod(pc - v.root);
@@ -109,14 +128,9 @@ export default {
     const show = order.some(v => v.shape === s.show) ? s.show : 'all';
     const cn = chordRoot(key, q) + suffix(q);
 
-    // Step 2 can play a whole shape or just one triad from it: the one on its highest
-    // strings (top) or its lowest strings (low).
-    const part = step === 'slide' && ['top', 'low'].includes(s.part) ? s.part : 'full';
-    const partOf = v => {
-      if (part === 'full') return v;
-      const t = triadsIn(v);
-      return (part === 'top' ? t[t.length - 1] : t[0]) || v;
-    };
+    // Step 2 can play the proper shape or the grip most players use in its place.
+    const part = step === 'slide' && s.part === 'common' ? 'common' : 'proper';
+    const partOf = v => (part === 'common' ? commonGrip(v) : v);
 
     const current = () => (step === 'open' ? slideVoicing(openShape, 'maj', 0) : step === 'slide' ? partOf(order[at]) : order.find(v => v.shape === show));
 
@@ -134,18 +148,18 @@ export default {
     function drawSlide(W, neckH) {
       const whole = order[at], v = current();
       const nextWhole = order[(at + 1) % order.length], next = partOf(nextWhole);
-      const tri = part !== 'full';
-      const chip = (o, k) => `<button type="button" data-tool="go" data-v="${k}" class="${k === at ? 'on' : ''}" style="--c:${SHAPE_COL[o.shape]}"><b>${o.shape}</b><span>${k === at ? `${cn} now` : tri ? INV[partOf(o).inv] : `frets ${o.min} to ${o.max}`}</span></button>`;
+      const cut = v !== whole; // the common grip leaves some strings out
+      const chip = (o, k) => `<button type="button" data-tool="go" data-v="${k}" class="${k === at ? 'on' : ''}" style="--c:${SHAPE_COL[o.shape]}"><b>${o.shape}</b><span>${k === at ? `${cn} now` : `frets ${o.min} to ${o.max}`}</span></button>`;
       const top = order.map(chip).join('');
-      const fn = fing ? gripFingers(next) : null;
+      const fn = fing ? fingersOf(next) : null;
       const ghost = s.next !== false; // off: only the shape being played is drawn
       const coming = !ghost ? [] : next.frets.map((f, st) => {
         if (f == null || v.frets[st] === f) return null;
         const pc = pcAt(st, f), iv = mod(pc - key);
         return { s: st, f, color: chordColor(iv), text: fn ? fn[st] : label(iv, pc, key), op: 0.38, small: true };
       }).filter(Boolean);
-      // Playing a triad: the strings of the shape that are left out stay as small blank dots.
-      const rest = !tri ? [] : whole.frets.map((f, st) => {
+      // The strings of the proper shape that the common grip leaves out stay as small blank dots.
+      const rest = !cut ? [] : whole.frets.map((f, st) => {
         if (f == null || v.frets[st] != null || coming.some(d => d.s === st && d.f === f)) return null;
         return { s: st, f, color: chordColor(mod(pcAt(st, f) - key)), text: '', op: 0.3, small: true };
       }).filter(Boolean);
@@ -154,22 +168,24 @@ export default {
         regions: [...(ghost ? [{ from: nextWhole.min, to: nextWhole.max, label: `Next: ${nextWhole.shape}`, color: '#9db3a8' }] : []), region(whole)],
       });
       const last = at === order.length - 1;
-      let title, how, move;
-      if (tri) {
-        const names = v.strings.map(x => STR_SHORT[x]);
-        const notes = v.strings.map((x, i) => label(v.ivs[i], pcAt(x, v.frets[x]), key)).join(', ');
-        const only = triadsIn(whole).length === 1 ? ' This shape holds only one triad.' : '';
-        title = `${cn} triad, ${part === 'top' ? 'top' : 'low'} of the ${v.shape} shape, ${at + 1} of ${order.length}`;
-        how = `Play only the ${names[0]}, ${names[1]} and ${names[2]} strings. Low to high: ${notes}. The ${LOWEST[v.inv]} is the lowest note, so this is ${v.inv ? 'the ' : ''}${INV[v.inv]}.${only}`;
-        move = `Next is the ${next.shape} shape, ${INV[next.inv]}${ghost ? ', shown faded' : ''}${last ? ', back at the bottom of the neck' : ''}. The small blank dots are the rest of this shape.`;
-      } else {
-        const rs = SHAPES[q][v.shape].rs;
-        const home = COMMON[HOME[v.shape]] + suffix(q);
-        title = `${cn} with the ${v.shape} shape, ${at + 1} of ${order.length}`;
-        how = v.min === 0
-          ? `This is the open ${home} chord you already know.`
-          : `This is the open ${home} chord shape moved up ${v.min} ${v.min === 1 ? 'fret' : 'frets'}. Its root on the ${STR_NAME[rs]} string is at fret ${v.base}, and that note is ${chordRoot(key, q)}.`;
-        move = `Next is the ${next.shape} shape, frets ${next.min} to ${next.max}${ghost ? ', shown faded' : ''}${last ? '. That is back at the bottom of the neck' : ''}. Find its red root first, then build the shape around it.`;
+      const rs = SHAPES[q][v.shape].rs;
+      const home = COMMON[HOME[v.shape]] + suffix(q);
+      const title = `${cn} with the ${v.shape} shape, ${at + 1} of ${order.length}`;
+      let how = whole.min === 0
+        ? `This is the open ${home} chord you already know.`
+        : `This is the open ${home} chord shape moved up ${whole.min} ${whole.min === 1 ? 'fret' : 'frets'}. Its root on the ${STR_NAME[rs]} string is at fret ${whole.base}, and that note is ${chordRoot(key, q)}.`;
+      let move = `Next is the ${next.shape} shape, frets ${nextWhole.min} to ${nextWhole.max}${ghost ? ', shown faded' : ''}${last ? '. That is back at the bottom of the neck' : ''}. Find its red root first, then build the shape around it.`;
+      if (part === 'common') {
+        const names = v.frets.map((f, x) => (f == null ? null : STR_SHORT[x])).filter(Boolean);
+        const strings = `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+        if (!cut) how = `Most players play this one in full, so the common grip is the whole shape. ${whole.min === 0 ? `It is the open ${home} chord you already know.` : `It is the standard barre chord, with its root on the ${STR_NAME[rs]} string at fret ${whole.base}.`}`;
+        else if (v.inv == null) how = `Most players leave the high e string out. ${v.shape === 'C' ? 'That way there is no barre: four fingers, one on each string.' : 'One finger laid flat plays the three notes on the same fret.'}`;
+        else {
+          const notes = v.strings.map((x, i) => label(v.ivs[i], pcAt(x, v.frets[x]), key)).join(', ');
+          const flat = new Set(v.strings.map(x => v.frets[x])).size === 1 ? ' One flat finger plays all three.' : '';
+          how = `Most players play only this triad on the ${strings} strings. Low to high: ${notes}. The ${LOWEST[v.inv]} is lowest: ${v.inv ? 'the ' : ''}${INV[v.inv]}.${flat}`;
+        }
+        move = `Next is the ${next.shape} shape, frets ${nextWhole.min} to ${nextWhole.max}${last ? ', back at the bottom of the neck' : ''}.`;
       }
       const info = `<div class="caged-box">${box(v, 0.8)}</div><div class="caged-text"><h2 style="color:${SHAPE_COL[v.shape]}">${title}</h2><p>${how}</p><p>${move}</p></div>`;
       return { top, neck, info };
@@ -210,7 +226,7 @@ export default {
     return {
       length: 1,
       heading: STEP_HEAD[step],
-      legend: [[COL.root, 'Root'], [COL.third, '3rd'], [COL.fifth, '5th'], ...(step === 'slide' && s.next !== false ? [['#6f8279', 'Faded dots are the next shape']] : []), ...(fing ? [[null, step === 'connect' && show === 'all' ? 'Pick one shape above to see its fingers.' : FINGER_KEY]] : [])],
+      legend: [[COL.root, 'Root'], [COL.third, '3rd'], [COL.fifth, '5th'], ...(step === 'slide' && s.next !== false ? [['#6f8279', part === 'common' ? 'Faded: the next shape' : 'Faded dots are the next shape']] : []), ...(part === 'common' ? [['#4a5a53', 'Small: the rest of the proper shape']] : []), ...(fing ? [[null, step === 'connect' && show === 'all' ? 'Pick one shape above to see its fingers.' : FINGER_KEY]] : [])],
       now: () => null,
       strip: () => [],
       tap: midi => pluck(midi),

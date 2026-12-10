@@ -8,7 +8,7 @@ import { fretboard } from '../ui/fretboard.js';
 
 export default {
   id: 'shape-changes',
-  group: 'Drills',
+  group: 'Chords',
   title: 'CAGED shape changes',
   blurb: 'One chord, five places, in time',
   paceUnit: 'changes per minute',

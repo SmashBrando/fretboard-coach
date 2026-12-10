@@ -416,7 +416,7 @@ describe('tuner tool', () => {
     const rt = tuner.build({}, fakeApi());
     rt.draw(el, 0, false);
     rt.act('mic', '');
-    expect(getUserMedia).toHaveBeenCalledWith({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    expect(getUserMedia).toHaveBeenCalledWith({ audio: { echoCancellation: false, noiseSuppression: false } });
     await Promise.resolve(); await Promise.resolve();
     expect(rt.status()).toBe('on');
     expect(source.connect).toHaveBeenCalledWith(analyser);

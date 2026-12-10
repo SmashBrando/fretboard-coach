@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INTERVALS, bShift, describeMove, fretFor, intervalSpots, nearestSpot } from '../src/core/intervals.js';
-import { KEYS, MAXF, OPEN, SHAPES, keyChords, mod } from '../src/core/theory.js';
-import caged, { slideVoicing } from '../src/tools/caged.js';
+import { KEYS, MAXF, OPEN, SHAPES, keyChords, keyShapes, mod } from '../src/core/theory.js';
+import caged, { commonGrip, slideVoicing } from '../src/tools/caged.js';
 import intervals, { parseRoot } from '../src/tools/intervals.js';
 import keysChords, { dimVoicing, gripFor } from '../src/tools/keys-chords.js';
 import neckNotes, { ROUND_SECONDS, nextQuestion, quizPool, roundLabel } from '../src/tools/neck-notes.js';
@@ -222,7 +222,7 @@ describe('CAGED shapes tool', () => {
     for (const [, key] of KEYS) for (const q of ['maj', 'min']) for (const label of ['int', 'finger', 'note']) {
       run(caged, { step: 'slide', key, q, label }, [['move', 1], ['move', 1], ['move', -1], ['hear'], ...Array.from({ length: 7 }, () => ['move', 1]), ['go', 2], ['go', 99], ['move', -1]]);
     }
-    for (const [, key] of KEYS) for (const q of ['maj', 'min']) for (const part of ['top', 'low']) for (const label of ['int', 'finger', 'note']) for (const next of [true, false]) {
+    for (const [, key] of KEYS) for (const q of ['maj', 'min']) for (const part of ['proper', 'common']) for (const label of ['int', 'finger', 'note']) for (const next of [true, false]) {
       run(caged, { step: 'slide', key, q, part, label, next }, [['hear'], ...Array.from({ length: 6 }, () => ['move', 1])]);
     }
     for (const [, key] of KEYS) for (const q of ['maj', 'min']) for (const show of ['all', 'C', 'A', 'G', 'E', 'D']) {
@@ -254,22 +254,21 @@ describe('CAGED shapes tool', () => {
     minor.draw(el, 0, false);
     expect(el.innerHTML).toContain('Am with the A shape, 1 of 3');
   });
-  it('plays just the top or low triad of each shape and names its inversion', () => {
+  it('shows the grip most players use in place of each proper shape', () => {
     const api = fakeApi(), el = fakeEl();
-    const seen = part => {
-      const rt = caged.build(settings(caged, { step: 'slide', key: 0, part }), api);
-      return ['C', 'A', 'G', 'E', 'D'].map(() => { rt.draw(el, 0, false); const h = el.innerHTML; rt.act('move', 1); return h; });
-    };
-    const top = seen('top');
-    expect(top[0]).toContain('C triad, top of the C shape, 1 of 5');
-    expect(top[0]).toContain('Play only the G, B and e strings. Low to high: 5, R, 3. The 5th is the lowest note, so this is the 2nd inversion.');
-    expect(top[1]).toContain('Low to high: R, 3, 5. The root is the lowest note, so this is root position.');
-    expect(top[2]).toContain('Play only the D, G and B strings');
-    expect(top[3]).toContain('Low to high: 3, 5, R. The 3rd is the lowest note, so this is the 1st inversion.');
-    expect(top[4]).toContain('This shape holds only one triad.');
-    const low = seen('low');
-    expect(low[0]).toContain('Play only the A, D and G strings. Low to high: R, 3, 5.');
-    expect(low[2]).toContain('Play only the E, A and D strings');
+    const rt = caged.build(settings(caged, { step: 'slide', key: 0, part: 'common' }), api);
+    const seen = ['C', 'A', 'G', 'E', 'D'].map(() => { rt.draw(el, 0, false); const h = el.innerHTML; rt.act('move', 1); return h; });
+    expect(seen[0]).toContain('the common grip is the whole shape. It is the open C chord you already know.');
+    expect(seen[1]).toContain('Most players leave the high e string out. One finger laid flat');
+    expect(seen[2]).toContain('Most players play only this triad on the D, G and B strings');
+    expect(seen[2]).toContain('Low to high: 5, R, 3. The 5th is lowest: the 2nd inversion. One flat finger plays all three.');
+    expect(seen[3]).toContain('It is the standard barre chord, with its root on the 6th (low E) string at fret 8.');
+    expect(seen[4]).toContain('Most players play only this triad on the G, B and e strings');
+    const c = commonGrip;
+    const of = (key, q) => Object.fromEntries(keyShapes(key, q).map(v => [v.shape, c(v).frets.map(f => (f == null ? 'x' : f)).join(' ')]));
+    expect(of(0, 'maj')).toEqual({ C: 'x 3 2 0 1 0', A: 'x 3 5 5 5 x', G: 'x x 5 5 5 x', E: '8 10 10 9 8 8', D: 'x x x 12 13 12' });
+    expect(of(2, 'maj').C).toBe('x 5 4 2 3 x');
+    expect(of(11, 'min')).toEqual({ A: 'x 2 4 4 3 2', E: '7 9 9 7 7 7', D: 'x x x 11 12 10' });
   });
   it('saves a picked shape through settings', () => {
     const { api } = run(caged, { step: 'open' }, [['pick', 'D']]);
