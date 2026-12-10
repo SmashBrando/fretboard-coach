@@ -66,7 +66,8 @@ Tool object:
   - `sound(i, ev)`: schedule this step's sound at `ev.time` (use `pluck`, `strum`, `chuck`, `tone` from `core/audio.js`). `ev` also has `sub`, `beat`, `bar`, `tick`, `bpm`.
   - `tap(midi)`: a dot on the neck was tapped in setup.
   - `act(name, value, element)`: an element with `data-tool="name" data-v="value"` was tapped. The stage redraws afterwards unless this returns `false`. `fretboard(el, { hit: true })` makes every fret tappable as `data-tool="fret" data-v="string:fret"`.
-  - `onTick(ev)`, `everyTick: true`, `heading`, `legend: [[color | 'ring', text]]`, `destroy()` (clear any timers; called when settings change or the screen is left).
+  - The top bar shows only the title. Tools still set `heading`, but the stage no longer shows it (the owner did not want subtitles there).
+  - `onTick(ev)`, `everyTick: true`, `legend: [[color | 'ring', text]]`, `destroy()` (clear any timers; called when settings change or the screen is left).
 - `api`: `toast(text)`, `redraw()`, `setStep(i)`, `set(key, value)` changes a setting and rebuilds. (`log` and `best` still exist and do nothing.)
 
 Rules for tools: no page scrolling, everything fits at 1024x768; in a timed tool nothing needs a tap while playing; touch targets at least 44px; tool-specific CSS goes in a `.css` file next to the tool and is imported by it, using the color variables in `src/styles.css`.

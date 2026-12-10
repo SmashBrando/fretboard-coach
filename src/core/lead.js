@@ -52,7 +52,7 @@ export function positionChord(key, scaleId, pos) {
 
 // The key, scale and position are shared by the Scales steps, so a choice made in one
 // step is still there in the next.
-export const SCALES_SHARED = { id: 'scales', keys: ['key', 'scale', 'pos'] };
+export const SCALES_SHARED = { id: 'scales', keys: ['key', 'scale', 'pos', 'rootToRoot'] };
 
 /* ---------- two neighbouring positions ---------- */
 

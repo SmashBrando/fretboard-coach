@@ -68,7 +68,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
     <header class="bar">
       <a class="navlink" href="${back}">Back</a>
       <h1>${kicker ? `<small>${esc(kicker)}</small>` : ''}${esc(tool.title)}</h1>
-      <p class="heading" id="heading"></p>
+      <span class="spacer"></span>
       ${extraLinks}
       ${tool.tips?.length || what || terms.length ? '<button type="button" class="navlink" popovertarget="tips">What is this?</button>' : ''}
     </header>
@@ -160,7 +160,6 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
       <div class="field"><span class="lbl">The plus and minus buttons change the tempo by</span>${seg('bpmStep', [[1, '1'], [2, '2'], [5, '5'], [10, '10']], app.bpmStep)}</div>
       ${toggle('clickOn', 'Metronome click', app.clickOn)}`;
     el.dataset.panel = controls.length || timed ? 'on' : 'off';
-    $('heading').textContent = rt.heading || '';
     $('legend').innerHTML = (rt.legend || []).map(([c, t]) => `<span>${c == null ? '' : `<i ${c === 'ring' ? 'class="ring"' : `style="background:${c}"`}></i>`}${t}</span>`).join('');
     if (timed) {
       $('beats').innerHTML = '<i></i>'.repeat(beatsPerBar());

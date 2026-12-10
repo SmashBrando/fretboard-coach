@@ -18,7 +18,7 @@ export default {
   mode: 'explore',
   history: false,
   shared: SCALES_SHARED,
-  defaults: { key: 0, scale: 'major', pos: 'C', show: 'both', label: 'int' },
+  defaults: { key: 0, scale: 'major', pos: 'C', show: 'both', label: 'int', rootToRoot: true },
 
   controls: s => [
     { type: 'row', items: [
@@ -28,12 +28,14 @@ export default {
     { key: 'pos', label: 'Position', type: 'select', options: posOptions(mod(+s.key || 0)) },
     { key: 'show', label: 'Show', type: 'seg', options: [['both', 'Both'], ['scale', 'Scale'], ['chord', 'Chord']] },
     { key: 'label', label: 'Show on dots', type: 'seg', options: [['int', 'Intervals'], ['finger', 'Fingers'], ['note', 'Notes']] },
+    { key: 'rootToRoot', label: 'Root to root', type: 'toggle' },
     { type: 'button', label: 'Hear the scale', act: 'scale' },
     { type: 'button', label: 'Hear the chord', act: 'chord' },
   ],
 
   tips: [
     'Every scale position has a chord shape inside it. The colored dots are the chord. The plain dots are the rest of the scale.',
+    'Root to root shows the scale the way it is usually first taught: from the lowest root in the position up to the next one. Turn it off to see every scale note your hand can reach there.',
     'Set Show to Chord and play the chord. Then set it to Scale and play the scale. Then Both, and see that the chord never left.',
     'Positions are listed in CAGED order: C, A, G, E, D. Each one is named after the chord shape inside it.',
     'When you improvise, a colored dot is always a safe note to stop on.',
@@ -43,7 +45,7 @@ export default {
 
   build(s) {
     const key = mod(+s.key || 0);
-    const { sc, sroot, pv, g, notes } = scaleInPosition(key, s.scale, s.pos);
+    const { sc, sroot, pv, g, notes } = scaleInPosition(key, s.scale, s.pos, s.rootToRoot !== false);
     const ch = positionChord(key, s.scale, s.pos);
     const show = ['scale', 'chord'].includes(s.show) ? s.show : 'both';
     const fing = s.label === 'finger';
@@ -70,6 +72,7 @@ export default {
     }));
     const dots = show === 'chord' ? chordDots : show === 'scale' ? scaleDots : [...scaleDots, ...chordDots];
     const tones = (ch.minor ? [0, 3, 7] : [0, 4, 7]);
+    let stop = []; // what is sounding now, so a second tap starts again and does not pile up
 
     return {
       length: 1,
@@ -96,10 +99,13 @@ export default {
       },
       act(name) {
         const t = audioTime();
-        if (name === 'scale') [...notes, ...notes.slice(0, -1).reverse()].forEach((n, k) => pluck(n.midi, t + k * NOTE_S));
-        if (name === 'chord') strum(voicingMidis(ch.v), t);
+        stop.forEach(off => off && off());
+        stop = [];
+        if (name === 'scale') stop = [...notes, ...notes.slice(0, -1).reverse()].map((n, k) => pluck(n.midi, t + k * NOTE_S));
+        if (name === 'chord') stop = [strum(voicingMidis(ch.v), t)];
         return false;
       },
+      destroy() { stop.forEach(off => off && off()); },
     };
   },
 };

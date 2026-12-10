@@ -55,8 +55,9 @@ export function click(time, accent, countIn) {
   o.stop(time + 0.07);
 }
 
+// Returns a function that silences this note, whether or not it has started yet.
 export function pluck(midi, time, vol = 0.35) {
-  if (!ctx) return;
+  if (!ctx) return () => {};
   const t = time ?? ctx.currentTime;
   const f = midiHz(midi);
   const g = ctx.createGain();
@@ -78,13 +79,15 @@ export function pluck(midi, time, vol = 0.35) {
     o.stop(t + 1.3);
   }
   lp.connect(g).connect(ctx.destination);
+  return () => { g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(0, ctx.currentTime); };
 }
 
 // Chord notes low to high with a small gap between strings.
 // up: true plays high to low (an upstroke).
 export function strum(midis, time, vol = 0.22, up = false) {
   const order = up ? [...midis].reverse() : midis;
-  order.forEach((m, i) => pluck(m, (time ?? audioTime()) + i * 0.016, vol));
+  const stops = order.map((m, i) => pluck(m, (time ?? audioTime()) + i * 0.016, vol));
+  return () => stops.forEach(stop => stop());
 }
 
 // A short muted "chk" for muted strums.

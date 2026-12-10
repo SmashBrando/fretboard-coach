@@ -349,6 +349,21 @@ describe('the Scales steps', () => {
     scaleChord.build({ ...scaleChord.defaults, key: 0, scale: 'major', pos: 'A' }, {}).draw(box, 0, false);
     expect(box.innerHTML).toContain('C major scale in the A shape area. Its chord is C');
     expect(box.innerHTML).toContain('C (R), E (3), G (5)');
+    // Root to root in the open position is the scale as it is first taught: x 3, 0 2 3, 0 2, 0 1.
+    const octave = scaleChord.build({ ...scaleChord.defaults, key: 0, scale: 'major', pos: 'C', show: 'scale' }, {});
+    pluck.mockClear();
+    octave.act('scale');
+    expect(pluck.mock.calls.slice(0, 8).map(c => c[0])).toEqual([48, 50, 52, 53, 55, 57, 59, 60]);
+    expect(pluck).toHaveBeenCalledTimes(15);
+    const off = vi.fn();
+    pluck.mockReturnValue(off);
+    octave.act('scale');
+    octave.act('scale');
+    expect(off).toHaveBeenCalledTimes(15);
+    pluck.mockReset();
+    const whole = scaleChord.build({ ...scaleChord.defaults, key: 0, scale: 'major', pos: 'C', show: 'scale', rootToRoot: false }, {});
+    whole.act('scale');
+    expect(pluck.mock.calls.length).toBeGreaterThan(15);
     scaleChord.build({ ...scaleChord.defaults, key: 0, scale: 'minpent', pos: 'G' }, {}).draw(box, 0, false);
     expect(box.innerHTML).toContain('Its chord is Am');
     expect(box.innerHTML).toContain('A (R), C (b3), E (5)');

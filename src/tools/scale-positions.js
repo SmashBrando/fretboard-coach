@@ -17,7 +17,7 @@ const scaleTool = ({ id, title, blurb, all, tips }) => ({
   title,
   blurb,
   paceUnit: 'notes per minute',
-  shared: all ? { ...SCALES_SHARED, keys: ['key', 'scale'] } : SCALES_SHARED,
+  shared: all ? { ...SCALES_SHARED, keys: ['key', 'scale', 'rootToRoot'] } : SCALES_SHARED,
   defaults: { key: 0, scale: 'major', pos: 'C', label: 'order', rootToRoot: true, endChord: true },
   subdiv: () => 1, // always one note per click, whatever an older saved setting says
   pace: (s, bpm) => bpm,
