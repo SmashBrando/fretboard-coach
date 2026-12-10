@@ -23,7 +23,7 @@ import phrasePrompts from '../src/tools/phrase-prompts.js';
 import scalePositions, { scaleAll } from '../src/tools/scale-positions.js';
 import scaleChord from '../src/tools/scale-chord.js';
 import backingTracks from '../src/tools/backing-tracks.js';
-import { GENRES, TRACKS, embedUrl, trackKeys, tracksFor } from '../src/core/backing.js';
+import { BPM_RANGE, GENRES, TRACKS, embedUrl, trackKeys, tracksFor } from '../src/core/backing.js';
 import soloTargets from '../src/tools/solo-targets.js';
 import techniques from '../src/tools/techniques.js';
 
@@ -410,9 +410,11 @@ describe('Backing tracks', () => {
     expect(tracksFor('A', 'all', 'Blues').length).toBeGreaterThan(2);
     expect(tracksFor('A', 'all', 'Blues').every(t => t.blues && t.root === 'A')).toBe(true);
     for (const g of GENRES) expect(TRACKS.some(t => t.genre === g)).toBe(true);
-    expect(tracksFor('A', 'all', 'all', 'slow').every(t => t.bpm <= 80)).toBe(true);
-    expect(tracksFor('A', 'all', 'all', 'fast').every(t => t.bpm > 100)).toBe(true);
-    expect(['slow', 'medium', 'fast'].reduce((n, k) => n + tracksFor('A', 'major', 'all', k).length, 0)).toBe(tracksFor('A', 'major').filter(t => t.bpm).length);
+    expect(BPM_RANGE).toEqual([50, 150]);
+    expect(tracksFor('A', 'all', 'all', [50, 80]).every(t => t.bpm <= 80)).toBe(true);
+    expect(tracksFor('A', 'all', 'all', [105, 150]).every(t => t.bpm >= 105)).toBe(true);
+    expect(tracksFor('A', 'major').some(t => t.bpm == null)).toBe(true);
+    expect(tracksFor('A', 'major', 'all', [50, 145]).some(t => t.bpm == null)).toBe(false);
     expect(tracksFor('C', 'major').every(t => t.root === 'C' && t.kind === 'major')).toBe(true);
     const tempos = tracksFor('C').filter(t => t.kind !== 'drums').map(t => t.bpm || 999);
     expect(tempos).toEqual([...tempos].sort((a, b) => a - b));

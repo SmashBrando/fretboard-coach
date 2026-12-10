@@ -134,6 +134,14 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
       if (c.type === 'note') return `<p class="panel-note">${c.text}</p>`;
       // A row is two dropdowns side by side, each under its own label.
       if (c.type === 'row') return `<div class="pair">${c.items.map(i => `<div class="field"><span class="lbl">${i.label}</span>${select(i.key, i.options, s[i.key])}</div>`).join('')}</div>`;
+      // A low-to-high range: two sliders on one track. Each end is a setting of its own.
+      if (c.type === 'range') {
+        const [lo, hi] = c.keys.map(k => Math.max(c.min, Math.min(c.max, +s[k])));
+        const pct = v => ((v - c.min) / (c.max - c.min)) * 100;
+        const input = (k, v, end) => `<input type="range" data-range="${k}" data-end="${end}" min="${c.min}" max="${c.max}" step="${c.step || 1}" value="${v}" aria-label="${c.label}, ${end === 'lo' ? 'lowest' : 'highest'}">`;
+        return `<div class="field"><span class="lbl">${c.label} <b class="range-val">${lo} to ${hi}</b></span>
+          <div class="dual" style="--lo:${pct(lo)}%;--hi:${pct(hi)}%" data-min="${c.min}" data-max="${c.max}">${input(c.keys[0], lo, 'lo')}${input(c.keys[1], hi, 'hi')}</div></div>`;
+      }
       if (c.type === 'button') return `<button type="button" class="ghost${c.big ? ' big' : ''}" data-tool="${c.act}" data-v="${c.value ?? ''}">${c.label}</button>`;
       const body = c.type === 'seg' ? seg(c.key, c.options, s[c.key]) : select(c.key, c.options, s[c.key]);
       return `<div class="field"><span class="lbl">${c.label}</span>${body}</div>`;
@@ -336,9 +344,23 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
   const onChange = e => {
     const t = e.target;
     if (t.id === 'bpmRange') return;
+    if (t.dataset.range) return change(t.dataset.range, +t.value);
     if (t.dataset.set) change(t.dataset.set, t.type === 'checkbox' ? t.checked : parse(t.value));
   };
-  const onInput = e => { if (e.target.id === 'bpmRange') setBpm(+e.target.value); };
+  const onInput = e => {
+    if (e.target.id === 'bpmRange') return setBpm(+e.target.value);
+    // A range slider: keep the two ends from crossing and show the numbers while dragging.
+    // The setting itself is saved when the finger lifts (the change event).
+    if (e.target.dataset.range) {
+      const box = e.target.parentElement, [a, b] = box.querySelectorAll('input');
+      if (e.target === a && +a.value > +b.value) a.value = b.value;
+      if (e.target === b && +b.value < +a.value) b.value = a.value;
+      const min = +box.dataset.min, span = +box.dataset.max - min;
+      box.style.setProperty('--lo', `${((+a.value - min) / span) * 100}%`);
+      box.style.setProperty('--hi', `${((+b.value - min) / span) * 100}%`);
+      box.parentElement.querySelector('.range-val').textContent = `${a.value} to ${b.value}`;
+    }
+  };
 
   const onKey = e => {
     if (!timed || e.code !== 'Space' || e.target.closest('input,select,textarea,button')) return;

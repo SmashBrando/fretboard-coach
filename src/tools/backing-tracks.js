@@ -3,7 +3,7 @@
 // holds no audio. Tap a track, then press play in the player.
 
 import './backing-tracks.css';
-import { ARTIST, GENRES, TEMPOS, TRACKS, embedUrl, trackKeys, tracksFor } from '../core/backing.js';
+import { ARTIST, BPM_RANGE, GENRES, TRACKS, embedUrl, trackKeys, tracksFor } from '../core/backing.js';
 import { esc } from '../ui/dom.js';
 
 const MAX = 24; // four across, six down: what fits with no scrolling
@@ -17,16 +17,17 @@ export default {
   mode: 'explore',
   history: false,
   noMetronome: true, // every track has its own drummer
-  defaults: { root: 'C', kind: 'all', genre: 'all', tempo: 'all', track: '' },
+  defaults: { root: 'C', kind: 'all', genre: 'all', bpmLo: BPM_RANGE[0], bpmHi: BPM_RANGE[1], track: '' },
 
   controls: () => [
     { key: 'root', label: 'Key', type: 'select', options: trackKeys().map(k => [k, k]) },
     { key: 'kind', label: 'Type', type: 'seg', options: [['all', 'All'], ['major', 'Major'], ['minor', 'Minor']] },
     { key: 'genre', label: 'Genre', type: 'select', options: [['all', 'All genres'], ...GENRES.map(g => [g, g])] },
-    { key: 'tempo', label: 'Tempo in BPM', type: 'seg', options: [['all', 'All'], ['slow', '50 to 80'], ['medium', '81 to 100'], ['fast', '101 up']] },
+    { type: 'range', label: 'Tempo in BPM', keys: ['bpmLo', 'bpmHi'], min: BPM_RANGE[0], max: BPM_RANGE[1], step: 5 },
   ],
 
   tips: [
+    'Tempo in BPM has two handles. Drag the left one up or the right one down to keep only tracks in that speed range.',
     'Pick a key, then narrow the list by type, genre or tempo if you like. Tap a track, then press play in the player at the top. The player belongs to Bandcamp, so play, pause and the slider are its own.',
     'Tracks are listed slowest first. Start slow.',
     'The line under the track name says which scale to use. Find that scale in steps 1 to 3 first, in the same key.',
@@ -39,8 +40,9 @@ export default {
     const root = trackKeys().includes(s.root) ? s.root : trackKeys()[0];
     const kind = KINDS.includes(s.kind) ? s.kind : 'all';
     const genre = GENRES.includes(s.genre) ? s.genre : 'all';
-    const tempo = TEMPOS[s.tempo] ? s.tempo : 'all';
-    const all = tracksFor(root, kind, genre, tempo);
+    const num = (v, d) => (Number.isFinite(+v) ? Math.max(BPM_RANGE[0], Math.min(BPM_RANGE[1], +v)) : d);
+    const lo = num(s.bpmLo, BPM_RANGE[0]), hi = Math.max(lo, num(s.bpmHi, BPM_RANGE[1]));
+    const all = tracksFor(root, kind, genre, [lo, hi]);
     const list = all.slice(0, MAX);
     const now = TRACKS.find(t => t.id === String(s.track)) || null;
 
@@ -72,7 +74,7 @@ export default {
         const [p, l] = box.children;
         const pSig = now ? now.id : 'none';
         if (p.dataset.sig !== pSig) { p.dataset.sig = pSig; p.className = `bt-player${now ? '' : ' empty'}`; p.innerHTML = player(); }
-        const lSig = `${root}|${kind}|${genre}|${tempo}|${pSig}`;
+        const lSig = `${root}|${kind}|${genre}|${lo}|${hi}|${pSig}`;
         if (l.dataset.sig !== lSig) { l.dataset.sig = lSig; l.innerHTML = cards(); }
       },
       act(name, value) {

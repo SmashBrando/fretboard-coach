@@ -166,14 +166,16 @@ export const ARTIST = { name: 'Tim Thurau (TGuitar)', url: 'https://tguitar.band
 const ORDER = ['C', 'G', 'D', 'A', 'E', 'B', 'F', 'F#', 'C#', 'Bb', 'Db'];
 export const trackKeys = () => ORDER.filter(k => TRACKS.some(t => t.root === k));
 
-// Tempo ranges for the filter, in BPM.
-export const TEMPOS = { slow: [0, 80], medium: [81, 100], fast: [101, 999] };
+// The slowest and fastest tempo any track has, rounded out to fives, for the tempo slider.
+const BPMS = TRACKS.map(t => t.bpm).filter(Boolean);
+export const BPM_RANGE = [Math.floor(Math.min(...BPMS) / 5) * 5, Math.ceil(Math.max(...BPMS) / 5) * 5];
 
 // The tracks for one key, type (major or minor), genre and tempo range, slowest first.
 // Drum-only tracks fit every key, so they show unless a type or genre is picked.
-export function tracksFor(root, kind = 'all', genre = 'all', tempo = 'all') {
-  const [lo, hi] = TEMPOS[tempo] || [0, 999];
-  const inTempo = t => !TEMPOS[tempo] || (t.bpm != null && t.bpm >= lo && t.bpm <= hi);
+// A track with no tempo in its title only shows when the whole tempo range is chosen.
+export function tracksFor(root, kind = 'all', genre = 'all', [lo, hi] = BPM_RANGE) {
+  const whole = lo <= BPM_RANGE[0] && hi >= BPM_RANGE[1];
+  const inTempo = t => (t.bpm == null ? whole : t.bpm >= lo && t.bpm <= hi);
   return TRACKS.filter(t => inTempo(t) && (t.kind === 'drums' ? kind === 'all' && genre === 'all' : t.root === root && (kind === 'all' || t.kind === kind) && (genre === 'all' || t.genre === genre)))
     .sort((a, b) => (a.kind === 'drums') - (b.kind === 'drums') || (a.bpm || 999) - (b.bpm || 999));
 }
