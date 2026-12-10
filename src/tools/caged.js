@@ -70,9 +70,9 @@ function neckHtml(w, h, opts) {
 }
 
 const META = {
-  open: { id: 'caged-open', title: 'The open chords', blurb: 'The five chords that give the shapes their names' },
-  slide: { id: 'caged-slide', title: 'One shape at a time', blurb: 'Walk one chord up the neck, shape by shape' },
-  connect: { id: 'caged-all', title: 'The whole neck', blurb: 'Every shape of one chord at once' },
+  open: { id: 'caged-open', title: 'The Open Chords', blurb: 'The five chords that give the shapes their names' },
+  slide: { id: 'caged-slide', title: 'One Shape at a Time', blurb: 'Walk one chord up the neck, shape by shape' },
+  connect: { id: 'caged-all', title: 'The Whole Neck', blurb: 'Every shape of one chord at once' },
 };
 
 const TIPS = {
@@ -93,7 +93,7 @@ const TIPS = {
 
 const cagedStep = step => ({
   ...META[step],
-  group: 'CAGED chords',
+  group: 'CAGED Chords',
   mode: 'explore',
   history: false,
   shared: step === 'open' ? undefined : CAGED_SHARED,

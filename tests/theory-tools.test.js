@@ -202,10 +202,10 @@ function run(tool, extra, acts = []) {
 
 describe('tool objects', () => {
   it('meet the stage contract', () => {
-    const ids = { 'caged-open': 'The open chords', 'caged-slide': 'One shape at a time', 'caged-all': 'The whole neck', 'keys-chords': 'The chords of a key', intervals: 'Intervals', 'neck-notes': 'Notes on the neck' };
+    const ids = { 'caged-open': 'The Open Chords', 'caged-slide': 'One Shape at a Time', 'caged-all': 'The Whole Neck', 'keys-chords': 'The Chords of a Key', intervals: 'Intervals', 'neck-notes': 'Notes on the neck' };
     for (const tool of [cagedOpen, cagedSlide, cagedAll, keysChords, intervals, neckNotes]) {
       expect(ids[tool.id]).toBe(tool.title);
-      expect(['CAGED chords', 'Chord progressions', 'Chords', 'Scales', 'Theory']).toContain(tool.group);
+      expect(['CAGED Chords', 'Chord Progressions', 'Chords', 'Scales', 'Theory']).toContain(tool.group);
       expect(tool.mode).toBe('explore');
       expect(tool.blurb.length).toBeGreaterThan(5);
       expect(tool.tips.length).toBeGreaterThan(1);

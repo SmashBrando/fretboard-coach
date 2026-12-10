@@ -9,8 +9,8 @@ import { fretboard } from '../ui/fretboard.js';
 
 export default {
   id: 'shape-changes',
-  group: 'CAGED chords',
-  title: 'Shape changes in time',
+  group: 'CAGED Chords',
+  title: 'Shape Changes in Time',
   blurb: 'The walk from step 2, with the click',
   shared: CAGED_SHARED,
   paceUnit: 'changes per minute',

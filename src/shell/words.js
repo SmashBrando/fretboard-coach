@@ -2,6 +2,7 @@
 
 import { AREAS, TERMS } from '../core/glossary.js';
 import { appSettings, setApp } from '../core/store.js';
+import { titleCase } from '../ui/dom.js';
 
 export function words(root) {
   let area = appSettings().wordsArea || 0;
@@ -10,12 +11,12 @@ export function words(root) {
     <div class="words">
       <header class="bar">
         <a class="navlink" href="#/">Home</a>
-        <h1>Guitar terms</h1>
+        <h1>Guitar Terms</h1>
       </header>
       <nav class="words-tabs" role="group" aria-label="Topics">
         ${AREAS.map((a, i) => `<button type="button" data-area="${i}" aria-pressed="${i === area}">${a}</button>`).join('')}
       </nav>
-      <dl class="words-list">${TERMS.filter(t => t.area === area).map(t => `<div><dt>${t.term}</dt><dd>${t.text}</dd></div>`).join('')}</dl>
+      <dl class="words-list">${TERMS.filter(t => t.area === area).map(t => `<div><dt>${titleCase(t.term)}</dt><dd>${t.text}</dd></div>`).join('')}</dl>
     </div>`;
   };
   root.onclick = e => {

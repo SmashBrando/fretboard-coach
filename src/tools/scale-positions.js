@@ -128,7 +128,7 @@ const scaleTool = ({ id, title, blurb, all, tips }) => ({
 
 export default scaleTool({
   id: 'scale-positions',
-  title: 'One position in time',
+  title: 'One Position in Time',
   blurb: 'Up and down with the click, ending on the chord',
   tips: [
     'Everything you choose is in the side panel. Scale is two dropdowns that read as one name, such as "D" and "Major scale". Position is where on the neck to play it.',
@@ -141,7 +141,7 @@ export default scaleTool({
 
 export const scaleAll = scaleTool({
   id: 'scale-all',
-  title: 'Every position',
+  title: 'Every Position',
   blurb: 'Walk the scale up the neck, one position after another',
   all: true,
   tips: [

@@ -14,8 +14,8 @@ const isPower = s => s.type === 'power';
 
 export default {
   id: 'chord-progressions',
-  group: 'Chord progressions',
-  title: 'Progressions in time',
+  group: 'Chord Progressions',
+  title: 'Progressions in Time',
   blurb: 'Change chords with the click, one per bar',
   paceUnit: 'BPM',
   defaults: { key: 7, prog: 1, pos: 'open', type: 'full', label: 'int' },

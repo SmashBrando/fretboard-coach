@@ -13,7 +13,7 @@ const NOTE_S = 0.3; // gap between notes when the scale is played
 export default {
   id: 'scale-chord',
   group: 'Scales',
-  title: 'The scale and its chord',
+  title: 'The Scale and Its Chord',
   blurb: 'See the chord shape inside each scale position',
   mode: 'explore',
   history: false,

@@ -16,7 +16,7 @@ import { ensureAudio } from '../core/audio.js';
 import { clock } from '../core/clock.js';
 import { appSettings, savedTool, setApp, setTool, toolSettings } from '../core/store.js';
 import { whatFor, wordsFor } from '../core/glossary.js';
-import { esc, parse, seg, select, toast, toggle } from '../ui/dom.js';
+import { esc, parse, seg, select, titleCase, toast, toggle } from '../ui/dom.js';
 import metro from '../tools/metronome.js';
 
 const APP_KEYS = new Set(['countInBars', 'clickOn', 'bpmStep']);
@@ -110,8 +110,8 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
     <div id="tips" popover class="tips help">
       ${what ? `<p class="help-what">${what}</p>` : ''}
       <div class="help-cols">
-        ${tool.tips?.length ? `<div><h2>How to use it</h2><ul>${tool.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>` : ''}
-        ${terms.length ? `<div><h2>Terms used here</h2><dl>${terms.map(t => `<div><dt>${t.term}</dt><dd>${t.text}</dd></div>`).join('')}</dl></div>` : ''}
+        ${tool.tips?.length ? `<div><h2>How to Use It</h2><ul>${tool.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>` : ''}
+        ${terms.length ? `<div><h2>Terms Used Here</h2><dl>${terms.map(t => `<div><dt>${titleCase(t.term)}</dt><dd>${t.text}</dd></div>`).join('')}</dl></div>` : ''}
       </div>
     </div>
   </div>`;
@@ -155,7 +155,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
           <select data-set="autoBars">${opts([1, 2, 4, 5, 8, 16], s.autoBars)}</select> bars to
           <select data-set="autoMax">${opts(Array.from({ length: 19 }, (_, i) => 60 + i * 10), s.autoMax)}</select></p>`}
       </section>` : ''}`;
-    if (timed) $('clockPop').innerHTML = `<h2>Clock options</h2>
+    if (timed) $('clockPop').innerHTML = `<h2>Clock Options</h2>
       <div class="field"><span class="lbl">Count in before starting</span>${seg('countInBars', [[1, '1 bar'], [2, '2 bars']], app.countInBars)}</div>
       <div class="field"><span class="lbl">The plus and minus buttons change the tempo by</span>${seg('bpmStep', [[1, '1'], [2, '2'], [5, '5'], [10, '10']], app.bpmStep)}</div>
       ${toggle('clickOn', 'Metronome click', app.clickOn)}`;

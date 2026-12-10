@@ -30,8 +30,8 @@ function neckHtml(w, h, opts) {
 
 export default {
   id: 'keys-chords',
-  group: 'Chord progressions',
-  title: 'The chords of a key',
+  group: 'Chord Progressions',
+  title: 'The Chords of a Key',
   blurb: 'Seven notes, seven chords, one family',
   mode: 'explore',
   history: false,

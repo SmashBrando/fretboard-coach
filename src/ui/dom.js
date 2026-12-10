@@ -24,3 +24,11 @@ export function toast(text) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
+
+// "Half step and whole step" to "Half Step and Whole Step". Titles are shown in Caps Case.
+// Short joining words stay small unless first, and a word with a capital or a digit in it
+// already (BPM, b3, 12-bar) is left as written.
+const SMALL = new Set(['a', 'an', 'and', 'at', 'in', 'of', 'or', 'the', 'to']);
+export const titleCase = text => String(text).split(' ').map((w, i) => (
+  /[A-Z0-9]/.test(w) || (i > 0 && SMALL.has(w)) ? w : w[0].toUpperCase() + w.slice(1)
+)).join(' ');

@@ -3,7 +3,7 @@
 // The Terms page shows one area at a time with no scrolling, so keep each area to
 // 12 terms or fewer and each definition to about 200 characters.
 
-export const AREAS = ['The guitar', 'Notes', 'Chords', 'More chords', 'Scales and keys', 'Time', 'Technique'];
+export const AREAS = ['The Guitar', 'Notes', 'Chords', 'More Chords', 'Scales and Keys', 'Time', 'Technique'];
 
 export const TERMS = [
   // The guitar
@@ -70,7 +70,7 @@ export const TERMS = [
   { id: 'relminor', term: 'Relative minor', area: 4, text: 'Every major key shares its notes with one minor key, which starts on note 6. C major and A minor are the same notes with a different home.' },
   { id: 'roman', term: 'I, IV, V', area: 4, text: 'Chords numbered by which note of the key they start on. Capitals are major, small letters are minor. In the key of C, I is C, IV is F and V is G.' },
   { id: 'progression', term: 'Progression', area: 4, text: 'A set of chords played in order, usually on repeat. Writing it in numbers lets you play it in any key.' },
-  { id: 'twelvebar', term: '12-bar blues', area: 4, text: 'The most common progression in blues and early rock: twelve bars using only the I, IV and V chords, then round again.' },
+  { id: 'twelvebar', term: '12-Bar Blues', area: 4, text: 'The most common progression in blues and early rock: twelve bars using only the I, IV and V chords, then round again.' },
   { id: 'target', term: 'Target note', area: 4, text: 'A scale note that is also in the chord playing right now. Ending a phrase on one sounds settled.' },
   { id: 'improvise', term: 'Improvise', area: 4, text: 'Making up a melody as you go, using the notes of a scale that fits the chords. A solo is an improvised or written melody over the band.' },
 
@@ -84,7 +84,7 @@ export const TERMS = [
   { id: 'notelength', term: 'Quarter and eighth notes', area: 5, text: 'In 4/4 a quarter note lasts one beat, an eighth note half a beat (two per click) and a sixteenth a quarter of a beat (four per click).' },
   { id: 'triplet', term: 'Triplet', area: 5, text: 'Three even notes in the space of one beat. Count "1 and a, 2 and a". Shuffle and blues rhythms are built on it.' },
   { id: 'rest', term: 'Rest', area: 5, text: 'A beat where you play nothing. The silence is part of the rhythm, so keep counting through it.' },
-  { id: 'countin', term: 'Count in', area: 5, text: 'Clicks before the exercise starts, so you can get your hands ready and feel the speed.' },
+  { id: 'countin', term: 'Count In', area: 5, text: 'Clicks before the exercise starts, so you can get your hands ready and feel the speed.' },
   { id: 'strum', term: 'Down and up strokes', area: 5, text: 'Strumming toward the floor is a downstroke, back toward you is an upstroke. Downs land on the numbers, ups land on the "and".' },
   { id: 'clean', term: 'Clean', area: 5, text: 'Every note rang clearly, in time, with no fumbles. Only raise the tempo once it is clean.' },
 
@@ -92,8 +92,8 @@ export const TERMS = [
   { id: 'hands', term: 'Fretting and picking hand', area: 6, text: 'The fretting hand presses the strings on the neck. The picking hand strikes them over the body. For a right-handed player that is left and right.' },
   { id: 'picking', term: 'Alternate picking', area: 6, text: 'Picking down, up, down, up without breaking the pattern, even when you change strings.' },
   { id: 'fingerstyle', term: 'Fingerpicking', area: 6, text: 'Plucking the strings with thumb and fingers in place of a pick. The thumb usually takes the three thick strings.' },
-  { id: 'hammer', term: 'Hammer-on', area: 6, text: 'Pick one note, then sound a higher one on the same string by tapping a finger down hard. Written "h" in tab.' },
-  { id: 'pulloff', term: 'Pull-off', area: 6, text: 'The reverse of a hammer-on: pick a note, then flick that finger off sideways to sound a lower note already held. Written "p".' },
+  { id: 'hammer', term: 'Hammer-On', area: 6, text: 'Pick one note, then sound a higher one on the same string by tapping a finger down hard. Written "h" in tab.' },
+  { id: 'pulloff', term: 'Pull-Off', area: 6, text: 'The reverse of a hammer-on: pick a note, then flick that finger off sideways to sound a lower note already held. Written "p".' },
   { id: 'slide', term: 'Slide', area: 6, text: 'Pick a note, then keep pressing while you move the finger along the string to another fret. Written "/" or "\\".' },
   { id: 'bend', term: 'Bend', area: 6, text: 'Pushing a string sideways across the fret to raise its note. A full bend goes up two frets worth. Written "b".' },
   { id: 'vibrato', term: 'Vibrato', area: 6, text: 'A small, repeated wobble of a held note, made by rocking the string. It makes long notes sing.' },

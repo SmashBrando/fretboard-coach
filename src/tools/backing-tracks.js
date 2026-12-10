@@ -11,7 +11,7 @@ const KINDS = ['all', 'major', 'minor'];
 
 export default {
   id: 'backing-tracks',
-  title: 'Backing tracks',
+  title: 'Backing Tracks',
   blurb: 'A real band in your key to improvise over',
   mode: 'explore',
   history: false,

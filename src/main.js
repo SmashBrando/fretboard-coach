@@ -32,7 +32,7 @@ function route() {
     // A tool that is a step of an area says so above its title and links to the step after it.
     const st = stepOf(tool);
     leave = stage(root, tool, st ? {
-      kicker: `${tool.group}, step ${st.n} of ${st.of}`,
+      kicker: `${tool.group}, Step ${st.n} of ${st.of}`,
       extraLinks: st.next ? `<a class="navlink" href="#/tool/${encodeURIComponent(st.next.id)}">Next step</a>` : '',
     } : {});
   }
