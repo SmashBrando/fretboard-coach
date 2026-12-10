@@ -7,18 +7,18 @@ import { MAXF, OPEN, chordRoot, mod, spellFrom } from './theory.js';
 
 const n = null;
 
-// ints: the notes of the chord, in frets above the root. shapes: fret offsets from the root's
+// ints: the notes of the chord, in frets above the root. about: what the type means, for the side panel. shapes: fret offsets from the root's
 // fret, one per string from low E to high e, keyed by the string the root is on.
 export const CHORD_TYPES = {
-  maj: { name: 'Major', suffix: '', ints: [0, 4, 7], what: 'Bright and settled. The root, the 3rd and the 5th.', shapes: { 0: [0, 2, 2, 1, 0, 0], 1: [n, 0, 2, 2, 2, 0], 2: [n, n, 0, 2, 3, 2] } },
-  min: { name: 'Minor', suffix: 'm', ints: [0, 3, 7], what: 'Darker. The same as major with the 3rd one fret lower.', shapes: { 0: [0, 2, 2, 0, 0, 0], 1: [n, 0, 2, 2, 1, 0], 2: [n, n, 0, 2, 3, 1] } },
-  7: { name: '7', suffix: '7', ints: [0, 4, 7, 10], what: 'A major chord with a b7 added. Bluesy, and it wants to move on to the next chord.', shapes: { 0: [0, 2, 0, 1, 0, 0], 1: [n, 0, 2, 0, 2, 0], 2: [n, n, 0, 2, 1, 2] } },
-  maj7: { name: 'Major 7', suffix: 'maj7', ints: [0, 4, 7, 11], what: 'A major chord with the 7th added. Soft and dreamy.', shapes: { 0: [0, n, 1, 1, 0, n], 1: [n, 0, 2, 1, 2, 0], 2: [n, n, 0, 2, 2, 2] } },
-  m7: { name: 'Minor 7', suffix: 'm7', ints: [0, 3, 7, 10], what: 'A minor chord with a b7 added. Mellow.', shapes: { 0: [0, 2, 0, 0, 0, 0], 1: [n, 0, 2, 0, 1, 0], 2: [n, n, 0, 2, 1, 1] } },
-  sus4: { name: 'Sus4', suffix: 'sus4', ints: [0, 5, 7], what: 'The 3rd is swapped for the 4th. It sounds unfinished and usually goes back to the plain chord.', shapes: { 0: [0, 2, 2, 2, 0, 0], 1: [n, 0, 2, 2, 3, 0], 2: [n, n, 0, 2, 3, 3] } },
-  sus2: { name: 'Sus2', suffix: 'sus2', ints: [0, 2, 7], what: 'The 3rd is swapped for the 2nd. Open and airy.', shapes: { 1: [n, 0, 2, 2, 0, 0], 2: [n, n, 0, 2, 3, 0] } },
-  5: { name: 'Power chord (5)', suffix: '5', ints: [0, 7], what: 'Only the root and the 5th, so it is neither major nor minor. The rock chord.', shapes: { 0: [0, 2, 2, n, n, n], 1: [n, 0, 2, 2, n, n], 2: [n, n, 0, 2, 3, n] } },
-  dim: { name: 'Diminished', suffix: 'dim', ints: [0, 3, 6], what: 'Tense. A minor chord with the 5th one fret lower.', shapes: { 1: [n, 0, 1, 2, 1, n], 2: [n, n, 0, 1, 3, 1] } },
+  maj: { name: 'Major', suffix: '', ints: [0, 4, 7], about: "A major chord is three notes: the root, the 3rd and the 5th. It sounds bright and settled. When a chord is written as only a letter, like C, it is major.", what: 'Bright and settled. The root, the 3rd and the 5th.', shapes: { 0: [0, 2, 2, 1, 0, 0], 1: [n, 0, 2, 2, 2, 0], 2: [n, n, 0, 2, 3, 2] } },
+  min: { name: 'Minor', suffix: 'm', ints: [0, 3, 7], about: "A minor chord is a major chord with the 3rd one fret lower (the b3). That one note makes it sound darker or sadder. Written with a small m, like Am.", what: 'Darker. The same as major with the 3rd one fret lower.', shapes: { 0: [0, 2, 2, 0, 0, 0], 1: [n, 0, 2, 2, 1, 0], 2: [n, n, 0, 2, 3, 1] } },
+  7: { name: '7', suffix: '7', ints: [0, 4, 7, 10], about: "The 7 means one more note is added to a major chord: the b7, two frets below the root. It sounds bluesy and restless, as if it wants to move to the next chord. Common in blues.", what: 'A major chord with a b7 added. Bluesy, and it wants to move on to the next chord.', shapes: { 0: [0, 2, 0, 1, 0, 0], 1: [n, 0, 2, 0, 2, 0], 2: [n, n, 0, 2, 1, 2] } },
+  maj7: { name: 'Major 7', suffix: 'maj7', ints: [0, 4, 7, 11], about: "A major chord with the 7th added, the note one fret below the root. It sounds soft and dreamy. Written maj7, so it is not mixed up with the plain 7.", what: 'A major chord with the 7th added. Soft and dreamy.', shapes: { 0: [0, n, 1, 1, 0, n], 1: [n, 0, 2, 1, 2, 0], 2: [n, n, 0, 2, 2, 2] } },
+  m7: { name: 'Minor 7', suffix: 'm7', ints: [0, 3, 7, 10], about: "A minor chord with the b7 added, the note two frets below the root. It sounds mellow, smoother than plain minor. Written m7, like Am7.", what: 'A minor chord with a b7 added. Mellow.', shapes: { 0: [0, 2, 0, 0, 0, 0], 1: [n, 0, 2, 0, 1, 0], 2: [n, n, 0, 2, 1, 1] } },
+  sus4: { name: 'Sus4', suffix: 'sus4', ints: [0, 5, 7], about: "Sus is short for suspended. The 3rd is taken out and the 4th, one fret above it, is played in its place. It sounds unfinished, so it usually goes straight back to the plain chord.", what: 'The 3rd is swapped for the 4th. It sounds unfinished and usually goes back to the plain chord.', shapes: { 0: [0, 2, 2, 2, 0, 0], 1: [n, 0, 2, 2, 3, 0], 2: [n, n, 0, 2, 3, 3] } },
+  sus2: { name: 'Sus2', suffix: 'sus2', ints: [0, 2, 7], about: "Sus is short for suspended. The 3rd is taken out and the 2nd, two frets above the root, is played in its place. It sounds open and airy, neither major nor minor.", what: 'The 3rd is swapped for the 2nd. Open and airy.', shapes: { 1: [n, 0, 2, 2, 0, 0], 2: [n, n, 0, 2, 3, 0] } },
+  5: { name: 'Power chord (5)', suffix: '5', ints: [0, 7], about: "A power chord is only the root and the 5th. With no 3rd it is neither major nor minor, and it stays clear with a distorted sound. Written with a 5, like G5.", what: 'Only the root and the 5th, so it is neither major nor minor. The rock chord.', shapes: { 0: [0, 2, 2, n, n, n], 1: [n, 0, 2, 2, n, n], 2: [n, n, 0, 2, 3, n] } },
+  dim: { name: 'Diminished', suffix: 'dim', ints: [0, 3, 6], about: "Dim is short for diminished: a minor chord with the 5th one fret lower. It sounds tense and unsettled, and normally passes quickly to another chord.", what: 'Tense. A minor chord with the 5th one fret lower.', shapes: { 1: [n, 0, 1, 2, 1, n], 2: [n, n, 0, 1, 3, 1] } },
 };
 
 // Open chords that are not a movable shape at the nut: [type, root, frets, fingers].

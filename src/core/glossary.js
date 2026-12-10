@@ -139,7 +139,7 @@ const WORDS = {
   'caged-slide': ['caged', 'shape', 'root', 'third', 'fifth', 'majmin', 'barre', 'triad', 'inversion'],
   'caged-all': ['caged', 'shape', 'root', 'third', 'fifth', 'majmin'],
   'scale-chord': ['scale', 'chord', 'position', 'shape', 'root', 'third', 'fifth', 'pentatonic', 'relminor'],
-  'chord-finder': ['chordbox', 'openchord', 'barre', 'root', 'third', 'fifth', 'seventh', 'sus', 'power', 'fingers'],
+  'chord-finder': ['chordbox', 'openchord', 'barre', 'root', 'third', 'seventh', 'sus', 'power', 'fingers'],
   'backing-tracks': ['improvise', 'key', 'scale', 'pentatonic', 'blues', 'majmin', 'bpm', 'progression'],
   'scale-all': ['scale', 'key', 'pentatonic', 'relminor', 'position', 'root', 'interval'],
   'keys-chords': ['key', 'majorscale', 'chord', 'roman', 'majmin', 'relminor'],

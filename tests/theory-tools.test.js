@@ -415,6 +415,7 @@ describe('Chord finder', () => {
     expect(show(5, 'maj')).toContain('1 3 3 2 1 1');
     expect(show(7, '5')).toContain('3 5 5 x x x');
     expect(chordGrips(5, 'maj')[1].label).toBe('Barre at fret 1, root on the 6th string');
+    for (const ty of Object.values(CHORD_TYPES)) { expect(ty.about.length).toBeGreaterThan(60); expect(ty.about.length).toBeLessThan(230); expect(ty.about).not.toMatch(/—/); }
     expect(chordLabel(1, 'm7')).toBe('C#m7');
     expect(chordLabel(1, 'maj7')).toBe('Dbmaj7');
     expect(chordNotes(0, '7')).toEqual(['C', 'E', 'G', 'Bb']);

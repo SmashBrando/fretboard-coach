@@ -34,3 +34,9 @@
 .tuner-refs button:active { background: var(--panel2); }
 .tuner-refs button.on { border-color: var(--accent); }
 .tuner[data-state="ok"] .tuner-refs button.on { border-color: var(--fifth); }
+
+/* How loud the microphone is hearing you. Only shown while it is on. */
+.tuner-level { display: none; flex: 1 1 0; align-items: center; gap: 12px; min-width: 0; color: var(--muted); font-size: 16px; font-weight: 600; white-space: nowrap; }
+.tuner[data-mic="on"] .tuner-level { display: flex; }
+.tuner-level div { flex: 1 1 0; height: 14px; border-radius: 7px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.tuner-level i { display: block; height: 100%; width: 0; background: var(--fifth); transition: width 0.08s linear; }

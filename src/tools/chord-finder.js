@@ -17,12 +17,13 @@ export default {
   history: false,
   defaults: { root: 0, type: 'maj', label: 'int' },
 
-  controls: () => [
+  controls: s => [
     { type: 'row', items: [
       { key: 'root', label: 'Chord', options: KEYS.map(([name, pc]) => [pc, name]) },
       { key: 'type', label: 'Type', options: chordTypeOptions() },
     ] },
     { key: 'label', label: 'Show on dots', type: 'seg', options: [['int', 'Intervals'], ['finger', 'Fingers']] },
+    { type: 'note', text: `<b>${(CHORD_TYPES[s.type] || CHORD_TYPES.maj).name}</b>${(CHORD_TYPES[s.type] || CHORD_TYPES.maj).about}` },
     { type: 'note', text: 'Tap a diagram to hear it. An X means do not play that string. A ring means play it open.' },
   ],
 

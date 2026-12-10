@@ -24,6 +24,9 @@ const cap = w => w[0].toUpperCase() + w.slice(1);
 const opts = (arr, cur) => arr.map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${v}</option>`).join('');
 
 // `kicker` is a small line above the title ("Scales, step 2 of 4").
+// The Close button in the corner of a popup.
+const close = id => `<button type="button" class="navlink" popovertarget="${id}" popovertargetaction="hide">Close</button>`;
+
 export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } = {}) {
   const what = whatFor(tool.id);
   const terms = wordsFor(tool.id);
@@ -108,15 +111,20 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
     </footer>` : ''}
     <div id="clockPop" popover class="tips paste"></div>
     <div id="tips" popover class="tips help">
+      <header class="pop-head"><h2>${esc(tool.title)}</h2>${close('tips')}</header>
       ${what ? `<p class="help-what">${what}</p>` : ''}
-      <div class="help-cols">
-        ${tool.tips?.length ? `<div><h2>How to Use It</h2><ul>${tool.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>` : ''}
-        ${terms.length ? `<div><h2>Terms Used Here</h2><dl>${terms.map(t => `<div><dt>${titleCase(t.term)}</dt><dd>${t.text}</dd></div>`).join('')}</dl></div>` : ''}
-      </div>
+      ${tool.tips?.length && terms.length ? `<div class="help-tabs">
+        <label><input type="radio" name="helptab" value="use" checked>How to Use It</label>
+        <label><input type="radio" name="helptab" value="terms">Terms Used Here</label>
+      </div>` : ''}
+      ${tool.tips?.length ? `<ol class="help-use">${tool.tips.map(t => `<li>${t}</li>`).join('')}</ol>` : ''}
+      ${terms.length ? `<dl class="help-terms">${terms.map(t => `<div><dt>${titleCase(t.term)}</dt><dd>${t.text}</dd></div>`).join('')}</dl>` : ''}
     </div>
   </div>`;
 
   const $ = id => root.querySelector('#' + id);
+  // Opening the help always starts on How to Use It.
+  $('tips')?.addEventListener('toggle', e => { const first = e.target.querySelector('input[name=helptab]'); if (first && e.newState === 'open') first.checked = true; });
   const el = root.firstElementChild;
   const neck = $('neck');
 
@@ -155,7 +163,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
           <select data-set="autoBars">${opts([1, 2, 4, 5, 8, 16], s.autoBars)}</select> bars to
           <select data-set="autoMax">${opts(Array.from({ length: 19 }, (_, i) => 60 + i * 10), s.autoMax)}</select></p>`}
       </section>` : ''}`;
-    if (timed) $('clockPop').innerHTML = `<h2>Clock Options</h2>
+    if (timed) $('clockPop').innerHTML = `<header class="pop-head"><h2>Clock Options</h2>${close('clockPop')}</header>
       <div class="field"><span class="lbl">Count in before starting</span>${seg('countInBars', [[1, '1 bar'], [2, '2 bars']], app.countInBars)}</div>
       <div class="field"><span class="lbl">The plus and minus buttons change the tempo by</span>${seg('bpmStep', [[1, '1'], [2, '2'], [5, '5'], [10, '10']], app.bpmStep)}</div>
       ${toggle('clickOn', 'Metronome click', app.clickOn)}`;
