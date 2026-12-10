@@ -7,8 +7,7 @@
 
 import './tuner.css';
 import { audioContext, ensureAudio, pluck } from '../core/audio.js';
-import { detectPitch, nearestString } from '../core/pitch.js';
-import { OPEN, STR_NAME, STR_SHORT } from '../core/theory.js';
+import { STRING_NTH, TUNINGS, detectPitch, nearestIn } from '../core/pitch.js';
 
 const IN_TUNE = 5; // cents either side that counts as in tune
 const RANGE = 50; // cents shown either side of the middle of the meter
@@ -25,24 +24,52 @@ const DEAF_MSG = 'The microphone is on but no sound is reaching the app. Turn it
 const NEED_MSG = 'The tuner needs the app to be opened from a secure address (https or localhost) and permission to use the microphone. You can still use the reference notes below.';
 
 // What the readout says for a pitch. Pure, so it can be tested.
-export function reading(hz) {
-  const near = hz ? nearestString(hz) : null;
+// tuning: one of TUNINGS. lock: a string number (0 = thickest) to measure against whatever is
+// played, or null to pick the nearest string.
+export function reading(hz, tuning = TUNINGS.standard, lock = null) {
+  const near = hz ? nearestIn(hz, tuning.midi, lock) : null;
   if (!near) return null;
   const cents = Math.round(near.cents);
   const ok = Math.abs(cents) <= IN_TUNE;
+  const far = Math.abs(cents) > 99; // only happens when locked to a string
   return {
     string: near.string,
-    name: near.name,
+    name: tuning.notes[near.string],
     cents,
     ok,
     state: ok ? 'ok' : cents < 0 ? 'flat' : 'sharp',
-    amount: ok ? 'In tune' : `${Math.abs(cents)} cents ${cents < 0 ? 'flat' : 'sharp'}`,
+    amount: ok ? 'In tune' : far ? `A long way ${cents < 0 ? 'flat' : 'sharp'}` : `${Math.abs(cents)} cents ${cents < 0 ? 'flat' : 'sharp'}`,
     advice: ok ? 'Leave it there' : cents < 0 ? 'Tune up' : 'Tune down',
     pos: 50 + (Math.max(-RANGE, Math.min(RANGE, cents)) / RANGE) * 50, // percent along the meter
   };
 }
 
 const median = arr => [...arr].sort((a, b) => a - b)[Math.floor(arr.length / 2)];
+
+// The microphone and what it is hearing. Kept here, not inside build(), so that changing
+// a setting (which rebuilds the tool) does not turn the microphone off.
+let host = null; // the main-area element, kept so the loop can write into it
+let mic = 'off'; // off | asking | on | blocked
+let stream = null;
+let source = null;
+let analyser = null;
+let sink = null;
+let buf = null;
+let raf = null;
+let dead = false;
+let lastCalc = 0;
+let lastHeard = 0;
+let recent = [];
+let shown = null; // the reading on screen
+let oldSession = null;
+let micCtx = null; // the tuner listens on its own audio context
+let onAt = 0; // when the microphone came on
+let loudest = 0; // the loudest sample seen since then
+let level = 0; // how loud the microphone is now, 0 to 1 along the level bar
+let retried = false;
+let floor = 0; // the quietest the microphone has been lately: the hiss of the room
+
+let stopTimer = null;
 
 export default {
   id: 'tuner',
@@ -52,38 +79,35 @@ export default {
   mode: 'explore',
   noMetronome: true, // a click would get in the microphone's way
   history: false,
-  defaults: {},
-  controls: () => [],
+  defaults: { tuning: 'standard', lock: 'auto' },
+  controls: s => {
+    const t = TUNINGS[s.tuning] || TUNINGS.standard;
+    return [
+      { key: 'tuning', label: 'Tuning', type: 'select', options: Object.entries(TUNINGS).map(([k, v]) => [k, v.name === 'DADGAD' ? v.name : `${v.name}: ${v.notes.join(' ')}`.length > 27 ? v.name : `${v.name}: ${v.notes.join(' ')}`]) },
+      { key: 'lock', label: 'Listen for', type: 'select', options: [['auto', 'Any string'], ...t.notes.map((n, i) => [String(i), `Only the ${STRING_NTH[i]} string, ${n}`])] },
+      { type: 'note', text: 'Any string finds the nearest string by itself. Pick one string to lock the tuner to it: useful when a string is a long way out, or when changing to another tuning.' },
+    ];
+  },
 
   tips: [
     'Turn on the microphone, then play one open string and let it ring.',
     'The Sound level bar moves when the app can hear you. If it stays empty while you play, turn the microphone off and on again.',
     'If the marker is left of the middle the string is flat, so tune up. If it is right of the middle it is sharp, so tune down.',
+    'Listen for locks the tuner to one string. It then measures whatever you play against that string, so it cannot jump to a neighbour.',
+    'Tuning changes which notes the six strings are tuned to. Standard is E A D G B E, thickest string first. The Hear a string buttons change with it.',
     'Tune up to the note. If you go past it, drop below and come up again. The string holds its pitch better that way.',
     'No microphone? Tap a string button to hear the note and match it by ear.',
   ],
 
-  build() {
-    let host = null; // the main-area element, kept so the loop can write into it
-    let mic = 'off'; // off | asking | on | blocked
-    let stream = null;
-    let source = null;
-    let analyser = null;
-    let sink = null;
-    let buf = null;
-    let raf = null;
-    let dead = false;
-    let lastCalc = 0;
-    let lastHeard = 0;
-    let recent = [];
-    let shown = null; // the reading on screen
-    let oldSession = null;
-    let micCtx = null; // the tuner listens on its own audio context
-    let onAt = 0; // when the microphone came on
-    let loudest = 0; // the loudest sample seen since then
-    let level = 0; // how loud the microphone is now, 0 to 1 along the level bar
-    let retried = false;
-    let floor = 0; // the quietest the microphone has been lately: the hiss of the room
+  build(s) {
+    clearTimeout(stopTimer); // a settings change rebuilds the tool: the microphone stays on through it
+    dead = false;
+    if (mic !== 'on' && mic !== 'asking') mic = 'off';
+    const tuningKey = TUNINGS[s?.tuning] ? s.tuning : 'standard';
+    const tuning = TUNINGS[tuningKey];
+    const lock = /^[0-5]$/.test(String(s?.lock)) ? +s.lock : null; // listen for this string only
+    shown = null;
+    recent = [];
 
     // A new audio context for listening, or the shared one where a second cannot be made.
     const freshCtx = () => {
@@ -120,9 +144,9 @@ export default {
       const msg = find('.tuner-msg');
       if (msg) msg.hidden = mic !== 'blocked';
       setText('.tuner-letter', shown ? shown.name : '');
-      setText('.tuner-string', shown ? `${STR_NAME[shown.string]} string` : '');
+      setText('.tuner-string', shown ? `${STRING_NTH[shown.string]} string${lock != null ? ', locked' : ''}` : '');
       const deaf = mic === 'on' && loudest === 0 && onAt && performance.now() - onAt > DEAF_MS;
-      setText('.tuner-cents', shown ? shown.amount : deaf ? DEAF_MSG : mic === 'on' ? 'Listening. Play one open string' : mic === 'blocked' ? 'Microphone is off' : 'Turn on the microphone, or tune by ear with the notes below');
+      setText('.tuner-cents', shown ? shown.amount : deaf ? DEAF_MSG : mic === 'on' ? (lock != null ? `Listening for the ${STRING_NTH[lock]} string, ${tuning.notes[lock]}` : 'Listening. Play one open string') : mic === 'blocked' ? 'Microphone is off' : 'Turn on the microphone, or tune by ear with the notes below');
       setText('.tuner-advice', shown ? shown.advice : '');
       const bar = find('.tuner-level i');
       if (bar) bar.style.width = `${Math.round((mic === 'on' ? level : 0) * 100)}%`;
@@ -181,7 +205,7 @@ export default {
         recent.push(hz);
         if (recent.length > 5) recent.shift();
         lastHeard = t;
-        shown = reading(median(recent));
+        shown = reading(median(recent), tuning, lock);
       } else if (shown && t - lastHeard > HOLD_MS) {
         shown = null;
         recent = [];
@@ -247,7 +271,7 @@ export default {
       length: 1,
       draw(el) {
         host = el;
-        if (!find('.tuner')) {
+        if (!find('.tuner') || find('.tuner').dataset.tuning !== tuningKey) {
           el.innerHTML = `<div class="tuner" data-mic="off" data-state="none">
             <div class="tuner-top">
               <button type="button" class="tuner-mic" data-tool="mic">Turn on microphone</button>
@@ -273,9 +297,11 @@ export default {
             </div>
             <div class="tuner-refs">
               <p>Hear a string</p>
-              ${OPEN.map((_, i) => `<button type="button" data-tool="ref" data-v="${i}"><b>${STR_SHORT[i]}</b><i>${STR_NAME[i].split(' ')[0]}</i></button>`).join('')}
+              ${tuning.midi.map((_, i) => `<button type="button" data-tool="ref" data-v="${i}"><b>${tuning.notes[i]}</b><i>${STRING_NTH[i]}</i></button>`).join('')}
             </div>
           </div>`;
+          const made = find('.tuner');
+          if (made) made.dataset.tuning = tuningKey;
         }
         sync();
       },
@@ -286,7 +312,7 @@ export default {
         if (micCtx && micCtx.state !== 'running') micCtx.resume?.().catch(() => {});
         if (name === 'ref') {
           const i = +value;
-          if (OPEN[i] != null) pluck(OPEN[i], undefined, 0.4);
+          if (tuning.midi[i] != null) pluck(tuning.midi[i], undefined, 0.4);
           return false;
         }
         if (name === 'mic') {
@@ -296,11 +322,14 @@ export default {
       },
       // For tests and debugging.
       status: () => mic,
+      // Leaving the screen turns the microphone off. A settings change also ends this runtime,
+      // but a new one is built straight away and cancels the timer, so the microphone stays on.
       destroy() {
-        dead = true;
-        stopMic();
-        mic = 'off';
         host = null;
+        clearTimeout(stopTimer);
+        const off = () => { dead = true; stopMic(); mic = 'off'; };
+        if (mic === 'on' || mic === 'asking') stopTimer = setTimeout(off, 200);
+        else off();
       },
     };
   },

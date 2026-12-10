@@ -11,7 +11,7 @@ vi.mock('../src/core/audio.js', () => ({
 
 import { pluck, strum } from '../src/core/audio.js';
 import { INTERVALS, chordQuestion, createRound, intervalQuestion, levelIntervals, percentRight } from '../src/core/ear.js';
-import { detectPitch, nearestString } from '../src/core/pitch.js';
+import { TUNINGS, detectPitch, nearestString } from '../src/core/pitch.js';
 import { OPEN, STR_SHORT, midiHz, mod } from '../src/core/theory.js';
 import earChords from '../src/tools/ear-chords.js';
 import earIntervals from '../src/tools/ear-intervals.js';
@@ -137,6 +137,15 @@ describe('tuner reading', () => {
     expect(reading(a * Math.pow(2, 12 / 1200))).toMatchObject({ cents: 12, amount: '12 cents sharp', advice: 'Tune down', pos: 62 });
     expect(reading(a * Math.pow(2, 90 / 1200)).pos).toBe(100); // pinned at the edge
     expect(reading(null)).toBeNull();
+    // Drop D: the thickest string is D. Locked to it, a low E reads as two frets sharp.
+    const dropd = TUNINGS.dropd;
+    expect(reading(midiHz(38), dropd)).toMatchObject({ name: 'D', string: 0, ok: true });
+    expect(reading(midiHz(40), dropd, 0)).toMatchObject({ name: 'D', string: 0, cents: 200, amount: 'A long way sharp', advice: 'Tune down', pos: 100 });
+    expect(reading(midiHz(40), TUNINGS.standard, 1)).toMatchObject({ name: 'A', string: 1, state: 'flat', advice: 'Tune up' });
+    for (const tu of Object.values(TUNINGS)) {
+      expect(tu.midi).toHaveLength(6);
+      tu.midi.forEach((m, i) => expect(['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][m % 12]).toBe({ Eb: 'D#', Ab: 'G#', Db: 'C#', Gb: 'F#', Bb: 'A#' }[tu.notes[i]] || tu.notes[i]));
+    }
   });
 });
 
@@ -444,6 +453,7 @@ describe('tuner tool', () => {
     expect(nodes['.tuner-letter'].textContent).toBe('A');
 
     rt.destroy();
+    await new Promise(r => setTimeout(r, 260)); // the microphone is let go a moment after leaving
     expect(track.stop).toHaveBeenCalledTimes(1);
     expect(cancelAnimationFrame).toHaveBeenCalled();
     const pending = frames.length;

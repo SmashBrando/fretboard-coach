@@ -77,6 +77,34 @@ export function detectPitch(samples, sampleRate, minRms = MIN_RMS, loose = false
 
 export const centsBetween = (hz, target) => 1200 * Math.log2(hz / target);
 
+// Tunings, thickest string first. midi is the note each open string is tuned to.
+export const TUNINGS = {
+  standard: { name: 'Standard', notes: ['E', 'A', 'D', 'G', 'B', 'E'], midi: [40, 45, 50, 55, 59, 64] },
+  dropd: { name: 'Drop D', notes: ['D', 'A', 'D', 'G', 'B', 'E'], midi: [38, 45, 50, 55, 59, 64] },
+  eb: { name: 'Half step down', notes: ['Eb', 'Ab', 'Db', 'Gb', 'Bb', 'Eb'], midi: [39, 44, 49, 54, 58, 63] },
+  d: { name: 'Whole step down', notes: ['D', 'G', 'C', 'F', 'A', 'D'], midi: [38, 43, 48, 53, 57, 62] },
+  doubledropd: { name: 'Double drop D', notes: ['D', 'A', 'D', 'G', 'B', 'D'], midi: [38, 45, 50, 55, 59, 62] },
+  dadgad: { name: 'DADGAD', notes: ['D', 'A', 'D', 'G', 'A', 'D'], midi: [38, 45, 50, 55, 57, 62] },
+  openg: { name: 'Open G', notes: ['D', 'G', 'D', 'G', 'B', 'D'], midi: [38, 43, 50, 55, 59, 62] },
+  opend: { name: 'Open D', notes: ['D', 'A', 'D', 'F#', 'A', 'D'], midi: [38, 45, 50, 54, 57, 62] },
+  opene: { name: 'Open E', notes: ['E', 'B', 'E', 'G#', 'B', 'E'], midi: [40, 47, 52, 56, 59, 64] },
+};
+export const STRING_NTH = ['6th', '5th', '4th', '3rd', '2nd', '1st'];
+
+// The string of a tuning closest to a frequency, or the one string asked for (only):
+// { string (0 = thickest), cents }. Negative cents is flat, positive is sharp.
+export function nearestIn(hz, midis, only = null) {
+  if (!(hz > 0)) return null;
+  if (only != null && midis[only] != null) return { string: only, cents: centsBetween(hz, midiHz(midis[only])) };
+  let string = 0;
+  let cents = Infinity;
+  midis.forEach((midi, i) => {
+    const c = centsBetween(hz, midiHz(midi));
+    if (Math.abs(c) < Math.abs(cents)) { string = i; cents = c; }
+  });
+  return { string, cents };
+}
+
 // The open string closest to a frequency: { string (0 = low E), name, cents }.
 // cents is how far the frequency is from that string: negative is flat, positive is sharp.
 export function nearestString(hz) {
