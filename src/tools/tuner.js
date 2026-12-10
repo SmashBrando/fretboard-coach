@@ -12,10 +12,12 @@ import { OPEN, STR_NAME, STR_SHORT } from '../core/theory.js';
 
 const IN_TUNE = 5; // cents either side that counts as in tune
 const RANGE = 50; // cents shown either side of the middle of the meter
-const HOLD_MS = 1200; // keep the last reading on screen this long after the sound stops
+const HOLD_MS = 2500; // keep the last reading on screen this long after the sound stops
 const EVERY_MS = 45; // how often the pitch is worked out
 const QUIETEST = 0.00008; // nothing quieter than this is ever read as a note
 const LOUD_ENOUGH = 0.001; // anything this loud is always listened to, whatever the hiss
+const FADING_ABOVE_HISS = 1.15; // a note already found is followed down to just above the hiss
+const SAME_NOTE = 60; // cents: a fading reading this close to the last one is the same string
 const ABOVE_HISS = 1.8; // a note must be this many times louder than the room's hiss
 const RETRY_MS = 1500; // total silence this long after the microphone comes on: listen again on a fresh audio context
 const DEAF_MS = 4000; // microphone on this long with total silence means no sound is reaching the app
@@ -152,8 +154,13 @@ export default {
       // An iPad hears a guitar very quietly (about a thousandth of full volume), so there is no
       // fixed "too quiet" line. The room's hiss is tracked: it drops at once to anything quieter
       // and creeps up slowly, and a note is anything clearly louder than it.
-      if (rms > 0) floor = floor ? Math.min(rms, floor * 1.01) : rms;
-      const quiet = Math.max(QUIETEST, Math.min(LOUD_ENOUGH, floor * ABOVE_HISS));
+      // While a note is on screen the hiss level is only allowed to fall, so a long ringing
+      // string is not mistaken for the room getting noisier.
+      if (rms > 0) floor = floor ? Math.min(rms, shown ? floor : floor * 1.01) : rms;
+      // A note already found is followed down as it fades: nearly to the hiss, and with a
+      // less clear pitch accepted, as long as it is still the same note.
+      const following = !!shown && recent.length > 0;
+      const quiet = Math.max(QUIETEST, Math.min(LOUD_ENOUGH, floor * (following ? FADING_ABOVE_HISS : ABOVE_HISS)));
       // Nothing at all is arriving: an iPad sometimes hands a context pure silence. Try once on a new one.
       if (loudest === 0 && !retried && performance.now() - onAt > RETRY_MS) {
         retried = true;
@@ -163,7 +170,11 @@ export default {
         wire();
         return;
       }
-      const hz = detectPitch(buf, micCtx.sampleRate, quiet);
+      let hz = detectPitch(buf, micCtx.sampleRate, quiet);
+      if (!hz && following) {
+        const again = detectPitch(buf, micCtx.sampleRate, quiet, true);
+        if (again && Math.abs(1200 * Math.log2(again / median(recent))) < SAME_NOTE) hz = again;
+      }
       if (hz) {
         // A jump to another note starts fresh; small wobbles are smoothed out.
         if (recent.length && Math.abs(1200 * Math.log2(hz / median(recent))) > 80) recent = [];

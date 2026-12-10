@@ -11,13 +11,17 @@ const MIN_HZ = 60; // below the low E (82.4 Hz), with room for a slack string
 const MAX_HZ = 1200;
 const MIN_RMS = 0.001; // quieter than this is treated as silence (an iPad microphone hears a guitar quietly)
 const THRESHOLD = 0.12; // first dip under this is taken as the period
+const LOOSE_THRESHOLD = 0.25; // the same two limits when following a note that is fading
+const LOOSE_UNCLEAR = 0.45;
 const MAX_UNCLEAR = 0.2; // if no dip gets this low, there is no clear pitch
 
 let scratch = new Float32Array(0);
 
 // Frequency in Hz of the clearest pitch in the samples, or null.
 // minRms: quieter than this is silence. The tuner passes its own, measured from the room.
-export function detectPitch(samples, sampleRate, minRms = MIN_RMS) {
+// loose: accept a less clear pitch. The tuner uses it to keep following a note it has already
+// found while that note fades, and checks the answer is still the same note.
+export function detectPitch(samples, sampleRate, minRms = MIN_RMS, loose = false) {
   const n = samples.length;
   if (!n || !sampleRate) return null;
 
@@ -48,7 +52,7 @@ export function detectPitch(samples, sampleRate, minRms = MIN_RMS) {
   // First dip under the threshold, followed down to its lowest point.
   let tau = -1;
   for (let t = tauMin; t < tauMax; t++) {
-    if (d[t] < THRESHOLD) {
+    if (d[t] < (loose ? LOOSE_THRESHOLD : THRESHOLD)) {
       while (t + 1 < tauMax && d[t + 1] < d[t]) t++;
       tau = t;
       break;
@@ -58,7 +62,7 @@ export function detectPitch(samples, sampleRate, minRms = MIN_RMS) {
   if (tau < 0) {
     let best = tauMin;
     for (let t = tauMin + 1; t < tauMax; t++) if (d[t] < d[best]) best = t;
-    if (d[best] > MAX_UNCLEAR) return null;
+    if (d[best] > (loose ? LOOSE_UNCLEAR : MAX_UNCLEAR)) return null;
     tau = best;
   }
   if (tau <= tauMin || tau >= tauMax - 1) return null; // ran into the edge of the range, not a real dip
