@@ -1,6 +1,7 @@
 // Home: one card per thing you can open. An area card (CAGED Chords, Scales, Chord
 // Progressions) opens that area's page, which lists its numbered steps in the order to
-// learn them. The other cards open their screen directly.
+// learn them. The other cards open their screen directly. The metronome, tuner and terms
+// are in the top bar so they are one tap away. Empty grid places are left for later.
 
 import { GROUPS, tools } from '../tools/index.js';
 import { esc } from '../ui/dom.js';
@@ -11,16 +12,19 @@ export const areaHref = id => `#/area/${encodeURIComponent(id)}`;
 const EXTRAS = [
   ['Chords', '#/tool/chord-finder', 'Look up any chord'],
   ['Backing Tracks', '#/tool/backing-tracks', 'Play along with a band'],
-  ['Metronome', '#/metronome', 'A steady click'],
-  ['Tuner', '#/tool/tuner', 'Tune each string'],
-  ['Terms', '#/terms', 'What the words mean'],
 ];
 
 export function home(root) {
   const card = (title, href, sub) => `<a class="card" href="${href}"><h2>${esc(title)}</h2><p>${esc(sub)}</p></a>`;
   root.innerHTML = `
   <div class="home">
-    <header class="bar"><h1 class="brand">Fretboard Coach</h1></header>
+    <header class="bar">
+      <h1 class="brand">Fretboard Coach</h1>
+      <span class="spacer"></span>
+      <a class="navlink strong" href="#/metronome">Metronome</a>
+      <a class="navlink" href="#/tool/tuner">Tuner</a>
+      <a class="navlink" href="#/terms">Terms</a>
+    </header>
     <div class="cards">
       ${GROUPS.map(g => card(g.id, areaHref(g.id), `${stepsOf(g.id).length} steps`)).join('')}
       ${EXTRAS.map(e => card(...e)).join('')}
