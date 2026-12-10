@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../src/core/audio.js', () => ({
   pluck: vi.fn(),
   strum: vi.fn(),
+  strumStrings: vi.fn(),
+  string: vi.fn(),
+  bass: vi.fn(),
+  drum: vi.fn(),
   chuck: vi.fn(),
   tone: vi.fn(),
   click: vi.fn(),
@@ -158,7 +162,7 @@ describe('solo targets', () => {
     expect(ctx.chords[2].toneNames).toEqual(['A', 'C', 'E']);
   });
   it('strums the chord of the bar, only when sound is on', () => {
-    const s = { ...soloTargets.defaults, bpm: 70, sound: true, auto: false, prog: 1 };
+    const s = { ...soloTargets.defaults, bpm: 70, sound: true, auto: false, prog: 1, feel: 'strum' };
     const rt = soloTargets.build(s, {});
     const ctx = soloContext(s);
     rt.sound(2, { time: 3, sub: 0, beat: 0, bar: 2, tick: 8, bpm: 70 });
@@ -396,5 +400,26 @@ describe('open position scales as the instructor writes them', () => {
       expect([...midis].sort((a, b) => a - b)).toEqual(midis);
     }
     expect(Object.keys(SCALES)[0]).toBe('major');
+  });
+});
+
+describe('band backing', () => {
+  it('plays drums, bass and guitar in time, with the bass on the root and 5th of the chord', async () => {
+    const { bandBeat, soloContext: ctxOf } = await import('../src/core/solo.js');
+    const { mod: m } = await import('../src/core/theory.js');
+    for (const key of [0, 9, 4, 6]) for (const chord of ctxOf({ key, prog: 0, scale: 'major', pos: 'C' }).chords) {
+      const bar = [0, 1, 2, 3].flatMap(b => bandBeat(chord, b * 0.75, b, 80));
+      const drums = bar.filter(e => e.what === 'drum');
+      expect(drums.filter(e => e.kind === 'kick').map(e => e.time)).toEqual([0, 1.5]);
+      expect(drums.filter(e => e.kind === 'snare').map(e => e.time)).toEqual([0.75, 2.25]);
+      expect(drums.filter(e => e.kind === 'hat')).toHaveLength(8);
+      const low = bar.filter(e => e.what === 'bass');
+      expect(low.map(e => m(e.midi - chord.root))).toEqual([0, 0, 7, 0]);
+      for (const e of low) { expect(e.midi).toBeGreaterThanOrEqual(23); expect(e.midi).toBeLessThanOrEqual(40); }
+      const strums = bar.filter(e => e.what === 'strum');
+      expect(strums.map(e => e.up)).toEqual([false, false, true, true, false, true]);
+      for (const e of strums) for (const midi of e.midis) expect(chord.midis).toContain(midi);
+      for (const e of bar) { expect(e.time).toBeGreaterThanOrEqual(0); expect(e.time).toBeLessThan(3); }
+    }
   });
 });

@@ -15,7 +15,7 @@ export default {
   title: 'Backing tracks',
   blurb: 'Chords in any key to improvise over',
   paceUnit: 'BPM',
-  defaults: { ...SOLO_DEFAULTS, show: 'all', label: 'note', feel: 'strum' },
+  defaults: { ...SOLO_DEFAULTS, show: 'all', label: 'note', feel: 'band' },
   subdiv: () => 1,
   pace: (s, bpm) => bpm,
   describe: s => `${soloContext(s).describe}, ${s.show === 'targets' ? 'targets only' : 'scale and targets'}`,
@@ -26,7 +26,7 @@ export default {
       { key: 'prog', options: PROGS.map((p, i) => [i, p.name]) },
     ] },
     ...soloControls(s).filter(c => c.key !== 'key' && c.key !== 'prog'),
-    { key: 'feel', label: 'Backing', type: 'seg', options: [['strum', 'Strum'], ['bass', 'Bass + strum'], ['ring', 'Let ring']] },
+    { key: 'feel', label: 'Backing', type: 'seg', options: [['band', 'Band'], ['strum', 'Strum'], ['ring', 'Let ring']] },
     { key: 'show', label: 'Show', type: 'seg', options: [['all', 'Scale and targets'], ['targets', 'Targets only']] },
     { key: 'label', label: 'Show on dots', type: 'seg', options: [['note', 'Notes'], ['finger', 'Fingers']] },
     { key: 'sound', label: 'Play the backing', type: 'toggle' },
@@ -34,7 +34,7 @@ export default {
 
   tips: [
     'Key and chords is two dropdowns: the key (all twelve are there, C first), then the progression. "I, IV, V, I" in C is C, F, G, C.',
-    'Backing changes the feel: Strum plays every beat, Bass + strum plays a low note then the chord, Let ring strums once a bar.',
+    'Backing changes the feel: Band adds drums and a bass guitar under a strummed guitar, Strum is one plain guitar on every beat, Let ring strums once a bar.',
     'Learn the position in Scale positions first, so the dots feel familiar.',
     'Start with Targets only. Play one ringed note per bar and move when the chord changes.',
     'Then switch to Scale and targets. Wander through the small dots, but finish each phrase on a ringed note.',
@@ -48,6 +48,7 @@ export default {
     const ctx = soloContext(s);
     const { chords } = ctx;
     const n = chords.length;
+    const feel = ['band', 'strum', 'ring'].includes(s.feel) ? s.feel : 'band';
     return {
       length: n,
       stepOn: 'bar',
@@ -55,7 +56,7 @@ export default {
       heading: `Key of ${ctx.describe}. ${ctx.scaleName}`,
       legend: soloLegend(ctx, s.show, s.label),
       soundOn: 'beat', // the backing plays on every beat, not only when the chord changes
-      sound: (i, ev) => { if (s.sound) strumChord(chords[i], ev.time, ev.beat, s.feel); },
+      sound: (i, ev) => { if (s.sound) strumChord(chords[i], ev.time, ev.beat, feel, ev.bpm); },
       tap: midi => pluck(midi),
       draw(el, i, live) {
         fretboard(el, soloNeck(ctx, chords[i], s.show, live, s.label));

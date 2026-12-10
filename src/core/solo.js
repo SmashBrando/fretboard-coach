@@ -2,7 +2,7 @@
 // the chords of a progression, which scale notes fit the chord playing now,
 // the strummed backing, and the shuffled phrase prompts.
 
-import { pluck, strum } from './audio.js';
+import { bass, drum, pluck, strum, strumStrings } from './audio.js';
 import { fingerAt, handFret, positionFingers } from './fingering.js';
 import { COL, KEYS, MAXF, PROGS, SHAPE_COL, chordColor, chordName, chordTones, keyName, mod, noteName, pcAt, pickVoicing, progChords, regionOf, resolvePos, voicingMidis } from './theory.js';
 import { posOptions, scaleLabel, scaleOf, scaleOptions } from './lead.js';
@@ -78,11 +78,13 @@ export const soloLegend = (ctx, show, label) => [
 ];
 
 // The backing for one beat of a bar.
+//   band:  drums, a bass guitar and a strummed guitar (see bandBeat).
 //   strum: a full strum on beat 1, then a lighter strum of the top strings.
 //   bass:  the lowest note of the chord on beats 1 and 3, the top strings on 2 and 4.
 //   ring:  one strum on beat 1, left to ring.
-export function strumChord(chord, time, beat = 0, feel = 'strum') {
+export function strumChord(chord, time, beat = 0, feel = 'strum', bpm = 80) {
   if (!chord || !chord.midis.length) return;
+  if (feel === 'band') { bandBeat(chord, time, beat, bpm).forEach(play); return; }
   const top = chord.midis.slice(-4);
   if (feel === 'ring') { if (beat === 0) strum(chord.midis, time); return; }
   if (feel === 'bass') {
@@ -92,6 +94,37 @@ export function strumChord(chord, time, beat = 0, feel = 'strum') {
   }
   if (beat === 0) strum(chord.midis, time);
   else strum(top, time, 0.12);
+}
+
+// What the band plays in one beat of a four-beat bar, as a list of events, so it can be
+// tested without sound. Times are in seconds; `and` is the half beat.
+//   drums:  kick on 1 and 3, snare on 2 and 4, hi-hat on every half beat.
+//   bass:   the chord's root on 1 and on the "and" of 2, its 5th on 3, the root again on 4.
+//   guitar: down, down up, up down up (strums on 1, 2, 2 and, 3 and, 4, 4 and).
+export function bandBeat(chord, time, beat, bpm) {
+  const half = 30 / bpm, and = time + half;
+  const b = mod(beat, 4);
+  const root = 28 + mod(chord.root - 4); // the low octave of a bass guitar, E1 upward
+  const fifth = root + 7 > 40 ? root - 5 : root + 7;
+  const top = chord.midis.slice(-4);
+  const out = [
+    { what: 'drum', kind: 'hat', time, vol: 1 }, { what: 'drum', kind: 'hat', time: and, vol: 0.6 },
+    { what: 'drum', kind: b % 2 === 0 ? 'kick' : 'snare', time, vol: 1 },
+  ];
+  const down = (t, vol, midis = chord.midis) => out.push({ what: 'strum', midis, time: t, vol, up: false, seconds: Math.max(0.25, half * 2.2) });
+  const up = t => out.push({ what: 'strum', midis: top, time: t, vol: 0.1, up: true, seconds: Math.max(0.2, half * 1.2) });
+  const low = (midi, t, len) => out.push({ what: 'bass', midi, time: t, seconds: Math.max(0.2, half * len) });
+  if (b === 0) { down(time, 0.17); low(root, time, 2.6); }
+  if (b === 1) { down(time, 0.13, top); up(and); low(root, and, 0.9); }
+  if (b === 2) { up(and); low(fifth, time, 1.8); }
+  if (b === 3) { down(time, 0.13, top); up(and); low(root, time, 1.8); }
+  return out;
+}
+
+function play(e) {
+  if (e.what === 'drum') drum(e.kind, e.time, e.vol);
+  else if (e.what === 'bass') bass(e.midi, e.time, e.seconds);
+  else strumStrings(e.midis, e.time, e.vol, e.up, e.seconds);
 }
 
 /* ---------- phrase prompts ---------- */
