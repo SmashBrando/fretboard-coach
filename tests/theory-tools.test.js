@@ -205,7 +205,7 @@ describe('tool objects', () => {
     const ids = { 'caged-open': 'The Open Chords', 'caged-slide': 'One Shape at a Time', 'caged-all': 'The Whole Neck', 'keys-chords': 'The Chords of a Key', intervals: 'Intervals', 'neck-notes': 'Notes on the neck' };
     for (const tool of [cagedOpen, cagedSlide, cagedAll, keysChords, intervals, neckNotes]) {
       expect(ids[tool.id]).toBe(tool.title);
-      expect(['CAGED Chords', 'Chord Progressions', 'Chords', 'Scales', 'Theory']).toContain(tool.group);
+      expect(['CAGED', 'Chord Progressions', 'Chords', 'Scales', 'Theory']).toContain(tool.group);
       expect(tool.mode).toBe('explore');
       expect(tool.blurb.length).toBeGreaterThan(5);
       expect(tool.tips.length).toBeGreaterThan(1);

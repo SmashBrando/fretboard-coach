@@ -93,7 +93,7 @@ const TIPS = {
 
 const cagedStep = step => ({
   ...META[step],
-  group: 'CAGED Chords',
+  group: 'CAGED',
   mode: 'explore',
   history: false,
   shared: step === 'open' ? undefined : CAGED_SHARED,

@@ -28,7 +28,7 @@ Vite, plain JavaScript modules, no framework.
 
 ## Areas
 The home screen is a grid of cards (four across, two down): the three areas, then Chords and Backing Tracks, with the empty places left for future features. Metronome, Tuner and Terms are links in the home top bar so they are one tap away. An area card opens that area's page (`#/area/<name>`, `area` in `shell/home.js`), which shows its numbered steps in the order to learn them; Back inside a step returns there. A step is a tool of its own. Its place in `tools` in `tools/index.js` is its step number. Inside a tool the top bar says "Scales, step 2 of 4" and has a Next step link.
-- CAGED chords: 1 The open chords (`caged-open`), 2 One shape at a time (`caged-slide`), 3 The whole neck (`caged-all`), all three made by `cagedStep` in `tools/caged.js`, then 4 Shape changes in time (`tools/shape-changes.js`). Steps 2 to 4 share the chord, major or minor, and the Play choice.
+- CAGED: 1 The open chords (`caged-open`), 2 One shape at a time (`caged-slide`), 3 The whole neck (`caged-all`), all three made by `cagedStep` in `tools/caged.js`, then 4 Shape changes in time (`tools/shape-changes.js`). Steps 2 to 4 share the chord, major or minor, and the Play choice.
 - Scales: 1 The scale and its chord (`tools/scale-chord.js`: the chord shape shown inside the scale position), 2 One position in time (`scale-positions`), 3 Every position (`scale-all`, the same code walking all five positions, each ending on its chord). They share the key and scale; steps 1 and 2 also share the position. The point of this area is pairing each scale position with its chord.
 - Chord progressions: 1 The chords of a key (`keys-chords`), 2 Progressions in time (`chord-progressions`).
 
@@ -36,7 +36,7 @@ Backing tracks (`tools/backing-tracks.js`, list in `core/backing.js`) has its ow
 
 The metronome, backing tracks, Chords (`tools/chord-finder.js`, a lookup of chord diagrams for any root and type; the grips are in `core/chords.js`), tuner and Terms (definitions) are reached from home: Chords and Backing Tracks as cards, the rest in the top bar. Everything else is put away, not deleted: `tools/index.js` keeps the other tools in `retired` and says how to bring one back. Do not add a tool to the home screen unless the owner asks for it. Keep each area to four steps.
 
-In CAGED chords steps 2 and 4, "Play" switches between the proper shape (every string) and the common grip, the part most players really use (`commonGrip` in `tools/caged.js`): E and A minor shapes in full, A major and C without the high e string, G on the D, G and B strings, D on the top three.
+In CAGED steps 2 and 4, "Play" switches between the proper shape (every string) and the common grip, the part most players really use (`commonGrip` in `tools/caged.js`): E and A minor shapes in full, A major and C without the high e string, G on the D, G and B strings, D on the top three.
 
 ## Definitions
 Every guitar term is defined once in `src/core/glossary.js`, in one or two plain sentences. It is meant to cover what a beginner or intermediate player meets, not only what the app uses. The Terms page shows one area at a time in a 3 by 4 grid with no scrolling, so an area holds at most 12 terms of about 200 characters each. The same file holds one line per tool saying what it is and why (`WHAT`) and which terms each tool should explain (`WORDS`), shown in each tool's "What is this?" panel. When a tool uses a new term, add it there.
@@ -51,7 +51,7 @@ There is no Songs area. The built-in public-domain melodies (`core/tunes.js`, `t
 Write a file in `src/tools/` that exports a tool object and add it to `tools` in `tools/index.js`, in step order within its area. Copy `scale-drill.js` (timed, with a neck) or `metronome.js` (timed, no neck). The stage (`src/shell/stage.js`) gives every tool the layout, settings panel, clock and count-in. Settings are saved under a tool's `id`, so do not change it. Keep each area to 4 steps or fewer.
 
 Tool object:
-- `id`, `group` (one of `GROUPS` in `tools/index.js`: CAGED chords, Scales, Chord progressions), `title`, `blurb` (one short line for the home tile), `tips` (array of strings, shown in the "How to use it" popover).
+- `id`, `group` (one of `GROUPS` in `tools/index.js`: CAGED, Scales, Chord Progressions), `title`, `blurb` (one short line for the home tile), `tips` (array of strings, shown in the "How to use it" popover).
 - `shared`: optional `{ id, keys }`. The named settings are read from and saved to a place shared with every tool that names the same `id`.
 - `defaults`: this tool's settings. The stage adds `bpm`, `auto`, `autoInc`, `autoBars`, `autoMax`, `sound` for timed tools.
 - `controls(s)`: array for the side panel. Each is `{ key, label, type: 'seg' | 'select', options: [[value, text], ...] }`, `{ key, label, type: 'toggle' }`, `{ type: 'row', items: [{ key, label, options }, { key, label, options }] }` (two dropdowns side by side, each under its own label, the first one short), `{ type: 'range', label, keys: [lowKey, highKey], min, max, step }` (one slider with two handles, a low and a high setting), `{ type: 'note', text }` or `{ type: 'button', label, act, value, big }` (calls `rt.act(act, value)`; `big: true` for the one main action of an explore tool). At most about 6 (7 if none is a long note) so the panel never scrolls at 1024x768.

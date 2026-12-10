@@ -31,7 +31,7 @@ import { tuneTool } from './tune.js';
 // to learn them: chords through the CAGED shapes, the scales that go with them, then
 // chords in a set order. The metronome and the tuner are in the top bar.
 export const GROUPS = [
-  { id: 'CAGED Chords' },
+  { id: 'CAGED' },
   { id: 'Scales' },
   { id: 'Chord Progressions' },
 ];

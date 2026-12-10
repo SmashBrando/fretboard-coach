@@ -1,4 +1,4 @@
-// Home: one card per thing you can open. An area card (CAGED Chords, Scales, Chord
+// Home: one card per thing you can open. An area card (CAGED, Scales, Chord
 // Progressions) opens that area's page, which lists its numbered steps in the order to
 // learn them. The other cards open their screen directly. The metronome, tuner and terms
 // are in the top bar so they are one tap away. Empty grid places are left for later.
