@@ -21,7 +21,7 @@ export function home(root) {
   <div class="home">
     <header class="bar">
       <h1 class="brand">Fretboard Coach</h1>
-      <p class="heading">${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+      <span class="spacer"></span>
       <a class="navlink strong" href="#/metronome">Metronome</a>
       <a class="navlink" href="#/tool/tuner">Tuner</a>
       <a class="navlink" href="#/terms">Terms</a>
