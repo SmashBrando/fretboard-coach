@@ -1,9 +1,7 @@
-// CAGED shapes, step 4: the same chord in five places, changing on beat 1. It is reached
-// from the Step control of CAGED shapes (tools/caged.js), not from the home screen.
+// CAGED chords, step 4: the same chord in five places, changing on beat 1.
 
 import { strum } from '../core/audio.js';
-import { setTool } from '../core/store.js';
-import { STEPS, commonGrip } from './caged.js';
+import { CAGED_SHARED, commonGrip } from './caged.js';
 import { FINGER_KEY, gripFingers } from '../core/fingering.js';
 import { COL, INT, KEYS, OPEN, SHAPE_COL, chordColor, chordRoot, mod, pcAt, shapeSeq, suffix } from '../core/theory.js';
 import { chordBox } from '../ui/chordbox.js';
@@ -11,34 +9,28 @@ import { fretboard } from '../ui/fretboard.js';
 
 export default {
   id: 'shape-changes',
-  group: 'Chords',
-  title: 'CAGED shapes',
-  blurb: 'One chord, five places, in time',
+  group: 'CAGED chords',
+  title: 'Shape changes in time',
+  blurb: 'The walk from step 2, with the click',
+  shared: CAGED_SHARED,
   paceUnit: 'changes per minute',
-  defaults: { step: 'time', key: 0, q: 'maj', part: 'proper', bars: 2, subdiv: 1, label: 'int', next: true },
+  defaults: { key: 0, q: 'maj', part: 'proper', bars: 2, subdiv: 1, label: 'int', next: true },
   subdiv: () => 1,
   pace: (s, bpm) => Math.round((bpm / (4 * s.bars)) * 10) / 10,
   describe: s => `${chordRoot(+s.key, s.q)}${suffix(s.q)}, ${s.bars} ${s.bars === 1 ? 'bar' : 'bars'} per shape`,
 
   controls: () => [
-    STEPS,
     { type: 'row', label: 'Chord', step: 'key', items: [{ key: 'key', options: KEYS.map(([n, pc]) => [pc, n]) }, { key: 'q', options: [['maj', 'Major'], ['min', 'Minor']] }] },
     { key: 'part', label: 'Play', type: 'seg', options: [['proper', 'Proper shape'], ['common', 'Common grip']] },
     { key: 'bars', label: 'Bars per shape', type: 'seg', options: [[1, '1'], [2, '2'], [4, '4']] },
     { key: 'label', label: 'Show on dots', type: 'seg', options: [['int', 'Intervals'], ['finger', 'Fingers']] },
+    { key: 'next', label: 'Show the next shape', type: 'toggle' },
     { key: 'sound', label: 'Strum each new shape', type: 'toggle' },
   ],
 
-  // Steps 1 to 3 are the CAGED shapes explorer. Going back takes the chord along.
-  go(key, value, s) {
-    if (key !== 'step' || value === 'time') return null;
-    setTool({ id: 'caged' }, { step: value, key: s.key, q: s.q, part: s.part, next: s.next, label: s.label });
-    return '#/tool/caged';
-  },
-
   tips: [
-    'This is step 4 of CAGED shapes: the walk from step 2, in time with the click.',
-    'The next shape is shown faded when Show the next shape is on in step 2.',
+    'This is the walk from step 2, in time with the click. Tap Start and change shape when the screen does.',
+    'The next shape is shown faded so you can aim for it. Turn off Show the next shape to see one shape at a time.',
     'Start with 2 bars per shape so you have time to look ahead.',
     'Find the red root of the next shape first, then build the shape around it.',
     'Full grips too hard? Set Play to Common grip. It shows the part of each shape most players really use.',
@@ -59,7 +51,7 @@ export default {
       length: seq.length,
       stepOn: 'bar',
       barsPerStep: +s.bars,
-      heading: `Step 4 of 4. ${name} in ${order.length} places, in time`,
+      heading: `${name} in ${order.length} places, in time`,
       legend: [[COL.root, 'Root'], [COL.third, '3rd'], [COL.fifth, '5th'], ...(ghost ? [['#6f8279', 'Faded dots are the next shape']] : []), ...(fing ? [[null, FINGER_KEY]] : [])],
       sound: (i, ev) => { if (s.sound) strum(midis(at(i)), ev.time); },
       tap: () => {},

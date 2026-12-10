@@ -26,13 +26,25 @@ export function setApp(patch) {
   settings.app = { ...settings.app, ...patch };
   persist();
 }
+// A tool can name settings it shares with other tools: `shared: { id, keys }`. The steps of
+// one area use it so the chord or scale picked in one step is still there in the next.
+const own = tool => settings.tools[tool.id] || {};
+function sharedOf(tool) {
+  const sh = tool.shared;
+  if (!sh) return {};
+  const all = settings.tools[sh.id] || {};
+  return Object.fromEntries(sh.keys.filter(k => k in all).map(k => [k, all[k]]));
+}
 export function toolSettings(tool) {
-  return { ...TEMPO_DEFAULTS, ...tool.defaults, ...(settings.tools[tool.id] || {}) };
+  return { ...TEMPO_DEFAULTS, ...tool.defaults, ...own(tool), ...sharedOf(tool) };
 }
 // Only what the owner has actually chosen for this tool (no defaults mixed in).
-export const savedTool = tool => settings.tools[tool.id] || {};
+export const savedTool = tool => ({ ...own(tool), ...sharedOf(tool) });
 export function setTool(tool, patch) {
-  settings.tools[tool.id] = { ...(settings.tools[tool.id] || {}), ...patch };
+  settings.tools[tool.id] = { ...own(tool), ...patch };
+  const sh = tool.shared;
+  const mine = sh ? Object.fromEntries(sh.keys.filter(k => k in patch).map(k => [k, patch[k]])) : {};
+  if (Object.keys(mine).length) settings.tools[sh.id] = { ...(settings.tools[sh.id] || {}), ...mine };
   persist();
 }
 function persist() {

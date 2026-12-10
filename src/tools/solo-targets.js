@@ -4,6 +4,7 @@
 
 import { SOLO_DEFAULTS, soloContext, soloControls, soloLegend, soloNeck, strumChord } from '../core/solo.js';
 import { pluck } from '../core/audio.js';
+import { SCALES_SHARED } from '../core/lead.js';
 import { KEYS, PROGS } from '../core/theory.js';
 import { fretboard } from '../ui/fretboard.js';
 
@@ -13,7 +14,8 @@ export default {
   track: 'time', // improvising is logged as practice minutes, with no "was it clean" question
   group: 'Scales',
   title: 'Backing tracks',
-  blurb: 'Chords in any key to improvise over',
+  blurb: 'Improvise with the scale over chords in any key',
+  shared: { ...SCALES_SHARED, keys: ['key', 'scale'] },
   paceUnit: 'BPM',
   defaults: { ...SOLO_DEFAULTS, show: 'all', label: 'note', feel: 'band' },
   subdiv: () => 1,

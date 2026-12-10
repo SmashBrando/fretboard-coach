@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INTERVALS, bShift, describeMove, fretFor, intervalSpots, nearestSpot } from '../src/core/intervals.js';
 import { KEYS, MAXF, OPEN, SHAPES, keyChords, keyShapes, mod } from '../src/core/theory.js';
-import caged, { commonGrip, slideVoicing } from '../src/tools/caged.js';
+import { cagedAll, cagedOpen, cagedSlide, commonGrip, slideVoicing } from '../src/tools/caged.js';
 import intervals, { parseRoot } from '../src/tools/intervals.js';
 import keysChords, { dimVoicing, gripFor } from '../src/tools/keys-chords.js';
 import neckNotes, { ROUND_SECONDS, nextQuestion, quizPool, roundLabel } from '../src/tools/neck-notes.js';
@@ -202,10 +202,10 @@ function run(tool, extra, acts = []) {
 
 describe('tool objects', () => {
   it('meet the stage contract', () => {
-    const ids = { caged: 'CAGED shapes', 'keys-chords': 'Keys and chords', intervals: 'Intervals', 'neck-notes': 'Notes on the neck' };
-    for (const tool of [caged, keysChords, intervals, neckNotes]) {
+    const ids = { 'caged-open': 'The open chords', 'caged-slide': 'One shape at a time', 'caged-all': 'The whole neck', 'keys-chords': 'The chords of a key', intervals: 'Intervals', 'neck-notes': 'Notes on the neck' };
+    for (const tool of [cagedOpen, cagedSlide, cagedAll, keysChords, intervals, neckNotes]) {
       expect(ids[tool.id]).toBe(tool.title);
-      expect(['Chords', 'Scales', 'Theory']).toContain(tool.group);
+      expect(['CAGED chords', 'Chord progressions', 'Chords', 'Scales', 'Theory']).toContain(tool.group);
       expect(tool.mode).toBe('explore');
       expect(tool.blurb.length).toBeGreaterThan(5);
       expect(tool.tips.length).toBeGreaterThan(1);
@@ -218,20 +218,20 @@ describe('tool objects', () => {
 
 describe('CAGED shapes tool', () => {
   it('draws every step, shape, type and key', () => {
-    for (const name of ['C', 'A', 'G', 'E', 'D']) run(caged, { step: 'open', shape: name }, [['hear'], ['pick', 'G']]);
+    for (const name of ['C', 'A', 'G', 'E', 'D']) run(cagedOpen, { shape: name }, [['hear'], ['pick', 'G']]);
     for (const [, key] of KEYS) for (const q of ['maj', 'min']) for (const label of ['int', 'finger', 'note']) {
-      run(caged, { step: 'slide', key, q, label }, [['move', 1], ['move', 1], ['move', -1], ['hear'], ...Array.from({ length: 7 }, () => ['move', 1]), ['go', 2], ['go', 99], ['move', -1]]);
+      run(cagedSlide, { key, q, label }, [['move', 1], ['move', 1], ['move', -1], ['hear'], ...Array.from({ length: 7 }, () => ['move', 1]), ['go', 2], ['go', 99], ['move', -1]]);
     }
     for (const [, key] of KEYS) for (const q of ['maj', 'min']) for (const part of ['proper', 'common']) for (const label of ['int', 'finger', 'note']) for (const next of [true, false]) {
-      run(caged, { step: 'slide', key, q, part, label, next }, [['hear'], ...Array.from({ length: 6 }, () => ['move', 1])]);
+      run(cagedSlide, { key, q, part, label, next }, [['hear'], ...Array.from({ length: 6 }, () => ['move', 1])]);
     }
     for (const [, key] of KEYS) for (const q of ['maj', 'min']) for (const show of ['all', 'C', 'A', 'G', 'E', 'D']) {
-      run(caged, { step: 'connect', key, q, show }, [['hear'], ['show', 'E']]);
+      run(cagedAll, { key, q, show }, [['hear'], ['show', 'E']]);
     }
   });
   it('walks one chord through its shapes, low to high, and wraps round', () => {
     const api = fakeApi();
-    const rt = caged.build(settings(caged, { step: 'slide', key: 0 }), api);
+    const rt = cagedSlide.build(settings(cagedSlide, { key: 0 }), api);
     const el = fakeEl();
     const draw = () => { rt.draw(el, 0, false); return el.innerHTML; };
     expect(draw()).toContain('C with the C shape, 1 of 5');
@@ -246,17 +246,17 @@ describe('CAGED shapes tool', () => {
     expect(draw()).toContain('C with the C shape, 1 of 5');
     rt.act('go', 3);
     expect(draw()).toContain('C with the E shape, 4 of 5');
-    const alone = caged.build(settings(caged, { step: 'slide', key: 0, next: false }), api);
+    const alone = cagedSlide.build(settings(cagedSlide, { key: 0, next: false }), api);
     alone.draw(el, 0, false);
     expect(el.innerHTML).not.toContain('Next: A');
     expect(el.innerHTML).toContain('Next is the A shape');
-    const minor = caged.build(settings(caged, { step: 'slide', key: 9, q: 'min' }), api);
+    const minor = cagedSlide.build(settings(cagedSlide, { key: 9, q: 'min' }), api);
     minor.draw(el, 0, false);
     expect(el.innerHTML).toContain('Am with the A shape, 1 of 3');
   });
   it('shows the grip most players use in place of each proper shape', () => {
     const api = fakeApi(), el = fakeEl();
-    const rt = caged.build(settings(caged, { step: 'slide', key: 0, part: 'common' }), api);
+    const rt = cagedSlide.build(settings(cagedSlide, { key: 0, part: 'common' }), api);
     const seen = ['C', 'A', 'G', 'E', 'D'].map(() => { rt.draw(el, 0, false); const h = el.innerHTML; rt.act('move', 1); return h; });
     expect(seen[0]).toContain('the common grip is the whole shape. It is the open C chord you already know.');
     expect(seen[1]).toContain('Most players leave the high e string out. One finger laid flat');
@@ -270,28 +270,25 @@ describe('CAGED shapes tool', () => {
     expect(of(2, 'maj').C).toBe('x 5 4 2 3 x');
     expect(of(11, 'min')).toEqual({ A: 'x 2 4 4 3 2', E: '7 9 9 7 7 7', D: 'x x x 11 12 10' });
   });
-  it('step 4 is the timed drill, and the chord goes with you both ways', async () => {
+  it('step 4 is the timed drill, and the chord goes with you from step to step', async () => {
     const { default: drill } = await import('../src/tools/shape-changes.js');
-    const { toolSettings } = await import('../src/core/store.js');
-    const s = settings(caged, { step: 'slide', key: 9, q: 'min', part: 'common', label: 'note' });
-    expect(caged.go('key', 2, s)).toBeNull();
-    expect(caged.go('step', 'connect', s)).toBeNull();
-    expect(caged.go('step', 'time', s)).toBe('#/tool/shape-changes');
-    expect(toolSettings(drill)).toMatchObject({ key: 9, q: 'min', part: 'common', label: 'int', step: 'time' });
-    expect(drill.controls(toolSettings(drill))[0]).toBe(caged.controls(s)[0]);
-    expect(drill.go('step', 'time', toolSettings(drill))).toBeNull();
-    expect(drill.go('step', 'slide', { ...toolSettings(drill), key: 4 })).toBe('#/tool/caged');
-    expect(toolSettings(caged)).toMatchObject({ step: 'slide', key: 4, q: 'min', part: 'common' });
+    const { setTool, toolSettings } = await import('../src/core/store.js');
+    setTool(cagedSlide, { key: 9, q: 'min', part: 'common', label: 'note' });
+    expect(toolSettings(drill)).toMatchObject({ key: 9, q: 'min', part: 'common', label: 'int' });
+    expect(toolSettings(cagedAll)).toMatchObject({ key: 9, q: 'min' });
+    setTool(drill, { key: 4, bars: 1 });
+    expect(toolSettings(cagedSlide)).toMatchObject({ key: 4, q: 'min', part: 'common', label: 'note' });
+    expect(toolSettings(cagedSlide).bars).toBeUndefined();
     const rt = drill.build({ ...toolSettings(drill), key: 0, q: 'maj', part: 'common' }, fakeApi());
     const el = fakeEl();
     rt.draw(el, 2, true);
-    expect(rt.heading).toBe('Step 4 of 4. C in 5 places, in time');
+    expect(rt.heading).toBe('C in 5 places, in time');
     expect(el.innerHTML).toContain('G shape');
   });
   it('saves a picked shape through settings', () => {
-    const { api } = run(caged, { step: 'open' }, [['pick', 'D']]);
+    const { api } = run(cagedOpen, {}, [['pick', 'D']]);
     expect(api.sets).toContainEqual(['shape', 'D']);
-    expect(run(caged, { step: 'connect' }, [['show', 'A']]).api.sets).toContainEqual(['show', 'A']);
+    expect(run(cagedAll, {}, [['show', 'A']]).api.sets).toContainEqual(['show', 'A']);
   });
 });
 

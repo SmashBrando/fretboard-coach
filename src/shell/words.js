@@ -1,4 +1,4 @@
-// Words: every music term the app uses, each with a short plain definition.
+// Terms: every guitar term a beginner or intermediate player meets, each with a short plain definition.
 
 import { AREAS, TERMS } from '../core/glossary.js';
 import { appSettings, setApp } from '../core/store.js';
@@ -10,7 +10,7 @@ export function words(root) {
     <div class="words">
       <header class="bar">
         <a class="navlink" href="#/">Home</a>
-        <h1>What the words mean</h1>
+        <h1>Guitar terms</h1>
       </header>
       <nav class="words-tabs" role="group" aria-label="Topics">
         ${AREAS.map((a, i) => `<button type="button" data-area="${i}" aria-pressed="${i === area}">${a}</button>`).join('')}

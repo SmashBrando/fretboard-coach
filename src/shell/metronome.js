@@ -5,12 +5,10 @@
 
 import { ensureAudio } from '../core/audio.js';
 import { clock } from '../core/clock.js';
-import { fmtDuration } from '../core/stats.js';
-import { addRun, setTool, toolSettings } from '../core/store.js';
+import { setTool, toolSettings } from '../core/store.js';
 import meta from '../tools/metronome.js';
 import { parse, seg, toast, toggle } from '../ui/dom.js';
 
-const MIN_SECONDS = 10;
 const clamp = v => Math.max(30, Math.min(240, Math.round(v)));
 const opts = (arr, cur) => arr.map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${v}</option>`).join('');
 
@@ -19,7 +17,6 @@ export function metronome(root) {
   let running = false;
   let cur = s.bpm;      // the tempo right now (differs from s.bpm while auto speed-up is climbing)
   let top = s.bpm;
-  let began = 0;
   let wake = null;
   let taps = [];
 
@@ -29,7 +26,6 @@ export function metronome(root) {
       <a class="navlink" href="#/">Home</a>
       <h1>Metronome</h1>
       <p class="heading" id="heading"></p>
-      <a class="navlink" href="#/history/metronome">History</a>
     </header>
     <main class="play">
       <div class="neck" id="cells"></div>
@@ -100,7 +96,6 @@ export function metronome(root) {
   function start() {
     ensureAudio();
     cur = top = s.bpm;
-    began = performance.now();
     running = true;
     keepAwake(true);
     run();
@@ -113,11 +108,7 @@ export function metronome(root) {
     clock.stop();
     running = false;
     keepAwake(false);
-    const seconds = (performance.now() - began) / 1000;
-    if (seconds >= MIN_SECONDS) {
-      addRun({ toolId: meta.id, label: `${s.beats} beats in a bar`, settings: { ...s }, startBpm: s.bpm, bpm: top, subdiv: 1, pace: top, seconds: Math.round(seconds) });
-      toast(top > s.bpm ? `Logged ${fmtDuration(seconds)}. Reached ${top} BPM. Next start is back at ${s.bpm}.` : `Logged ${fmtDuration(seconds)} of practice.`);
-    }
+    if (top > s.bpm) toast(`Reached ${top} BPM. Next start is back at ${s.bpm}.`);
     cur = s.bpm;
     drawTempo();
     drawCells();

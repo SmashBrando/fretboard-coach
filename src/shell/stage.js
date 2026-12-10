@@ -14,18 +14,17 @@
 
 import { ensureAudio } from '../core/audio.js';
 import { clock } from '../core/clock.js';
-import { fmtDuration, toolStats } from '../core/stats.js';
-import { addRun, appSettings, data, deleteRun, savedTool, setApp, setTool, toolSettings, updateRun } from '../core/store.js';
+import { appSettings, savedTool, setApp, setTool, toolSettings } from '../core/store.js';
 import { whatFor, wordsFor } from '../core/glossary.js';
 import { esc, parse, seg, select, toast, toggle } from '../ui/dom.js';
 import metro from '../tools/metronome.js';
 
-const MIN_SECONDS = 10; // shorter runs are not logged
 const APP_KEYS = new Set(['countInBars', 'clickOn', 'bpmStep']);
 const cap = w => w[0].toUpperCase() + w.slice(1);
 const opts = (arr, cur) => arr.map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${v}</option>`).join('');
 
-export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponent(tool.group)}` : '#/', extraLinks = '' } = {}) {
+// `kicker` is a small line above the title ("Scales, step 2 of 4").
+export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } = {}) {
   const what = whatFor(tool.id);
   const terms = wordsFor(tool.id);
   const timed = tool.mode !== 'explore';
@@ -34,8 +33,7 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
   let s = toolSettings(tool);
   let app = appSettings();
   let idx = 0;
-  let mode = 'setup'; // setup | count | playing | finish
-  let lastRun = null;
+  let mode = 'setup'; // setup | count | playing
   let wake = null;
 
   // What a tool can ask the stage to do.
@@ -44,11 +42,10 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     redraw: () => drawStep(),
     setStep(i) { idx = i; drawStep(); },
     set: (key, value) => change(key, value),
-    // For explore tools: save a result. pace is the number that is charted.
-    log({ pace, label, seconds = 0, clean = true, bpm = null }) {
-      return addRun({ toolId: tool.id, label: label ?? tool.title, settings: { ...s }, startBpm: bpm, bpm, subdiv: 1, pace, seconds: Math.round(seconds), clean });
-    },
-    best: () => toolStats(data.log, tool.id).best,
+    // Nothing is logged any more (the owner had the practice log removed). These stay so
+    // the put-away quiz tools, which call them, still run.
+    log: () => null,
+    best: () => null,
   };
   // A dropdown always starts on its first option, unless you have picked something yourself.
   // It also falls back to the first option if a saved choice is no longer in the list.
@@ -70,11 +67,10 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
   <div class="stage" data-mode="setup" data-kind="${timed ? 'timed' : 'explore'}" data-metro="${sideMetro ? 'on' : 'off'}">
     <header class="bar">
       <a class="navlink" href="${back}">Back</a>
-      <h1>${esc(tool.title)}</h1>
+      <h1>${kicker ? `<small>${esc(kicker)}</small>` : ''}${esc(tool.title)}</h1>
       <p class="heading" id="heading"></p>
       ${extraLinks}
       ${tool.tips?.length || what || terms.length ? '<button type="button" class="navlink" popovertarget="tips">What is this?</button>' : ''}
-      ${tool.history === false ? '' : `<a class="navlink" href="#/history/${encodeURIComponent(tool.id)}">History</a>`}
     </header>
     <main class="play">
       <div class="now" id="now">
@@ -110,13 +106,12 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
       <input type="range" id="bpmRange" min="30" max="240" step="1" aria-label="Tempo">
       <div class="meter" aria-hidden="true"><div class="beats" id="beats"><i></i><i></i><i></i><i></i></div></div>
     </footer>` : ''}
-    <div class="finish" id="finish" hidden></div>
     <div id="clockPop" popover class="tips paste"></div>
     <div id="tips" popover class="tips help">
       ${what ? `<p class="help-what">${what}</p>` : ''}
       <div class="help-cols">
         ${tool.tips?.length ? `<div><h2>How to use it</h2><ul>${tool.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>` : ''}
-        ${terms.length ? `<div><h2>Words used here</h2><dl>${terms.map(t => `<div><dt>${t.term}</dt><dd>${t.text}</dd></div>`).join('')}</dl></div>` : ''}
+        ${terms.length ? `<div><h2>Terms used here</h2><dl>${terms.map(t => `<div><dt>${t.term}</dt><dd>${t.text}</dd></div>`).join('')}</dl></div>` : ''}
       </div>
     </div>
   </div>`;
@@ -208,7 +203,6 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
     mode = m;
     el.dataset.mode = live() ? 'live' : m;
     el.dataset.count = m === 'count';
-    $('finish').hidden = m !== 'finish';
     if (!live()) root.querySelectorAll('#beats i, #subs i').forEach(b => b.classList.remove('on'));
     drawStatus();
   }
@@ -270,52 +264,11 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
   });
 
   function stop() {
-    const result = clock.stop();
-    const wasFree = free;
+    clock.stop();
     free = false;
     keepAwake(false);
     drawTempo(s.bpm);
-    if (!result || result.seconds < MIN_SECONDS) {
-      setMode('setup');
-      drawStep();
-      if (result) toast(`Stopped before ${MIN_SECONDS} seconds, so this run was not logged.`);
-      return;
-    }
-    const before = toolStats(data.log, tool.id).best;
-    lastRun = addRun({
-      toolId: tool.id,
-      label: (tool.describe ? tool.describe(s) : tool.title) + (wasFree ? ', click only' : ''),
-      settings: { ...s },
-      startBpm: s.bpm,
-      bpm: result.topBpm,
-      subdiv: subdiv(),
-      pace: tool.pace ? tool.pace(s, result.topBpm) : result.topBpm,
-      seconds: Math.round(result.seconds),
-    });
-    if (tool.track === 'time' || wasFree) {
-      toast(`Logged ${fmtDuration(lastRun.seconds)} of practice.`);
-      setMode('setup');
-      drawStep();
-      return;
-    }
-    const sped = lastRun.bpm > lastRun.startBpm;
-    $('finish').innerHTML = `
-      <div class="card">
-        <p class="card-kicker">${esc(tool.title)}</p>
-        <p class="card-big">${lastRun.bpm} BPM</p>
-        <p>${fmtDuration(lastRun.seconds)}${sped ? `, started at ${lastRun.startBpm} BPM` : ''}. ${esc(lastRun.label)}.</p>
-        <p class="muted">${before ? `Your best clean run so far is ${before.bpm} BPM (${esc(before.label)}).` : 'No clean run logged for this yet.'}</p>
-        <h2>Was it clean at ${lastRun.bpm}?</h2>
-        <div class="rate">
-          <button type="button" class="yes" data-act="rate" data-v="true">Clean</button>
-          <button type="button" class="no" data-act="rate" data-v="false">Not yet</button>
-        </div>
-        <div class="row">
-          <button type="button" class="ghost" data-act="later">Decide later</button>
-          <button type="button" class="ghost" data-act="discard">Delete this run</button>
-        </div>
-      </div>`;
-    setMode('finish');
+    setMode('setup');
     drawStep();
   }
 
@@ -325,9 +278,6 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
   /* ---------- settings ---------- */
 
   function change(key, value) {
-    // A tool can answer a choice by going to another screen (CAGED step 4 is its own timed tool).
-    const to = tool.go ? tool.go(key, value, s) : null;
-    if (to) { location.hash = to; return; }
     if (APP_KEYS.has(key)) { setApp({ [key]: value }); app = appSettings(); }
     else { setTool(tool, { [key]: value }); s = toolSettings(tool); firstOptions(); }
     if (rt.destroy) rt.destroy();
@@ -365,11 +315,8 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
       keepAwake(true);
       clock.start({ bpm: curBpm(), subdiv: 1, beats: 4, countInBars: 0, auto: null, clickOn: true });
     } else {
-      const result = clock.stop();
+      clock.stop();
       root.querySelectorAll('#beats i').forEach(b => b.classList.remove('on'));
-      if (result && result.seconds >= MIN_SECONDS) {
-        addRun({ toolId: metro.id, label: `With ${tool.title}`, settings: {}, startBpm: curBpm(), bpm: curBpm(), subdiv: 1, pace: curBpm(), seconds: Math.round(result.seconds) });
-      }
     }
     $('metroBtn').textContent = on ? 'Stop' : 'Metronome';
     $('metroBtn').setAttribute('aria-pressed', on);
@@ -394,9 +341,6 @@ export function stage(root, tool, { back = tool.group ? `#/g/${encodeURIComponen
       case 'click': start(true); break;
       case 'bpm': setBpm(curBpm() + +t.dataset.v * app.bpmStep); break;
       case 'metro': metroToggle(); break;
-      case 'rate': updateRun(lastRun.id, { clean: t.dataset.v === 'true' }); toast(t.dataset.v === 'true' ? 'Logged as clean.' : 'Logged as not clean yet.'); setMode('setup'); break;
-      case 'later': toast('Logged. You can rate it later in History.'); setMode('setup'); break;
-      case 'discard': deleteRun(lastRun.id); toast('Run deleted.'); setMode('setup'); break;
     }
   };
 

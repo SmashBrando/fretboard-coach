@@ -1,11 +1,9 @@
 // App start and routing.
-//   #/  or  #/g/<group>   home, showing one group of tools
+//   #/                    home
 //   #/tool/<id>           practice stage for one tool
 //   #/song/<id>           one song from the library
-//   #/history/<id>        log and chart for one tool or song
-//   #/notes               lesson notes
 //   #/metronome           the metronome
-//   #/words               what the music words mean
+//   #/terms               what the guitar terms mean
 
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/instrument-sans';
@@ -13,14 +11,12 @@ import './styles.css';
 
 import { stayAwake } from './core/awake.js';
 import { loadData } from './core/store.js';
-import { history } from './shell/history.js';
 import { home } from './shell/home.js';
 import { metronome } from './shell/metronome.js';
-import { notes } from './shell/notes.js';
 import { song } from './shell/song.js';
 import { stage } from './shell/stage.js';
 import { words } from './shell/words.js';
-import { toolById } from './tools/index.js';
+import { stepOf, toolById } from './tools/index.js';
 
 const root = document.getElementById('app');
 let leave = null;
@@ -31,14 +27,19 @@ function route() {
   root.onclick = root.onchange = root.oninput = null;
   const [, screen, rawId] = location.hash.split('/');
   const id = rawId ? decodeURIComponent(rawId) : '';
-  const tool = screen === 'tool' ? toolById(id) : null;
-  if (tool) leave = stage(root, tool);
+  const tool = screen === 'tool' && id !== 'metronome' ? toolById(id) : null;
+  if (tool) {
+    // A tool that is a step of an area says so above its title and links to the step after it.
+    const st = stepOf(tool);
+    leave = stage(root, tool, st ? {
+      kicker: `${tool.group}, step ${st.n} of ${st.of}`,
+      extraLinks: st.next ? `<a class="navlink" href="#/tool/${encodeURIComponent(st.next.id)}">Next step</a>` : '',
+    } : {});
+  }
   else if (screen === 'song') leave = song(root, id);
-  else if (screen === 'history') leave = history(root, id);
-  else if (screen === 'notes') leave = notes(root);
   else if (screen === 'metronome' || (screen === 'tool' && id === 'metronome')) leave = metronome(root);
-  else if (screen === 'words') leave = words(root);
-  else leave = home(root, screen === 'g' ? id : '');
+  else if (screen === 'terms' || screen === 'words') leave = words(root);
+  else leave = home(root);
 }
 
 stayAwake();

@@ -168,7 +168,7 @@ describe('tool objects', () => {
     const ids = { 'chord-progressions': chordProgressions, 'power-chords': powerChords, strumming, 'chord-changes': chordChanges };
     for (const [id, tool] of Object.entries(ids)) {
       expect(tool.id).toBe(id);
-      expect(['Drills', 'Chords']).toContain(tool.group);
+      expect(['Drills', 'Chords', 'Chord progressions']).toContain(tool.group);
       expect(tool.title && tool.blurb && tool.paceUnit).toBeTruthy();
       expect(tool.tips.length).toBeGreaterThan(0);
       expect(JSON.stringify([tool.title, tool.blurb, tool.tips])).not.toMatch(/—/);

@@ -1,38 +1,21 @@
-// Home: every tool on one screen, each tile marked with its area (Chords or Scales).
-// There are few enough tools that there is nothing to pick first.
-// Above that: minutes this week and the latest lesson note.
+// Home: the areas, top to bottom, each a row of numbered steps in the order to learn them.
+// Nothing else: the metronome, the tuner and the list of terms are in the top bar.
 
-import { fmtAgo, streak, toolStats, weekMinutes } from '../core/stats.js';
-import { data } from '../core/store.js';
-import { GROUPS, headline, tools } from '../tools/index.js';
-import { sparkline } from '../ui/chart.js';
+import { GROUPS, tools } from '../tools/index.js';
 import { esc } from '../ui/dom.js';
 
 export function home(root) {
-
-  const week = weekMinutes(data.log);
-  const total = week.reduce((a, d) => a + d.minutes, 0);
-  const peak = Math.max(10, ...week.map(d => d.minutes));
-  const days = streak(data.log);
-  const note = data.notes[0];
-
-  const tile = (t, href) => {
-    const st = toolStats(data.log, t.statsFrom || t.id);
-    const clean = st.runs.filter(r => r.clean === true);
-    const shown = st.best || st.last;
-    const h = shown ? headline(t, shown) : null;
-    const trend = st.trend > 0 ? '<span class="trend up">Up on last time</span>' : st.trend < 0 ? '<span class="trend down">Down on last time</span>' : '';
-    return `<a class="tile" href="${href}">
-      <h3><span class="tile-area">${esc(t.group)}</span>${esc(t.title)}</h3>
-      <p class="tile-blurb">${esc(t.blurb || '')}</p>
-      <div class="tile-num">${h ? `<b>${esc(h.num)}</b><span>${esc(h.unit)}<br>${st.best && !t.track ? 'best' : 'last time'}</span>` : ''}</div>
-      <div class="tile-spark">${clean.length > 1 ? sparkline(clean.slice(-12).map(r => ({ v: r.pace })), 220, 32) : ''}</div>
-      <p class="tile-foot"><span>${t.history === false && !t.statsFrom ? '' : fmtAgo(st.daysSince)}</span>${trend}</p>
-    </a>`;
+  const area = g => {
+    const steps = tools.filter(t => t.group === g.id).slice(0, 4);
+    return `<section class="area">
+      <h2>${esc(g.id)} <span>${esc(g.blurb)}</span></h2>
+      <div class="steps-row">${steps.map((t, i) => `<a class="tile" href="#/tool/${encodeURIComponent(t.id)}">
+        <span class="tile-step">Step ${i + 1}</span>
+        <h3>${esc(t.title)}</h3>
+        <p class="tile-blurb">${esc(t.blurb || '')}</p>
+      </a>`).join('')}</div>
+    </section>`;
   };
-
-  const shown = GROUPS.flatMap(g => tools.filter(x => x.group === g.id)).slice(0, 8);
-  const tiles = shown.map(x => tile(x, `#/tool/${x.id}`)).join('');
 
   root.innerHTML = `
   <div class="home">
@@ -41,30 +24,10 @@ export function home(root) {
       <p class="heading">${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       <a class="navlink strong" href="#/metronome">Metronome</a>
       <a class="navlink" href="#/tool/tuner">Tuner</a>
-      <a class="navlink" href="#/words">Words</a>
-      <a class="navlink" href="#/notes">Notes</a>
-      <a class="navlink" href="#/history">History</a>
-      <a class="navlink icon" href="https://github.com/SmashBrando/fretboard-coach/issues" target="_blank" rel="noopener" aria-label="Feedback and issues on GitHub" title="Feedback and issues on GitHub">
-        <svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-      </a>
+      <a class="navlink" href="#/terms">Terms</a>
     </header>
-    <section class="summary">
-      <div class="week">
-        <div><h2>This week</h2><p class="week-total"><b>${Math.round(total)}</b> min${days > 1 ? `<br>${days} days in a row` : ''}</p></div>
-        <div class="week-bars">${week.map(d => `<div class="${d.today ? 'today' : ''}"><i style="height:${Math.round((d.minutes / peak) * 100)}%"></i><span>${d.label}</span></div>`).join('')}</div>
-      </div>
-      <a class="lesson" href="#/notes">
-        <h2>${note ? `From your lesson on ${fmtDate(note.date)}` : 'Lesson notes'}</h2>
-        <p>${note ? esc(note.text.slice(0, 300)) : 'Nothing written yet. After a lesson, put your instructor\'s notes and feedback here so they are in front of you when you practise.'}</p>
-      </a>
-    </section>
-    <section class="group">
-      <div class="tiles${shown.length <= 4 ? ' one-row' : ''}">${tiles || '<p class="empty">Nothing here yet.</p>'}</div>
-    </section>
-    ${data.durable ? '' : '<p class="warn home-warn">Saving is not available in this browser window, so nothing will be kept.</p>'}
+    <div class="areas">${GROUPS.map(area).join('')}</div>
   </div>`;
 
   return () => {};
 }
-
-export const fmtDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long' });

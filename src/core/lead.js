@@ -1,7 +1,7 @@
 // Shared logic for the Lead tools (scale positions, connecting positions, techniques).
 // Pure functions: no app state. neckHtml is the only part that touches drawing.
 
-import { OPEN, SCALES, keyShapes, mod, noteName, positionNotes, regionOf, resolvePos, trimRoots } from './theory.js';
+import { OPEN, SCALES, keyShapes, mod, noteName, pickVoicing, positionNotes, regionOf, resolvePos, trimRoots } from './theory.js';
 import { fretboard } from '../ui/fretboard.js';
 
 // The neck as an SVG string at a given size, for tools that put something
@@ -40,6 +40,19 @@ export function scaleInPosition(key, scaleId, pos, rootToRoot = false) {
   }
   return { sc, sroot, pv, g, notes };
 }
+
+// The chord that goes with a scale in one position: { v, name, minor }. For a major scale it is
+// the CAGED shape the position is named after. For a minor scale it is the nearest minor grip.
+export function positionChord(key, scaleId, pos) {
+  const { sc, sroot, pv } = scaleInPosition(key, scaleId, pos);
+  const minor = sc.ints.includes(3);
+  const v = minor ? pickVoicing({ root: sroot, q: 'min' }, pv.min === 0 ? 'open' : Math.round((pv.min + pv.max) / 2)) : pv;
+  return v ? { v, minor, name: noteName(sroot, key) + (minor ? 'm' : '') } : null;
+}
+
+// The key, scale and position are shared by the Scales steps, so a choice made in one
+// step is still there in the next.
+export const SCALES_SHARED = { id: 'scales', keys: ['key', 'scale', 'pos'] };
 
 /* ---------- two neighbouring positions ---------- */
 

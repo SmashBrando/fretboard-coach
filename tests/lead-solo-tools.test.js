@@ -20,7 +20,8 @@ import { PROMPTS, promptAt, promptOrder, promptPlan, soloContext, soloDots } fro
 import { KEYS, MAXF, OPEN, PROGS, SCALES, mod, pcAt, upDown } from '../src/core/theory.js';
 import connectPositions from '../src/tools/connect-positions.js';
 import phrasePrompts from '../src/tools/phrase-prompts.js';
-import scalePositions from '../src/tools/scale-positions.js';
+import scalePositions, { scaleAll } from '../src/tools/scale-positions.js';
+import scaleChord from '../src/tools/scale-chord.js';
 import soloTargets from '../src/tools/solo-targets.js';
 import techniques from '../src/tools/techniques.js';
 
@@ -327,6 +328,61 @@ describe.each(TOOLS)('$tool.id', ({ tool, group, acts }) => {
 
   it('copes with settings saved by an older version', () => {
     exercise(tool, { ...base, key: 99, scale: 'gone', pos: 'Z', pair: 9, prog: 99, technique: 'gone', fret: 40, string: 9, bars: 3, show: 'x', label: 'x' }, acts);
+  });
+});
+
+describe('the Scales steps', () => {
+  const el = () => ({ clientWidth: 680, clientHeight: 440, innerHTML: '' });
+  it('step 1 shows the chord inside every scale position', () => {
+    for (const [, key] of KEYS) for (const scale of ['major', 'majpent', 'minpent', 'blues']) for (const pos of ['C', 'A', 'G', 'E', 'D']) for (const show of ['both', 'scale', 'chord']) for (const label of ['int', 'finger', 'note']) {
+      const rt = scaleChord.build({ ...scaleChord.defaults, key, scale, pos, show, label }, {});
+      const box = el();
+      rt.draw(box, 0, false);
+      expect(box.innerHTML).toContain('<svg');
+      expect(box.innerHTML).not.toMatch(/NaN|undefined|null|—/);
+      expect(rt.act('scale')).toBe(false);
+      expect(rt.act('chord')).toBe(false);
+    }
+    const box = el();
+    scaleChord.build({ ...scaleChord.defaults, key: 0, scale: 'major', pos: 'A' }, {}).draw(box, 0, false);
+    expect(box.innerHTML).toContain('C major scale in the A shape area. Its chord is C');
+    expect(box.innerHTML).toContain('C (R), E (3), G (5)');
+    scaleChord.build({ ...scaleChord.defaults, key: 0, scale: 'minpent', pos: 'G' }, {}).draw(box, 0, false);
+    expect(box.innerHTML).toContain('Its chord is Am');
+    expect(box.innerHTML).toContain('A (R), C (b3), E (5)');
+  });
+  it('step 3 walks every position low to high, each ending on its chord', () => {
+    for (const [, key] of KEYS) for (const scale of ['major', 'minpent']) for (const endChord of [true, false]) {
+      const rt = scaleAll.build({ ...scaleAll.defaults, key, scale, endChord, sound: true, bpm: 70 }, {});
+      const strip = rt.strip(0);
+      expect(strip).toHaveLength(5);
+      expect(strip.map(c => c.step)).toEqual([...strip.map(c => c.step)].sort((a, b) => a - b));
+      for (let i = 0; i < rt.length; i++) {
+        const box = el();
+        rt.draw(box, i, true);
+        expect(box.innerHTML).toContain('<svg');
+        const now = rt.now(i);
+        for (const v of [now.big, now.line, now.sub]) expect(String(v ?? '')).not.toMatch(/NaN|undefined|—/);
+        rt.sound(i, { time: 1, sub: 0 });
+        expect(rt.strip(i).filter(c => c.on).length).toBeLessThanOrEqual(1);
+      }
+    }
+    const rt = scaleAll.build({ ...scaleAll.defaults, key: 0, scale: 'major', endChord: true, bpm: 70 }, {});
+    expect(rt.strip(0).map(c => c.main)).toEqual(['C', 'A', 'G', 'E', 'D']);
+    const second = rt.strip(0)[1].step;
+    expect(rt.now(second - 1)).toMatchObject({ big: 'C', sub: expect.stringContaining('Next: the A shape area') });
+    expect(rt.now(second).line).toMatch(/^A shape\. Note 1 of/);
+    const plain = scaleAll.build({ ...scaleAll.defaults, key: 0, scale: 'major', endChord: false, bpm: 70 }, {});
+    expect(plain.now(plain.strip(0)[1].step - 1).line).toContain('Move to the A shape area');
+    expect(scaleAll.controls(scaleAll.defaults).some(c => c.key === 'pos')).toBe(false);
+    expect(scaleAll.describe({ key: 0, scale: 'major' })).toBe('C major scale, every position');
+  });
+  it('the scale picked in one step is there in the next', async () => {
+    const { setTool, toolSettings } = await import('../src/core/store.js');
+    setTool(scaleChord, { key: 2, scale: 'minpent', pos: 'E', label: 'note' });
+    expect(toolSettings(scalePositions)).toMatchObject({ key: 2, scale: 'minpent', pos: 'E', label: 'order' });
+    expect(toolSettings(scaleAll)).toMatchObject({ key: 2, scale: 'minpent' });
+    expect(toolSettings(soloTargets)).toMatchObject({ key: 2, scale: 'minpent', pos: 'C' });
   });
 });
 

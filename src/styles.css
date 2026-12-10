@@ -44,6 +44,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
 
 .bar { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: var(--pad-t) var(--pad-r) 8px var(--pad); }
 .bar h1 { font: 650 26px/1.1 var(--display); letter-spacing: -0.01em; white-space: nowrap; }
+.bar h1 small { display: block; font: 600 13px/1.2 var(--body); letter-spacing: 0; color: var(--accent); margin-bottom: 2px; }
 .bar .heading { flex: 1; min-width: 0; color: var(--muted); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .navlink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--line); background: var(--panel); text-decoration: none; font-weight: 600; font-size: 16px; white-space: nowrap; }
 .navlink.icon { width: 44px; padding: 0; justify-content: center; color: var(--muted); }
@@ -178,10 +179,12 @@ select { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px sol
 /* Words page and the help panel inside each tool */
 .words { height: 100%; display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
 .words-tabs { display: flex; gap: 8px; padding: 4px var(--pad-r) 0 var(--pad); }
-.words-tabs button { min-height: 50px; padding: 0 18px; border-radius: 14px; border: 0; background: none; color: var(--muted); font: 650 20px/1 var(--display); }
+.words-tabs button { min-height: 50px; padding: 0 14px; border-radius: 14px; border: 0; background: none; color: var(--muted); font: 650 18px/1 var(--display); white-space: nowrap; }
 .words-tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.words-list { margin: 0; padding: 16px var(--pad-r) var(--pad-b) var(--pad); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; min-height: 0; }
-.words-list > div { background: var(--panel); border-radius: 18px; padding: 14px 18px; overflow: hidden; }
+.words-list { margin: 0; padding: 16px var(--pad-r) var(--pad-b) var(--pad); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 10px; min-height: 0; }
+.words-list > div { background: var(--panel); border-radius: 18px; padding: 11px 16px; overflow: hidden; }
+.words-list dt { font-size: 19px; margin-bottom: 2px; }
+.words-list dd { font-size: 15px; line-height: 1.33; }
 dt { font: 650 22px/1.2 var(--display); margin-bottom: 4px; }
 dd { margin: 0; font-size: 16px; line-height: 1.4; color: var(--ink); }
 .tips.help { width: min(980px, 96vw); max-height: 94dvh; overflow-y: auto; padding: 22px 26px; }
@@ -249,106 +252,34 @@ dd { margin: 0; font-size: 16px; line-height: 1.4; color: var(--ink); }
 
 /* ---------- home ---------- */
 
-.home { height: 100%; display: grid; grid-template-columns: 190px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); column-gap: 16px; padding-bottom: var(--pad-b); }
-.home > .bar, .home > .summary { grid-column: 1 / -1; }
-.brand { font-size: 30px !important; }
-.summary { display: grid; grid-template-columns: minmax(350px, 1fr) 1.7fr; gap: 16px; padding: 4px var(--pad-r) 0 var(--pad); }
-.summary h2, .runs h2 { font: 600 16px/1.3 var(--body); color: var(--muted); }
-.week, .lesson { background: var(--panel); border-radius: 20px; padding: 14px 20px; height: 116px; overflow: hidden; }
-.week { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; }
-.week-total { font-size: 15px; color: var(--muted); line-height: 1.3; }
-.week-total b { font: 700 38px/1.1 var(--display); color: var(--ink); margin-right: 4px; }
-.week-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; align-items: end; min-width: 0; }
-.week-bars div { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; justify-items: center; align-items: end; }
-.week-bars i { width: 100%; max-width: 30px; min-height: 3px; border-radius: 5px 5px 2px 2px; background: var(--line-strong); }
-.week-bars .today i { background: var(--accent); }
-.week-bars span { font-size: 13px; color: var(--muted); }
-.week-bars .today span { color: var(--ink); font-weight: 600; }
-.lesson { text-decoration: none; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; }
-.lesson p { font-size: 17px; line-height: 1.45; white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-
-.groups { grid-column: 1; display: grid; align-content: start; gap: 4px; padding: 16px 0 0 var(--pad); }
-.groups a { display: flex; align-items: center; min-height: 50px; padding: 0 16px; border-radius: 14px; text-decoration: none; font: 650 21px/1 var(--display); color: var(--muted); }
-.groups a.on { background: var(--ink); color: var(--bg); }
-.group { grid-column: 1 / -1; display: grid; grid-template-rows: minmax(0, 1fr); padding: 16px var(--pad-r) 0 var(--pad); min-height: 0; }
-.tiles.one-row { grid-template-rows: minmax(0, 300px); }
-.tile-area { display: block; font: 600 14px/1.2 var(--body, inherit); color: var(--accent); margin-bottom: 6px; }
-.group-blurb { font-size: 17px; color: var(--muted); min-height: 24px; }
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; min-height: 0; overflow: hidden; }
-.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; text-decoration: none; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 2px; min-height: 0; overflow: hidden; }
-.tile h3 { font: 650 20px/1.15 var(--display); text-wrap: balance; }
-.tile-blurb { color: var(--muted); font-size: 14px; line-height: 1.3; }
-.tile-num { display: flex; align-items: flex-end; gap: 8px; align-self: end; min-height: 0; }
-.tile-num b { font: 700 46px/0.95 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.tile-num span { font-size: 13px; color: var(--muted); line-height: 1.2; padding-bottom: 3px; }
-.tile-spark { color: var(--accent); height: 32px; }
-.tile-spark svg { width: 100%; height: 32px; display: block; }
-.tile-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); min-height: 18px; }
-.tile.add { grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 8px; border-style: dashed; }
-.tile.add .navlink { justify-content: center; }
-.trend.up { color: var(--fifth); font-weight: 600; }
-.trend.down { color: var(--root); font-weight: 600; }
-.warn { color: var(--root); }
-.home-warn { position: absolute; left: var(--pad); bottom: 6px; font-size: 14px; }
+.home { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); padding-bottom: var(--pad-b); }
+.areas { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 14px; padding: 6px var(--pad-r) 0 var(--pad); min-height: 0; }
+.area { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0; }
+.area h2 { font: 650 22px/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.area h2 span { font: 400 16px/1.2 var(--body); color: var(--muted); margin-left: 10px; }
+.steps-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; min-height: 0; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; text-decoration: none; display: grid; align-content: start; gap: 4px; min-height: 0; max-height: 190px; overflow: hidden; }
+.tile-step { font: 600 14px/1.2 var(--body); color: var(--accent); }
+.tile h3 { font: 650 21px/1.15 var(--display); text-wrap: balance; }
+.tile-blurb { color: var(--muted); font-size: 15px; line-height: 1.3; }
 
 .paste { display: none; }
 .paste:popover-open { display: grid; gap: 12px; }
 .paste input[type=text] { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); }
 .paste textarea { height: 40dvh; resize: none; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); padding: 12px 14px; font: 15px/1.3 ui-monospace, Menlo, monospace; white-space: pre; }
 
-/* ---------- history ---------- */
-
-.history { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-rows: auto minmax(0, 1fr); }
-.history > .bar { grid-column: 1 / -1; }
-.chartpane { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; padding: 6px 16px var(--pad-b) var(--pad); min-width: 0; }
-.facts { display: flex; gap: 36px; }
-.facts div { display: flex; align-items: flex-end; gap: 10px; }
-.facts b { font: 700 58px/0.95 var(--display); font-variant-numeric: tabular-nums; }
-.facts span { font-size: 14px; color: var(--muted); line-height: 1.25; padding-bottom: 5px; }
-.chart { min-height: 0; background: var(--panel); border-radius: 20px; display: grid; place-items: center; overflow: hidden; }
-.chart svg { display: block; font-family: var(--body); }
-.chartkey { font-size: 14px; color: var(--muted); min-height: 20px; }
-.chartkey .k { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--muted); margin: 0 5px 0 12px; vertical-align: -1px; }
-.chartkey .k.clean { background: var(--accent); border-color: var(--accent); }
-.runs { border-left: 1px solid var(--line); padding: 6px var(--pad-r) 0 18px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0; }
-.runs ol { overflow-y: auto; overscroll-behavior: contain; padding-bottom: var(--pad-b); }
-.runs li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.run-main { flex: 1; min-width: 0; display: grid; font-size: 15px; }
-.run-main b { font: 650 21px/1.2 var(--display); }
-.x { width: 44px; height: 44px; border-radius: 50%; border: 0; background: none; color: var(--muted); font-size: 24px; flex: none; }
-
-/* ---------- lesson notes ---------- */
-
-.notes { height: 100%; display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-.notes > .bar { grid-column: 1 / -1; }
-.notelist { overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px var(--pad-b) var(--pad); display: grid; gap: 6px; align-content: start; }
-.notelist button { width: 100%; text-align: left; display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 1px solid transparent; background: none; min-height: 60px; }
-.notelist button.on { background: var(--panel); border-color: var(--line); }
-.notelist b { font: 650 19px/1.2 var(--display); }
-.notelist span { font-size: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.notelist .empty { padding: 12px 14px; }
-.editor { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 4px var(--pad-r) var(--pad-b) 12px; min-height: 0; }
-.editor > .empty { padding: 14px; }
-.editor-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); }
-.editor-top input { min-height: 44px; margin-left: 8px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); }
-.editor textarea { width: 100%; height: 100%; resize: none; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); padding: 20px 24px; font-size: 20px; line-height: 1.55; }
-.editor textarea::placeholder { color: var(--line-strong); }
-
 /* ---------- narrow or portrait windows: stack and allow scrolling ---------- */
 
 @media (max-width: 860px) {
   #app { height: auto; min-height: 100dvh; overflow: visible; }
-  .stage, .history, .notes { display: block; height: auto; }
+  .stage { display: block; height: auto; }
   .stage:not([data-mode="live"]) .neck { height: 300px; }
   .stage[data-mode="live"] { display: grid; grid-template-columns: minmax(0, 1fr); height: 100dvh; }
-  .panel, .runs { border-left: 0; }
+  .panel { border-left: 0; }
   .transport { position: sticky; bottom: 0; flex-wrap: wrap; }
-  .home { height: auto; grid-template-columns: 1fr; }
-  .groups, .group { grid-column: 1; padding-left: var(--pad); padding-right: var(--pad-r); }
-  .groups { grid-auto-flow: column; overflow-x: auto; }
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; overflow: visible; }
-  .summary { grid-template-columns: 1fr; }
-  .chart { height: 300px; }
+  .home { height: auto; }
+  .steps-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile { max-height: none; }
   .editor textarea { min-height: 50dvh; }
 }
 
