@@ -3,3 +3,6 @@ dist
 .DS_Store
 .playwright-mcp
 .wrangler
+
+# Purchased backing tracks: personal use only, never committed
+tracks/

@@ -7,6 +7,7 @@
 import { data } from '../core/store.js';
 import { songTool } from './song-tool.js';
 
+import backingTracks from './backing-tracks.js';
 import { cagedAll, cagedOpen, cagedSlide } from './caged.js';
 import chordChanges from './chord-changes.js';
 import chordProgressions from './chord-progressions.js';
@@ -39,7 +40,7 @@ export const tools = [
   // CAGED chords
   cagedOpen, cagedSlide, cagedAll, shapeChanges,
   // Scales
-  scaleChord, scalePositions, scaleAll, soloTargets,
+  scaleChord, scalePositions, scaleAll, backingTracks,
   // Chord progressions
   keysChords, chordProgressions,
 ];
@@ -49,6 +50,7 @@ export const tools = [
 // back, move it into `tools` and give it a `group` from GROUPS.
 const retired = [
   pickingTriplets, chordChanges, powerChords, strumming, neckNotes,
+  soloTargets, // the synthesised backing band, replaced by Backing tracks (real recordings)
   ...TUNES.map(tuneTool),
   scaleDrill({ id: 'c-major-scale', key: 0 }), scaleDrill({ id: 'a-major-scale', key: 9 }),
 ];

@@ -22,6 +22,8 @@ import connectPositions from '../src/tools/connect-positions.js';
 import phrasePrompts from '../src/tools/phrase-prompts.js';
 import scalePositions, { scaleAll } from '../src/tools/scale-positions.js';
 import scaleChord from '../src/tools/scale-chord.js';
+import backingTracks from '../src/tools/backing-tracks.js';
+import { TRACKS, embedUrl, trackKeys, tracksFor } from '../src/core/backing.js';
 import soloTargets from '../src/tools/solo-targets.js';
 import techniques from '../src/tools/techniques.js';
 
@@ -383,6 +385,39 @@ describe('the Scales steps', () => {
     expect(toolSettings(scalePositions)).toMatchObject({ key: 2, scale: 'minpent', pos: 'E', label: 'order' });
     expect(toolSettings(scaleAll)).toMatchObject({ key: 2, scale: 'minpent' });
     expect(toolSettings(soloTargets)).toMatchObject({ key: 2, scale: 'minpent', pos: 'C' });
+  });
+});
+
+describe('Backing tracks', () => {
+  it('reads every track title into a key, type, tempo and a scale to play', () => {
+    expect(TRACKS).toHaveLength(114);
+    expect(new Set(TRACKS.map(t => t.id)).size).toBe(114);
+    for (const t of TRACKS) {
+      expect(t.id).toMatch(/^\d+$/);
+      expect(['major', 'minor', 'blues', 'drums']).toContain(t.kind);
+      if (t.kind !== 'drums') expect(trackKeys()).toContain(t.root);
+      expect(t.scale.length).toBeGreaterThan(5);
+    }
+    const no = n => TRACKS.find(t => t.no === n);
+    expect(no('0069')).toMatchObject({ root: 'E', kind: 'minor', bpm: 100, chords: 'Em G D C', keyName: 'E minor', scale: 'E minor pentatonic' });
+    expect(no('0070')).toMatchObject({ root: 'E', kind: 'blues', scale: 'E minor pentatonic or the E blues scale' });
+    expect(no('0026')).toMatchObject({ root: 'A', kind: 'minor' });
+    expect(no('0073')).toMatchObject({ kind: 'major', keyName: 'A Mixolydian', scale: 'A major pentatonic' });
+    expect(no('0117').kind).toBe('drums');
+    expect(tracksFor('C', 'major').every(t => t.root === 'C' && t.kind === 'major')).toBe(true);
+    const tempos = tracksFor('C').filter(t => t.kind !== 'drums').map(t => t.bpm || 999);
+    expect(tempos).toEqual([...tempos].sort((a, b) => a - b));
+    expect(tracksFor('C').at(-1).kind).toBe('drums');
+    expect(embedUrl('123')).toContain('https://bandcamp.com/EmbeddedPlayer/track=123/');
+  });
+  it('shows the tracks of a key and only rebuilds the player when the track changes', () => {
+    const sets = [];
+    const rt = backingTracks.build({ ...backingTracks.defaults, root: 'A', track: '315389385' }, { set: (k, v) => sets.push([k, v]) });
+    expect(rt.heading).toBe('26 tracks in A, showing the 24 slowest');
+    expect(rt.act('pick', '282966944')).toBe(false);
+    expect(sets).toEqual([['track', '282966944']]);
+    expect(backingTracks.build({ ...backingTracks.defaults, root: 'Zz' }, {}).heading).toMatch(/tracks in C$/);
+    expect(backingTracks.controls().find(c => c.key === 'root').options[0][0]).toBe('C');
   });
 });
 

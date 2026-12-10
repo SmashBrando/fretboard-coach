@@ -1,0 +1,81 @@
+// Backing tracks: real recorded band tracks to improvise over, picked by key. Each one is
+// streamed from the artist's Bandcamp page in Bandcamp's own embedded player, so the app
+// holds no audio. Tap a track, then press play in the player.
+
+import './backing-tracks.css';
+import { ARTIST, TRACKS, embedUrl, trackKeys, tracksFor } from '../core/backing.js';
+import { esc } from '../ui/dom.js';
+
+const MAX = 24; // four across, six down: what fits with no scrolling
+const KINDS = ['all', 'major', 'minor', 'blues'];
+
+export default {
+  id: 'backing-tracks',
+  group: 'Scales',
+  title: 'Backing tracks',
+  blurb: 'A real band in your key to improvise over',
+  mode: 'explore',
+  history: false,
+  noMetronome: true, // every track has its own drummer
+  defaults: { root: 'C', kind: 'all', track: '' },
+
+  controls: () => [
+    { key: 'root', label: 'Key', type: 'select', options: trackKeys().map(k => [k, k]) },
+    { key: 'kind', label: 'Type', type: 'seg', options: [['all', 'All'], ['major', 'Major'], ['minor', 'Minor'], ['blues', 'Blues']] },
+    { type: 'note', text: `Tracks by ${ARTIST.name}, played from his Bandcamp page, so this screen needs the internet.` },
+  ],
+
+  tips: [
+    'Pick a key, tap a track, then press play in the player at the top. The player belongs to Bandcamp, so play, pause and the slider are its own.',
+    'Tracks are listed slowest first. Start slow.',
+    'The line under the track name says which scale to use. Find that scale in steps 1 to 3 first, in the same key.',
+    'Play short phrases of 3 to 5 notes, then rest. End a phrase on the root and it will sound finished.',
+    'Major tracks sound bright, minor tracks darker. Blues tracks use the minor pentatonic even when the key is major.',
+    `The music is by ${ARTIST.name}. If you like a track, you can buy it on his Bandcamp page.`,
+  ],
+
+  build(s, api) {
+    const root = trackKeys().includes(s.root) ? s.root : trackKeys()[0];
+    const kind = KINDS.includes(s.kind) ? s.kind : 'all';
+    const all = tracksFor(root, kind);
+    const list = all.slice(0, MAX);
+    const now = TRACKS.find(t => t.id === String(s.track)) || null;
+
+    const player = () => (now
+      ? `<div><h2>${esc(now.keyName)}${now.bpm ? `, ${now.bpm} BPM` : ''}</h2>
+          <p class="one">${esc(now.style)}${now.chords ? `. Chords: <b>${esc(now.chords)}</b>` : ''}</p>
+          <p>Play: <b>${esc(now.scale)}</b></p>
+          </div>
+        <iframe src="${embedUrl(now.id)}" title="Bandcamp player: ${esc(now.keyName)} backing track" loading="lazy" seamless></iframe>`
+      : '<div><h2>Tap a track below</h2><p>Then press play in the player that appears here. Tracks are listed slowest first.</p></div>');
+    const cards = () => (list.length
+      ? list.map(t => `<button type="button" data-tool="pick" data-v="${t.id}" class="${now && t.id === now.id ? 'on' : ''}">
+          <b>${esc(t.keyName)}${t.bpm ? ` · ${t.bpm}` : ''}</b><span>${esc(t.style)}${t.chords ? `: ${esc(t.chords)}` : ''}</span></button>`).join('')
+      : `<p class="empty">No ${kind} tracks in ${esc(root)}. Try another type or key.</p>`);
+
+    return {
+      length: 1,
+      heading: `${all.length} ${all.length === 1 ? 'track' : 'tracks'} in ${root}${all.length > MAX ? `, showing the ${MAX} slowest` : ''}`,
+      now: () => null,
+      strip: () => [],
+      // The stage redraws on every resize. The player must not be rebuilt then, or the music
+      // would stop, so each half is only replaced when what it shows has changed.
+      draw(el) {
+        let box = el.querySelector(':scope > .bt');
+        if (!box) {
+          el.innerHTML = '<div class="bt"><div class="bt-player"></div><div class="bt-list"></div></div>';
+          box = el.firstElementChild;
+        }
+        const [p, l] = box.children;
+        const pSig = now ? now.id : 'none';
+        if (p.dataset.sig !== pSig) { p.dataset.sig = pSig; p.className = `bt-player${now ? '' : ' empty'}`; p.innerHTML = player(); }
+        const lSig = `${root}|${kind}|${pSig}`;
+        if (l.dataset.sig !== lSig) { l.dataset.sig = lSig; l.innerHTML = cards(); }
+      },
+      act(name, value) {
+        if (name === 'pick') api.set('track', String(value));
+        return false;
+      },
+    };
+  },
+};
