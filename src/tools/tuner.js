@@ -207,9 +207,14 @@ export default {
       // context paused if it is made later, when the permission answer comes back.
       micCtx = freshCtx();
       if (micCtx.state !== 'running') micCtx.resume?.().catch(() => {});
-      // Echo cancelling and noise removal eat a ringing string, so both are off. The automatic
-      // volume is left on: without it an iPad hears a guitar too quietly to read.
-      nav.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } }).then(got => {
+      // On a laptop, echo cancelling and noise removal eat a ringing string, so both are off.
+      // iPad and iPhone Safari (the browsers with audioSession) are the other way round: with
+      // echo cancelling off they hand over the raw microphone, which hears a guitar at a tiny
+      // fraction of full volume. With it on, the device turns the volume up by itself.
+      const audio = nav.audioSession
+        ? { echoCancellation: true, autoGainControl: true, noiseSuppression: false }
+        : { echoCancellation: false, noiseSuppression: false };
+      nav.mediaDevices.getUserMedia({ audio }).then(got => {
         if (dead || mic !== 'asking') { got.getTracks().forEach(tr => tr.stop()); return; }
         stream = got;
         if (!micCtx) micCtx = freshCtx();
