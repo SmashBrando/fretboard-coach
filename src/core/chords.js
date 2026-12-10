@@ -59,9 +59,26 @@ export function chordGrips(root, type) {
     const base = mod(root - OPEN[rs]);
     const frets = off.map(o => (o == null ? null : base + o));
     if (frets.some(f => f != null && f > MAXF)) continue;
-    const g = grip(frets, mod(root), key, {});
+    const g = grip(frets, mod(root), key, { rs: +rs });
     const barre = !g.open && frets.filter(f => f === g.low).length > 1;
     out.push({ ...g, label: g.open ? 'Open chord' : `${barre ? 'Barre at' : 'At'} fret ${g.low}, root on the ${ROOT_STRING[rs]} string` });
   }
   return out.sort((a, b) => b.open - a.open || a.low - b.low);
+}
+
+// The part of a grip most players really play, by the same rule as the CAGED steps. Open
+// chords and barres with the root on the 6th string are played in full. A major barre with
+// the root on the 5th string leaves out the high e string. A major or minor grip with the
+// root on the 4th string is played on the top three strings. Everything else is unchanged
+// (the same object comes back), because leaving a string out would lose a note of the chord.
+export function commonChordGrip(g, type) {
+  if (g.open || g.rs == null) return g;
+  const cut = (keep, extra) => {
+    const frets = g.frets.map((f, s) => (keep(s) ? f : null));
+    const used = frets.filter(f => f != null);
+    return { ...g, frets, min: Math.min(...used), max: Math.max(...used), low: Math.min(...used), ...extra };
+  };
+  if (g.rs === 1 && type === 'maj') return cut(s => s !== 5, { fingers: [null, 1, 3, 3, 3, null], label: `At fret ${g.low}, without the high e string` });
+  if (g.rs === 2 && (type === 'maj' || type === 'min')) return cut(s => s >= 3, { label: `Top three strings, from fret ${Math.min(...g.frets.slice(3))}` });
+  return g;
 }

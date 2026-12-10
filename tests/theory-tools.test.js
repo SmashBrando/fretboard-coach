@@ -416,6 +416,12 @@ describe('Chord finder', () => {
     expect(show(7, '5')).toContain('3 5 5 x x x');
     expect(chordGrips(5, 'maj')[1].label).toBe('Barre at fret 1, root on the 6th string');
     for (const ty of Object.values(CHORD_TYPES)) { expect(ty.about.length).toBeGreaterThan(60); expect(ty.about.length).toBeLessThan(230); expect(ty.about).not.toMatch(/—/); }
+    const { commonChordGrip } = await import('../src/core/chords.js');
+    const common = (root, type) => chordGrips(root, type).map(g => commonChordGrip(g, type).frets.map(f => (f == null ? 'x' : f)).join(' '));
+    expect(common(0, 'maj')).toEqual(['x 3 2 0 1 0', 'x 3 5 5 5 x', '8 10 10 9 8 8', 'x x x 12 13 12']);
+    expect(common(0, 'min')).toEqual(['x 3 5 5 4 3', '8 10 10 8 8 8', 'x x x 12 13 11']);
+    expect(common(0, '7')).toEqual(show(0, '7'));
+    expect(common(2, 'maj')[0]).toBe('x x 0 2 3 2'); // an open chord stays whole
     expect(chordLabel(1, 'm7')).toBe('C#m7');
     expect(chordLabel(1, 'maj7')).toBe('Dbmaj7');
     expect(chordNotes(0, '7')).toEqual(['C', 'E', 'G', 'Bb']);
