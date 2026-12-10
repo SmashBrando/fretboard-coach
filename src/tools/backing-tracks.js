@@ -11,7 +11,6 @@ const KINDS = ['all', 'major', 'minor'];
 
 export default {
   id: 'backing-tracks',
-  group: 'Scales',
   title: 'Backing tracks',
   blurb: 'A real band in your key to improvise over',
   mode: 'explore',
@@ -30,7 +29,7 @@ export default {
     'Tempo in BPM has two handles. Drag the left one up or the right one down to keep only tracks in that speed range.',
     'Pick a key, then narrow the list by type, genre or tempo if you like. Tap a track, then press play in the player at the top. The player belongs to Bandcamp, so play, pause and the slider are its own.',
     'Tracks are listed slowest first. Start slow.',
-    'The line under the track name says which scale to use. Find that scale in steps 1 to 3 first, in the same key.',
+    'The line under the track name says which scale to use. Find that scale in the Scales steps first, in the same key.',
     'Play short phrases of 3 to 5 notes, then rest. End a phrase on the root and it will sound finished.',
     'Major tracks sound bright, minor tracks darker. Blues tracks use the minor pentatonic even when the key is major.',
     `The music is by ${ARTIST.name}. If you like a track, you can buy it on his Bandcamp page.`,
@@ -60,7 +59,6 @@ export default {
 
     return {
       length: 1,
-      heading: `${all.length} ${all.length === 1 ? 'track' : 'tracks'} in ${root}${all.length > MAX ? `, showing the ${MAX} slowest` : ''}`,
       now: () => null,
       strip: () => [],
       // The stage redraws on every resize. The player must not be rebuilt then, or the music

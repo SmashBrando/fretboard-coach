@@ -40,7 +40,7 @@ export const tools = [
   // CAGED chords
   cagedOpen, cagedSlide, cagedAll, shapeChanges,
   // Scales
-  scaleChord, scalePositions, scaleAll, backingTracks,
+  scaleChord, scalePositions, scaleAll,
   // Chord progressions
   keysChords, chordProgressions,
 ];
@@ -63,7 +63,7 @@ export function stepOf(tool) {
 }
 
 // Reached from the top bar of the home screen, not from an area.
-export const utilities = [tuner];
+export const utilities = [tuner, backingTracks];
 
 // Also built, never reached in lessons, and not imported at all. To bring one back,
 // import it here and add it to `tools` with a `group` from GROUPS:

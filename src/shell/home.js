@@ -1,5 +1,5 @@
 // Home: the areas, top to bottom, each a row of numbered steps in the order to learn them.
-// Nothing else: the metronome, the tuner and the list of terms are in the top bar.
+// Nothing else: the metronome, the backing tracks, the tuner and the list of terms are in the top bar.
 
 import { GROUPS, tools } from '../tools/index.js';
 import { esc } from '../ui/dom.js';
@@ -23,6 +23,7 @@ export function home(root) {
       <h1 class="brand">Fretboard Coach</h1>
       <span class="spacer"></span>
       <a class="navlink strong" href="#/metronome">Metronome</a>
+      <a class="navlink" href="#/tool/backing-tracks">Backing tracks</a>
       <a class="navlink" href="#/tool/tuner">Tuner</a>
       <a class="navlink" href="#/terms">Terms</a>
     </header>

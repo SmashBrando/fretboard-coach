@@ -424,10 +424,9 @@ describe('Backing tracks', () => {
   it('shows the tracks of a key and only rebuilds the player when the track changes', () => {
     const sets = [];
     const rt = backingTracks.build({ ...backingTracks.defaults, root: 'A', track: '315389385' }, { set: (k, v) => sets.push([k, v]) });
-    expect(rt.heading).toBe('26 tracks in A, showing the 24 slowest');
+    expect(rt.heading).toBeUndefined();
     expect(rt.act('pick', '282966944')).toBe(false);
     expect(sets).toEqual([['track', '282966944']]);
-    expect(backingTracks.build({ ...backingTracks.defaults, root: 'Zz' }, {}).heading).toMatch(/tracks in C$/);
     expect(backingTracks.controls().find(c => c.key === 'root').options[0][0]).toBe('C');
   });
 });
