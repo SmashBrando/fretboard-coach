@@ -386,3 +386,46 @@ describe('Notes on the neck tool', () => {
     expect(api.toast).toHaveBeenCalled();
   });
 });
+
+describe('Chord finder', () => {
+  it('every grip of every chord has exactly the notes of that chord and fits one hand', async () => {
+    const { CHORD_TYPES, chordGrips, chordLabel, chordNotes } = await import('../src/core/chords.js');
+    for (let root = 0; root < 12; root++) for (const [type, t] of Object.entries(CHORD_TYPES)) {
+      const grips = chordGrips(root, type);
+      expect(grips.length).toBeGreaterThan(0);
+      for (const g of grips) {
+        const ivs = new Set(g.frets.map((f, s) => (f == null ? null : (((40 + [0, 5, 10, 15, 19, 24][s] + f - root) % 12) + 12) % 12)).filter(x => x != null));
+        // Only chord notes, and all of them. The one note a grip may leave out is the 5th (open C7 does).
+        expect([...ivs].every(iv => t.ints.includes(iv))).toBe(true);
+        expect(t.ints.filter(iv => iv !== 7).every(iv => ivs.has(iv))).toBe(true);
+        const fretted = g.frets.filter(f => f != null && f > 0);
+        if (fretted.length) expect(Math.max(...fretted) - Math.min(...fretted)).toBeLessThanOrEqual(3);
+        expect(g.frets.every(f => f == null || (f >= 0 && f <= 15))).toBe(true);
+        if (g.fingers) g.fingers.forEach((x, s) => expect(x == null).toBe(g.frets[s] == null));
+        expect(g.label.length).toBeGreaterThan(3);
+      }
+      expect(grips.map(g => g.low)).toEqual([...grips].sort((a, b) => b.open - a.open || a.low - b.low).map(g => g.low));
+    }
+    const show = (root, type) => chordGrips(root, type).map(g => g.frets.map(f => (f == null ? 'x' : f)).join(' '));
+    expect(show(0, 'maj')).toEqual(['x 3 2 0 1 0', 'x 3 5 5 5 3', '8 10 10 9 8 8', 'x x 10 12 13 12']);
+    expect(show(0, '7')[0]).toBe('x 3 2 3 1 0');
+    expect(show(9, '7')[0]).toBe('x 0 2 0 2 0');
+    expect(show(4, 'm7')[0]).toBe('0 2 0 0 0 0');
+    expect(show(2, 'sus4')[0]).toBe('x x 0 2 3 3');
+    expect(show(5, 'maj')).toContain('1 3 3 2 1 1');
+    expect(show(7, '5')).toContain('3 5 5 x x x');
+    expect(chordGrips(5, 'maj')[1].label).toBe('Barre at fret 1, root on the 6th string');
+    expect(chordLabel(1, 'm7')).toBe('C#m7');
+    expect(chordLabel(1, 'maj7')).toBe('Dbmaj7');
+    expect(chordNotes(0, '7')).toEqual(['C', 'E', 'G', 'Bb']);
+    expect(chordNotes(0, 'min')).toEqual(['C', 'Eb', 'G']);
+  });
+  it('draws every chord, and a tap plays it', async () => {
+    const { default: finder } = await import('../src/tools/chord-finder.js');
+    const { CHORD_TYPES } = await import('../src/core/chords.js');
+    for (let root = 0; root < 12; root++) for (const type of Object.keys(CHORD_TYPES)) for (const label of ['int', 'finger']) {
+      const { el } = run(finder, { root, type, label }, [['hear', 0], ['hear', 99]]);
+      expect(el.innerHTML).toContain('Chord diagram');
+    }
+  });
+});

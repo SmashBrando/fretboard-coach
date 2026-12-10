@@ -1,34 +1,46 @@
-// Home: the areas, top to bottom, each a row of numbered steps in the order to learn them.
-// Nothing else: the metronome, the backing tracks, the tuner and the list of terms are in the top bar.
+// Home: one card per thing you can open. An area card (CAGED Chords, Scales, Chord
+// Progressions) opens that area's page, which lists its numbered steps in the order to
+// learn them. The other cards open their screen directly.
 
 import { GROUPS, tools } from '../tools/index.js';
 import { esc } from '../ui/dom.js';
 
-export function home(root) {
-  const area = g => {
-    const steps = tools.filter(t => t.group === g.id).slice(0, 4);
-    return `<section class="area">
-      <h2>${esc(g.id)}</h2>
-      <div class="steps-row">${steps.map((t, i) => `<a class="tile" href="#/tool/${encodeURIComponent(t.id)}">
-        <span class="tile-step">Step ${i + 1}</span>
-        <h3>${esc(t.title)}</h3>
-        <p class="tile-blurb">${esc(t.blurb || '')}</p>
-      </a>`).join('')}</div>
-    </section>`;
-  };
+const stepsOf = id => tools.filter(t => t.group === id).slice(0, 4);
+export const areaHref = id => `#/area/${encodeURIComponent(id)}`;
 
+const EXTRAS = [
+  ['Chords', '#/tool/chord-finder', 'Look up any chord'],
+  ['Backing Tracks', '#/tool/backing-tracks', 'Play along with a band'],
+  ['Metronome', '#/metronome', 'A steady click'],
+  ['Tuner', '#/tool/tuner', 'Tune each string'],
+  ['Terms', '#/terms', 'What the words mean'],
+];
+
+export function home(root) {
+  const card = (title, href, sub) => `<a class="card" href="${href}"><h2>${esc(title)}</h2><p>${esc(sub)}</p></a>`;
   root.innerHTML = `
   <div class="home">
-    <header class="bar">
-      <h1 class="brand">Fretboard Coach</h1>
-      <span class="spacer"></span>
-      <a class="navlink strong" href="#/metronome">Metronome</a>
-      <a class="navlink" href="#/tool/backing-tracks">Backing Tracks</a>
-      <a class="navlink" href="#/tool/tuner">Tuner</a>
-      <a class="navlink" href="#/terms">Terms</a>
-    </header>
-    <div class="areas">${GROUPS.map(area).join('')}</div>
+    <header class="bar"><h1 class="brand">Fretboard Coach</h1></header>
+    <div class="cards">
+      ${GROUPS.map(g => card(g.id, areaHref(g.id), `${stepsOf(g.id).length} steps`)).join('')}
+      ${EXTRAS.map(e => card(...e)).join('')}
+    </div>
   </div>`;
+  return () => {};
+}
 
+// One area: its steps, left to right in the order to learn them.
+export function area(root, id) {
+  const g = GROUPS.find(x => x.id === id);
+  if (!g) return home(root);
+  root.innerHTML = `
+  <div class="home">
+    <header class="bar"><a class="navlink" href="#/">Back</a><h1>${esc(g.id)}</h1></header>
+    <div class="steps-row">${stepsOf(g.id).map((t, i) => `<a class="tile" href="#/tool/${encodeURIComponent(t.id)}">
+      <span class="tile-step">Step ${i + 1}</span>
+      <h3>${esc(t.title)}</h3>
+      <p class="tile-blurb">${esc(t.blurb || '')}</p>
+    </a>`).join('')}</div>
+  </div>`;
   return () => {};
 }

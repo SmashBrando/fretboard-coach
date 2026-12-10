@@ -2,7 +2,7 @@
 // fingers: true writes the finger number on each dot in place of the interval.
 
 import { gripFingers } from '../core/fingering.js';
-import { INT, chordColor, mod, pcAt } from '../core/theory.js';
+import { COL, INT, chordColor, mod, pcAt } from '../core/theory.js';
 
 export function chordBox(v, scale = 1, fingers = false) {
   const fr = v.frets;
@@ -33,7 +33,7 @@ export function chordBox(v, scale = 1, fingers = false) {
     if (f === 0) { o += `<circle cx="${x}" cy="${padT - 12 * scale}" r="${5.5 * scale}" fill="none" stroke="${c}" stroke-width="2"/>`; return; }
     const y = padT + (f - start + 0.5) * fh;
     const t = fing ? String(fing[s]) : INT[iv];
-    o += `<circle cx="${x}" cy="${y}" r="${rr}" fill="${c}"/><text x="${x}" y="${y + 3.6 * scale}" text-anchor="middle" font-size="${(t.length > 1 ? 8.5 : 10) * scale}" font-weight="700" fill="#fff">${t}</text>`;
+    o += `<circle cx="${x}" cy="${y}" r="${rr}" fill="${c}"/><text x="${x}" y="${y + 3.6 * scale}" text-anchor="middle" font-size="${(t.length > 1 ? 8.5 : 10) * scale}" font-weight="700" fill="${c === COL.other ? '#2a2118' : '#fff'}">${t}</text>`;
   });
   return o + '</svg>';
 }

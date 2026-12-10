@@ -10,6 +10,7 @@ import { songTool } from './song-tool.js';
 import backingTracks from './backing-tracks.js';
 import { cagedAll, cagedOpen, cagedSlide } from './caged.js';
 import chordChanges from './chord-changes.js';
+import chordFinder from './chord-finder.js';
 import chordProgressions from './chord-progressions.js';
 import keysChords from './keys-chords.js';
 import metronome from './metronome.js';
@@ -63,7 +64,7 @@ export function stepOf(tool) {
 }
 
 // Reached from the top bar of the home screen, not from an area.
-export const utilities = [tuner, backingTracks];
+export const utilities = [tuner, backingTracks, chordFinder];
 
 // Also built, never reached in lessons, and not imported at all. To bring one back,
 // import it here and add it to `tools` with a `group` from GROUPS:
