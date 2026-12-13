@@ -1,10 +1,11 @@
 // Home: one card per thing you can open. An area card (CAGED, Scales, Chord
 // Progressions) opens that area's page, which lists its numbered steps in the order to
-// learn them. The other cards open their screen directly. The metronome, tuner and terms
-// are in the top bar so they are one tap away. Empty grid places are left for later.
+// learn them. The other cards open their screen directly. The metronome and tuner (floating
+// panels, shell/widgets.js) and the terms are in the top bar so they are one tap away. Empty grid places are left for later.
 
 import { GROUPS, tools } from '../tools/index.js';
 import { esc } from '../ui/dom.js';
+import { launchers } from './widgets.js';
 
 const stepsOf = id => tools.filter(t => t.group === id).slice(0, 4);
 export const areaHref = id => `#/area/${encodeURIComponent(id)}`;
@@ -21,8 +22,7 @@ export function home(root) {
     <header class="bar">
       <h1 class="brand">Fretboard Coach</h1>
       <span class="spacer"></span>
-      <a class="navlink strong" href="#/metronome">Metronome</a>
-      <a class="navlink" href="#/tool/tuner">Tuner</a>
+      ${launchers()}
       <a class="navlink" href="#/terms">Terms</a>
     </header>
     <div class="cards">
@@ -39,7 +39,7 @@ export function area(root, id) {
   if (!g) return home(root);
   root.innerHTML = `
   <div class="home">
-    <header class="bar"><a class="navlink" href="#/">Back</a><h1>${esc(g.id)}</h1></header>
+    <header class="bar"><a class="navlink" href="#/">Back</a><h1>${esc(g.id)}</h1><span class="spacer"></span>${launchers()}</header>
     <div class="steps-row">${stepsOf(g.id).map((t, i) => `<a class="tile" href="#/tool/${encodeURIComponent(t.id)}">
       <span class="tile-step">Step ${i + 1}</span>
       <h3>${esc(t.title)}</h3>

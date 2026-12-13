@@ -3,7 +3,6 @@
 //   #/area/<name>        one area: its steps
 //   #/tool/<id>           practice stage for one tool
 //   #/song/<id>           one song from the library
-//   #/metronome           the metronome
 //   #/terms               what the guitar terms mean
 
 import '@fontsource-variable/bricolage-grotesque';
@@ -13,9 +12,9 @@ import './styles.css';
 import { stayAwake } from './core/awake.js';
 import { loadData } from './core/store.js';
 import { area, areaHref, home } from './shell/home.js';
-import { metronome } from './shell/metronome.js';
 import { song } from './shell/song.js';
 import { stage } from './shell/stage.js';
+import { openWidget, startWidgets, syncLaunchers } from './shell/widgets.js';
 import { words } from './shell/words.js';
 import { stepOf, toolById } from './tools/index.js';
 
@@ -28,7 +27,9 @@ function route() {
   root.onclick = root.onchange = root.oninput = null;
   const [, screen, rawId] = location.hash.split('/');
   const id = rawId ? decodeURIComponent(rawId) : '';
-  const tool = screen === 'tool' && id !== 'metronome' ? toolById(id) : null;
+  // The metronome and tuner are floating panels now. Their old addresses open the panel over home.
+  const panel = screen === 'metronome' ? 'metronome' : screen === 'tool' && (id === 'metronome' || id === 'tuner') ? id : null;
+  const tool = screen === 'tool' && !panel ? toolById(id) : null;
   if (tool) {
     // A tool that is a step of an area says so above its title and links to the step after it.
     const st = stepOf(tool);
@@ -40,11 +41,13 @@ function route() {
   }
   else if (screen === 'area') leave = area(root, id);
   else if (screen === 'song') leave = song(root, id);
-  else if (screen === 'metronome' || (screen === 'tool' && id === 'metronome')) leave = metronome(root);
   else if (screen === 'terms' || screen === 'words') leave = words(root);
   else leave = home(root);
+  if (panel) { history.replaceState(null, '', '#/'); openWidget(panel); }
+  syncLaunchers();
 }
 
 stayAwake();
+startWidgets();
 window.addEventListener('hashchange', route);
 loadData().then(route);

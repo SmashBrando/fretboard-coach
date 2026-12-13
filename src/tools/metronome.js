@@ -1,5 +1,5 @@
-// The metronome is its own screen (src/shell/metronome.js), not a stage tool.
-// This object only lets its practice minutes show up in History.
+// The metronome is a floating panel (src/shell/widgets.js), not a stage tool.
+// This object holds its saved settings.
 
 export default {
   id: 'metronome',

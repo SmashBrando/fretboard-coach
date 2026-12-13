@@ -3,6 +3,7 @@
 import { AREAS, TERMS } from '../core/glossary.js';
 import { appSettings, setApp } from '../core/store.js';
 import { titleCase } from '../ui/dom.js';
+import { launchers } from './widgets.js';
 
 export function words(root) {
   let area = appSettings().wordsArea || 0;
@@ -12,6 +13,8 @@ export function words(root) {
       <header class="bar">
         <a class="navlink" href="#/">Home</a>
         <h1>Guitar Terms</h1>
+        <span class="spacer"></span>
+        ${launchers()}
       </header>
       <nav class="words-tabs" role="group" aria-label="Topics">
         ${AREAS.map((a, i) => `<button type="button" data-area="${i}" aria-pressed="${i === area}">${a}</button>`).join('')}

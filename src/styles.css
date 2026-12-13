@@ -140,7 +140,6 @@ select { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px sol
 .subs i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .subs i.on { background: var(--accent); }
 .tap { flex: none; white-space: nowrap; }
-.metro .tap { min-width: 300px; }
 .panel-note { font-size: 15px; line-height: 1.45; color: var(--muted); }
 .panel .ghost { width: 100%; }
 /* A low-to-high range: two sliders laid over one track. Only the thumbs take touches. */
@@ -155,35 +154,12 @@ select { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px sol
 .panel .ghost.big { min-height: 76px; font: 650 21px/1.1 var(--display); background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .start:disabled { opacity: .45; }
 
-/* Tools with no clock of their own get a slim, plain metronome. The tuner gets nothing. */
-.stage[data-metro="off"][data-kind="explore"] { grid-template-rows: auto minmax(0, 1fr); }
-.stage[data-metro="off"][data-kind="explore"] .play { padding-bottom: var(--pad-b); }
-.transport.slim { min-height: 72px; padding-top: 8px; }
-.transport.slim .start { height: 52px; min-width: 150px; font-size: 20px; background: var(--panel2); color: var(--ink); border: 1px solid var(--line); }
-.transport.slim .start[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+/* Tools with no clock of their own have no bar along the bottom. */
+.stage[data-kind="explore"] { grid-template-rows: auto minmax(0, 1fr); }
+.stage[data-kind="explore"] .play { padding-bottom: var(--pad-b); }
 .stage[data-panel="off"] { grid-template-columns: minmax(0, 1fr); }
 .stage[data-panel="off"] > .panel { display: none; }
 .stage[data-panel="off"] .play { padding-right: var(--pad-r); }
-
-/* Metronome */
-.count-row { height: 100%; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px; align-items: center; }
-.count-row span { display: grid; place-items: center; aspect-ratio: 1; max-height: 100%; border-radius: 50%; background: var(--panel); border: 2px solid var(--line); font: 700 clamp(22px, 5vw, 84px)/1 var(--display); color: var(--muted); }
-.count-row span.off { scale: .62; font-size: clamp(16px, 3vw, 48px); }
-.count-row span.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.count-row span.first.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-
-/* Metronome screen: every control stays live while it runs. */
-.metro .play { grid-template-rows: minmax(0, 1fr) auto auto; gap: 14px; }
-.metro .play > .neck { grid-row: 1; }
-.metro-tempo { grid-row: 2; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
-.metro-bpm { text-align: center; min-width: 3.2ch; padding: 0 10px; font: 700 clamp(96px, 18dvh, 150px)/0.85 var(--display); }
-.metro-bpm b { display: block; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
-.metro-bpm span { display: block; font: 600 17px/1.6 var(--body); color: var(--muted); }
-.metro-tempo .round { width: 80px; height: 80px; flex: none; font: 700 26px/1 var(--display); }
-.metro-tempo .round.small { width: 60px; height: 60px; font-size: 20px; }
-.metro .play > input[type=range] { grid-row: 3; width: 100%; height: 44px; accent-color: var(--accent); }
-.metro .start.stop { background: var(--ink); }
-.metro .status { flex: 1; font-size: 18px; text-align: right; color: var(--ink); }
 
 /* Words page and the help panel inside each tool */
 .words { height: 100%; display: grid; grid-template-rows: auto auto minmax(0, 1fr); }

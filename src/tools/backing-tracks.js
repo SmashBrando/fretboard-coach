@@ -15,7 +15,6 @@ export default {
   blurb: 'A real band in your key to improvise over',
   mode: 'explore',
   history: false,
-  noMetronome: true, // every track has its own drummer
   defaults: { root: 'C', kind: 'all', genre: 'all', bpmLo: BPM_RANGE[0], bpmHi: BPM_RANGE[1], track: '' },
 
   controls: () => [

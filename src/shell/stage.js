@@ -7,8 +7,7 @@
 //
 // Explore tools (tool.mode === 'explore') have no clock of their own: no Start,
 // no steps. They draw into the main area and handle their own taps through rt.act.
-// They still get a plain metronome along the bottom (unless tool.noMetronome),
-// which shares its tempo with the Metronome screen and never changes what is on screen.
+// The metronome for them is the floating one (shell/widgets.js), open from the top bar.
 //
 // See CLAUDE.md, "Adding a tool", for the full tool contract.
 
@@ -17,7 +16,7 @@ import { clock } from '../core/clock.js';
 import { appSettings, savedTool, setApp, setTool, toolSettings } from '../core/store.js';
 import { whatFor, wordsFor } from '../core/glossary.js';
 import { esc, parse, seg, select, titleCase, toast, toggle } from '../ui/dom.js';
-import metro from '../tools/metronome.js';
+import { launchers } from './widgets.js';
 
 const APP_KEYS = new Set(['countInBars', 'clickOn', 'bpmStep']);
 const cap = w => w[0].toUpperCase() + w.slice(1);
@@ -31,8 +30,6 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
   const what = whatFor(tool.id);
   const terms = wordsFor(tool.id);
   const timed = tool.mode !== 'explore';
-  const sideMetro = !timed && !tool.noMetronome; // a plain metronome under an explore tool
-  let metroOn = false;
   let s = toolSettings(tool);
   let app = appSettings();
   let idx = 0;
@@ -67,13 +64,14 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
   let rt = tool.build(s, api);
 
   root.innerHTML = `
-  <div class="stage" data-mode="setup" data-kind="${timed ? 'timed' : 'explore'}" data-metro="${sideMetro ? 'on' : 'off'}">
+  <div class="stage" data-mode="setup" data-kind="${timed ? 'timed' : 'explore'}">
     <header class="bar">
       <a class="navlink" href="${back}">Back</a>
       <h1>${kicker ? `<small>${esc(kicker)}</small>` : ''}${esc(tool.title)}</h1>
       <span class="spacer"></span>
       ${extraLinks}
       ${tool.tips?.length || what || terms.length ? '<button type="button" class="navlink" popovertarget="tips">What is this?</button>' : ''}
+      ${launchers()}
     </header>
     <main class="play">
       <div class="now" id="now">
@@ -98,16 +96,6 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
       <input type="range" id="bpmRange" min="30" max="240" step="1" aria-label="Tempo">
       <div class="meter" aria-hidden="true"><div class="beats" id="beats"></div><div class="subs" id="subs"></div></div>
       <p class="status" id="status"></p>
-    </footer>` : ''}
-    ${sideMetro ? `<footer class="transport slim">
-      <button type="button" class="start" data-act="metro" id="metroBtn" aria-pressed="false">Metronome</button>
-      <div class="tempo">
-        <button type="button" class="round" data-act="bpm" data-v="-1" aria-label="Slower">&minus;</button>
-        <div class="bpm"><b id="bpm"></b><span id="bpmNote">BPM</span></div>
-        <button type="button" class="round" data-act="bpm" data-v="1" aria-label="Faster">+</button>
-      </div>
-      <input type="range" id="bpmRange" min="30" max="240" step="1" aria-label="Tempo">
-      <div class="meter" aria-hidden="true"><div class="beats" id="beats"><i></i><i></i><i></i><i></i></div></div>
     </footer>` : ''}
     <div id="clockPop" popover class="tips paste"></div>
     <div id="tips" popover class="tips help">
@@ -175,7 +163,6 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
       $('bpmNote').textContent = 'clicks a minute';
       drawTempo(s.bpm);
     }
-    if (sideMetro) drawTempo(curBpm());
   }
 
   function drawTempo(bpm) {
@@ -247,6 +234,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
       countInBars: free ? 0 : app.countInBars,
       auto: s.auto && !tool.noAuto ? { inc: s.autoInc, bars: s.autoBars, max: s.autoMax } : null,
       clickOn: free || app.clickOn,
+      onStop: () => { if (live()) ended(); }, // the floating metronome took the clock
       onSchedule(ev) {
         if (free || !rt.sound) return;
         if (rt.soundOn === 'beat') { if (ev.sub === 0) rt.sound(stepAt(ev), ev); return; }
@@ -258,9 +246,9 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
   }
 
   const offTick = clock.onTick(ev => {
+    if (!live()) return; // the floating metronome is ticking, not this tool
     if (ev.sub === 0) root.querySelectorAll('#beats i').forEach((b, i) => b.classList.toggle('on', i === ev.beat));
     root.querySelectorAll('#subs i').forEach((b, i) => b.classList.toggle('on', i === ev.sub));
-    if (!timed) return; // the plain metronome only lights the beats
     if (ev.countIn) {
       if (ev.sub === 0) $('nowBig').textContent = ev.beat + 1;
       return;
@@ -278,7 +266,11 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
   });
 
   function stop() {
-    clock.stop();
+    if (live()) clock.stop(); // ends through onStop
+    if (live()) ended();
+  }
+
+  function ended() {
     free = false;
     keepAwake(false);
     drawTempo(s.bpm);
@@ -302,30 +294,11 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
     drawStatus();
   }
 
-  // Timed tools keep their own tempo. The plain metronome uses the Metronome screen's.
-  const curBpm = () => (timed ? s.bpm : toolSettings(metro).bpm);
-
   function setBpm(v) {
     const bpm = Math.max(30, Math.min(240, Math.round(v)));
-    if (timed) { setTool(tool, { bpm }); s = toolSettings(tool); }
-    else { setTool(metro, { bpm }); if (metroOn) clock.setBpm(bpm); }
+    setTool(tool, { bpm });
+    s = toolSettings(tool);
     drawTempo(bpm);
-  }
-
-  function metroToggle(on = !metroOn) {
-    if (on === metroOn) return;
-    metroOn = on;
-    if (on) {
-      ensureAudio();
-      keepAwake(true);
-      clock.start({ bpm: curBpm(), subdiv: 1, beats: 4, countInBars: 0, auto: null, clickOn: true });
-    } else {
-      clock.stop();
-      root.querySelectorAll('#beats i').forEach(b => b.classList.remove('on'));
-    }
-    $('metroBtn').textContent = on ? 'Stop' : 'Metronome';
-    $('metroBtn').setAttribute('aria-pressed', on);
-    el.dataset.ticking = on;
   }
 
   /* ---------- events ---------- */
@@ -343,8 +316,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
     switch (t.dataset.act) {
       case 'start': start(); break;
       case 'click': start(true); break;
-      case 'bpm': setBpm(curBpm() + +t.dataset.v * app.bpmStep); break;
-      case 'metro': metroToggle(); break;
+      case 'bpm': setBpm(s.bpm + +t.dataset.v * app.bpmStep); break;
     }
   };
 
@@ -374,7 +346,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
     e.preventDefault();
     if (live()) stop(); else if (mode === 'setup') start();
   };
-  const onHide = () => { if (!document.hidden) return; if (live()) stop(); if (metroOn) metroToggle(false); };
+  const onHide = () => { if (document.hidden && live()) stop(); };
 
   root.addEventListener('click', onCapture, true);
   root.addEventListener('click', onClick);
@@ -391,8 +363,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
 
   // Called by the router when leaving this screen.
   return () => {
-    if (metroOn) metroToggle(false);
-    else if (clock.running) stop();
+    if (live()) stop();
     if (rt.destroy) rt.destroy();
     keepAwake(false);
     offTick();

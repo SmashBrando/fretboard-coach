@@ -48,8 +48,11 @@ export const clock = {
   running: false,
   bpm: 0,
 
-  // opts: { bpm, subdiv, beats (per bar, default 4), countInBars, auto: {inc, bars, max} | null, clickOn, onSchedule(ev) }
+  // opts: { bpm, subdiv, beats (per bar, default 4), countInBars, auto: {inc, bars, max} | null, clickOn, onSchedule(ev), onStop() }
   // onSchedule runs ahead of time and is where a tool queues its sounds.
+  // onStop is called once when this run ends, whoever ends it: a stop, or something else
+  // starting the clock (a drill taking over from the floating metronome, or the other way).
+  // That is how each of them knows it no longer has the clock.
   start(o) {
     ensureAudio();
     clock.stop();
@@ -74,6 +77,8 @@ export const clock = {
     const seconds = startedAt ? Math.max(0, audioTime() - startedAt) : 0;
     const result = { seconds, bpm: clock.bpm, topBpm };
     pending = [];
+    const done = opts && opts.onStop;
+    if (done) { opts.onStop = null; done(); }
     return result;
   },
 
