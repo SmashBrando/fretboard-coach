@@ -13,16 +13,24 @@ export function tabSvg(solo, width, height) {
   const rows = Math.max(1, Math.ceil(bars.length / PER_ROW));
   const W = Math.max(300, Math.round(width)), H = Math.max(120, Math.round(height));
   const rowH = H / rows;
-  const head = 20; // room for the chord names
-  const sp = Math.max(9, Math.min(22, (rowH - head - 12) / 5)); // gap between strings
-  const fs = Math.max(10, Math.min(17, sp * 0.98));
+  const sp = Math.max(9, Math.min(30, (rowH - 44) / 5.9)); // gap between strings
+  const fs = Math.max(10, Math.min(22, sp * 0.9));
+  const cf = Math.max(13, Math.min(17, fs * 0.8)); // chord name size
+  // Each row, top to bottom: the chord names, a gap, the six lines, room for the letter
+  // under the last line. A number on the top string stands fs * 0.6 above its line, and the
+  // chord names have to clear it. Whatever height is left over widens the gap a little and
+  // the rest is shared above and below.
+  const need = cf * 0.8 + fs * 0.6 + 3;
+  const slack = Math.max(0, rowH - need - sp * 5 - 7);
+  const gap = 3 + Math.min(6, slack * 0.3);
+  const head = need + (gap - 3) + (slack - (gap - 3)) * 0.6;
   const left = 16;
   const barW = (W - left - 2) / PER_ROW;
   const sw = barW / (SLOTS + 0.5);
   const xOf = (col, slot) => left + col * barW + (slot + 0.75) * sw;
   let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Guitar tab of the solo" font-family="inherit">`;
   for (let r = 0; r < rows; r++) {
-    const top = r * rowH + head + (rowH - head - 12 - sp * 5) / 2;
+    const top = r * rowH + head;
     const y = line => top + line * sp; // line 0 is the high e string
     const inRow = bars.slice(r * PER_ROW, r * PER_ROW + PER_ROW);
     const x1 = left + inRow.length * barW;
@@ -33,8 +41,8 @@ export function tabSvg(solo, width, height) {
     for (let c = 0; c <= inRow.length; c++) o += `<line x1="${left + c * barW}" y1="${y(0)}" x2="${left + c * barW}" y2="${y(5)}" stroke="${MUTED}" stroke-width="${c === 0 || c === inRow.length ? 2 : 1.2}"/>`;
     inRow.forEach((bar, c) => {
       bar.chords.forEach((ch, k) => {
-        const label = (k === 0 && bar.section ? `<tspan fill="${MUTED}" font-weight="600" font-size="11">${bar.section} </tspan>` : '') + ch.name;
-        o += `<text x="${left + c * barW + 4 + (k ? barW / 2 : 0)}" y="${top - 8}" font-size="13" font-weight="700" fill="${ACCENT}">${label}</text>`;
+        const label = (k === 0 && bar.section ? `<tspan fill="${MUTED}" font-weight="600" font-size="11">${bar.section}&#160;</tspan>` : '') + ch.name;
+        o += `<text x="${left + c * barW + 4 + (k ? barW / 2 : 0)}" y="${top - fs * 0.6 - gap}" font-size="${cf}" font-weight="700" fill="${ACCENT}">${label}</text>`;
       });
       for (const n of bar.notes) {
         const x = xOf(c, n.slot), yy = y(5 - n.s);

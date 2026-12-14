@@ -7,7 +7,7 @@ import { fretboard } from '../ui/fretboard.js';
 // The neck as an SVG string at a given size, for tools that put something
 // else (a text block, a row of buttons) in the main area next to it.
 export function neckHtml(width, height, opts) {
-  const box = { clientWidth: Math.max(200, Math.round(width)), clientHeight: Math.max(120, Math.round(height)), innerHTML: '' };
+  const box = { clientWidth: Math.max(200, Math.round(width)), clientHeight: Math.max(100, Math.round(height)), innerHTML: '' };
   fretboard(box, opts);
   return box.innerHTML;
 }

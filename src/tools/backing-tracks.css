@@ -56,6 +56,13 @@
 .bt-view-solo .bt-pick .seg button { padding: 0 8px; }
 .bt-neck { min-height: 0; overflow: hidden; }
 .bt-neck svg { display: block; }
+/* Expanded: over everything under the top bar. `top` is set by the tool from the bar's height. */
+.bt-view.big { position: fixed; left: var(--pad); right: var(--pad-r); bottom: calc(var(--pad-b) + 8px); z-index: 5; box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(-12px -100vmax -100vmax -100vmax); }
+.bt-view header .bt-grow { flex: none; background: var(--panel2); }
+.bt-view header .bt-what { margin-left: 8px; margin-right: auto; overflow: hidden; text-overflow: ellipsis; }
+.bt-view:not(.big) header { gap: 8px; }
+.bt-view:not(.big) header .seg button { padding: 0 13px; }
+.bt-prog .bt-chords { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 /* The solo: buttons, the tab, then what the letters mean. */
 .bt-view-solo { grid-template-rows: auto auto minmax(0, 1fr) auto; }
 .bt-key b { color: var(--accent); font-weight: 700; }

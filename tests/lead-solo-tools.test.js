@@ -617,6 +617,8 @@ describe('backing track scales on the neck', () => {
     expect(calls.at(-1)).toEqual(['view', '']);
     openRt.act('tab', 'chords');
     expect(calls.at(-1)).toEqual(['view', 'chords']);
+    openRt.act('big');
+    expect(calls.at(-1)).toEqual(['big', true]);
     openRt.act('newSolo');
     expect(calls.at(-1)[0]).toBe('soloSeed');
   });
