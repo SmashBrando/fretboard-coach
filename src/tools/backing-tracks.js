@@ -15,6 +15,8 @@ import { esc } from '../ui/dom.js';
 const KINDS = ['all', 'major', 'minor'];
 // What can take the place of the track list: the scale on the neck, a made-up solo in tab,
 // or the track's chords as diagrams.
+// Set while a view is open: what the top bar's Back button does then (see draw).
+let backCloses = null;
 const VIEWS = [['scale', 'Scale'], ['solo', 'Solo'], ['chords', 'Chords']];
 
 export default {
@@ -156,10 +158,17 @@ export default {
         // away (the tab has the chord names over each bar).
         box.className = `bt${view === 'solo' ? ' solo' : ''}`;
         l.className = view ? `bt-view bt-view-${view}${big ? ' big' : ''}` : 'bt-list';
-        // While a view is open the top bar's Back button is hidden, so reaching for
-        // "Back to tracks" cannot leave the screen by mistake (the owner kept hitting it).
+        // While a view is open the top bar's Back button closes the view and returns to the
+        // track list, and only leaves the screen from the list (the owner kept hitting it
+        // when he meant to close the view). The runtime is rebuilt on every change, so the
+        // one listener asks the newest runtime what to do.
         const stage = el.closest ? el.closest('.stage') : null;
-        if (stage) stage.classList.toggle('bt-open', !!view);
+        const back = stage ? stage.querySelector('.bar > a.navlink') : null;
+        backCloses = view ? () => api.set('view', '') : null;
+        if (back && !back.dataset.bt) {
+          back.dataset.bt = '1';
+          back.addEventListener('click', e => { if (backCloses) { e.preventDefault(); backCloses(); } });
+        }
         const bar = big && stage ? stage.querySelector('.bar') : null;
         l.style.top = bar ? `${Math.round(bar.getBoundingClientRect().bottom) + 8}px` : '';
         const lSig = view ? `${view}|${big}|${pSig}|${six}|${spos}|${s.soloPos}|${s.soloSeed}|${l.clientWidth}x${l.clientHeight}` : `${root}|${kind}|${genre}|${lo}|${hi}|${pSig}`;
@@ -179,6 +188,7 @@ export default {
           } else l.scrollTop = 0;
         }
       },
+      destroy() { backCloses = null; },
       act(name, value) {
         if (name === 'pick') api.set('track', String(value));
         else if (name === 'view') {

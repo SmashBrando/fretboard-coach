@@ -56,8 +56,6 @@
 .bt-view-solo .bt-pick .seg button { padding: 0 8px; }
 .bt-neck { min-height: 0; overflow: hidden; }
 .bt-neck svg { display: block; }
-/* A view is open: no Back button in the top bar. It keeps its place so the title does not jump. */
-.stage.bt-open > .bar > a.navlink:first-child { visibility: hidden; pointer-events: none; }
 /* Expanded: over everything under the top bar. `top` is set by the tool from the bar's height. */
 .bt-view.big { position: fixed; left: var(--pad); right: var(--pad-r); bottom: calc(var(--pad-b) + 8px); z-index: 5; box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(-12px -100vmax -100vmax -100vmax); }
 .bt-view header .bt-grow { flex: none; background: var(--panel2); }
