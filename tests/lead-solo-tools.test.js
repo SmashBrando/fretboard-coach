@@ -558,3 +558,55 @@ describe('backing track chords', () => {
     }
   });
 });
+
+describe('backing track scales on the neck', () => {
+  it('turns the scale advice into scales the app can draw', async () => {
+    const { TRACKS, scaleOnNeck } = await import('../src/core/backing.js');
+    const names = no => TRACKS.find(t => t.no === no).scales.map(x => scaleOnNeck(x).name);
+    expect(names('0001')).toEqual(['A major pentatonic', 'A major scale']);
+    expect(names('0012')).toEqual(['A minor pentatonic']);
+    expect(names('0038')).toEqual(['A minor pentatonic', 'A blues scale']);
+    expect(names('0070')).toEqual(['E minor pentatonic', 'E blues scale']); // a blues in a major key
+    expect(names('0003')).toEqual(['C major pentatonic']);
+    expect(names('0117')).toEqual([]); // drums only
+    // What the panel says matches the Play line on every track.
+    for (const t of TRACKS) for (const x of t.scales) expect(t.scale).toContain(scaleOnNeck(x).name.replace(/ scale$/, ''));
+  });
+
+  it('lays a scale over the whole neck or one of five positions', async () => {
+    const { TRACKS, scaleOnNeck } = await import('../src/core/backing.js');
+    const am = TRACKS.find(t => t.no === '0012').scales[0];
+    const all = scaleOnNeck(am);
+    expect(all.notes).toEqual(['A', 'C', 'D', 'E', 'G']);
+    expect(all.root).toBe('A');
+    expect(all.positions).toHaveLength(5);
+    expect(all.spots.every(n => n.on)).toBe(true);
+    expect(all.spots.filter(n => n.s === 0).map(n => n.f)).toEqual([0, 3, 5, 8, 10, 12, 15]);
+    for (let p = 0; p < 5; p++) {
+      const one = scaleOnNeck(am, p);
+      const on = one.spots.filter(n => n.on);
+      expect(on.length).toBeGreaterThanOrEqual(10);
+      expect(on.length).toBeLessThan(all.spots.length);
+      const g = one.positions[p];
+      for (const n of on) expect(n.f >= g.from && n.f <= g.to).toBe(true);
+    }
+    // The familiar box at fret 5 is one of them.
+    expect(all.positions.some(g => g.from <= 5 && g.to >= 8)).toBe(true);
+  });
+
+  it('opens and closes the panel, and says why when it cannot', () => {
+    const calls = [], toasts = [];
+    const api = { set: (k, v) => calls.push([k, v]), toast: t => toasts.push(t) };
+    backingTracks.build({ ...backingTracks.defaults }, api).act('scale');
+    expect(toasts).toEqual(['Tap a track first.']);
+    const drum = TRACKS.find(t => t.kind === 'drums');
+    backingTracks.build({ ...backingTracks.defaults, track: drum.id }, api).act('scale');
+    expect(toasts).toHaveLength(2);
+    const rt = backingTracks.build({ ...backingTracks.defaults, track: '315389385' }, api);
+    rt.act('scale');
+    rt.act('scalePos', 2);
+    rt.act('scalePos', 'all');
+    rt.act('scaleIx', 1);
+    expect(calls).toEqual([['showScale', true], ['scalePos', 2], ['scalePos', 'all'], ['scaleIx', 1]]);
+  });
+});

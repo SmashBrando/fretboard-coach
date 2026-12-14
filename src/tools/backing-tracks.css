@@ -29,3 +29,20 @@
 .bt-list button em { font: 600 13px/1.2 var(--body); font-style: normal; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bt-list button.on { background: var(--panel2); border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
 .bt-list .empty { grid-column: 1 / -1; color: var(--muted); font-size: 17px; align-self: start; padding: 10px 4px; }
+
+/* The scale to play, shown where the track list was. */
+.bt-see { min-height: 30px; margin-left: 6px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--accent); background: none; color: var(--accent); font-weight: 600; font-size: 14px; position: relative; }
+.bt-see::after { content: ''; position: absolute; inset: -8px -4px; } /* a 44px target around a small button */
+.bt-scale { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 6px; min-height: 0; min-width: 0; padding: 16px 16px 14px; border-radius: 16px; background: var(--panel); overflow: hidden; }
+.bt-scale header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bt-scale h2 { font: 650 20px/1.2 var(--display); margin: 0; }
+.bt-scale > p { font-size: 14px; line-height: 1.3; color: var(--muted); }
+.bt-scale > p b { color: var(--ink); font-weight: 600; }
+.bt-scale header .seg { min-width: 0; }
+.bt-scale header .seg button { min-height: 44px; }
+.bt-scale header .navlink { flex: none; background: var(--panel2); }
+.bt-pick { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bt-pick .seg { flex: 1 1 auto; min-width: 0; }
+.bt-pick .seg button { padding: 0 8px; min-height: 44px; }
+.bt-neck { min-height: 0; overflow: hidden; }
+.bt-neck svg { display: block; }

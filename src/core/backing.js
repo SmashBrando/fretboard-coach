@@ -121,6 +121,8 @@ const RAW = `
 `;
 
 import { TRACK_CHORDS } from './backing-chords.js';
+import { FLAT, MAXF, OPEN, SCALES, SHARP, keyShapes, mod, noteName, regionOf } from './theory.js';
+import { scaleInPosition, scaleLabel } from './lead.js';
 
 const CHORD = /^[A-G][#b]?(m|m7|7|maj7|sus[24])?$/;
 const MINOR_MODES = ['Minor', 'm', 'Dorian'];
@@ -147,9 +149,13 @@ export function parseTrack(line) {
     : blues ? `${root} minor pentatonic or the ${root} blues scale`
       : minor ? `${root} minor pentatonic`
         : mode === 'Major' ? `${root} major pentatonic or the ${root} major scale` : `${root} major pentatonic`;
+  // The same advice as scale ids the app can draw. `key` is the major key the app files the scale under.
+  const pc = root ? Math.max(SHARP.indexOf(root), FLAT.indexOf(root)) : -1;
+  const ids = drums || pc < 0 ? [] : blues ? ['minpent', 'blues'] : minor ? ['minpent'] : mode === 'Major' ? ['majpent', 'major'] : ['majpent'];
+  const scales = ids.map(sid => ({ id: sid, key: mod(pc - SCALES[sid].rel) }));
   // The full progression: from the artist's description, or else the chords in the title.
   const progression = TRACK_CHORDS[no] || (chords ? [['', chords.split(' ').join(' - ')]] : []);
-  return { id, no, style, genre: genreOf(style), root, mode, kind, blues, keyName, bpm, chords, progression, scale };
+  return { id, no, style, genre: genreOf(style), root, mode, kind, blues, keyName, bpm, chords, progression, scale, scales };
 }
 
 // The many style names in the titles, gathered into a few genres for the filter.
@@ -189,6 +195,25 @@ export function chordLine(line) {
   const m = line.match(/^(.*?)(?: x(\d+))?$/);
   const n = +m[2] || 0;
   return { bars: m[1].split(' - '), times: n > 1 ? `${n} times` : n === 1 ? 'once' : '' };
+}
+
+// One of a track's scales on the neck, for the "Show the scale" panel.
+// pos is 'all' for the whole neck, or 0 to 4 for one of the five positions, lowest first.
+// Gives { name, notes (letter names), positions: [{ from, to }], spots: [{ s, f, iv, on }] } where
+// `on` marks the spots that belong to the chosen position (every spot when pos is 'all').
+export function scaleOnNeck({ id, key }, pos = 'all') {
+  const sc = SCALES[id];
+  const sroot = mod(key + sc.rel);
+  const shapes = keyShapes(key);
+  const positions = shapes.map(v => regionOf(v));
+  const i = pos === 'all' ? -1 : Math.max(0, Math.min(shapes.length - 1, +pos || 0));
+  const chosen = i < 0 ? null : new Set(scaleInPosition(key, id, shapes[i].shape).notes.map(n => `${n.s}:${n.f}`));
+  const spots = [];
+  for (let s = 0; s < 6; s++) for (let f = 0; f <= MAXF; f++) {
+    const iv = mod(OPEN[s] + f - sroot);
+    if (sc.ints.includes(iv)) spots.push({ s, f, iv, on: !chosen || chosen.has(`${s}:${f}`) });
+  }
+  return { name: scaleLabel(key, id), root: noteName(sroot, key), notes: sc.ints.map(iv => noteName(sroot + iv, key)), blue: sc.blue, positions, pos: i, spots };
 }
 
 // Bandcamp's embedded player for one track.
