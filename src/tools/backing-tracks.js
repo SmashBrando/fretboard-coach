@@ -48,9 +48,12 @@ export default {
     const player = () => (now
       ? `<div class="bt-top">
           <div class="bt-frame"><iframe src="${embedUrl(now.id)}" title="Bandcamp player: ${esc(now.keyName)} backing track" loading="lazy" seamless></iframe></div>
-          <div class="bt-info"><h2>${esc(now.keyName)}${now.bpm ? `, ${now.bpm} BPM` : ''}</h2><p>${esc(now.style)}. Play: <b>${esc(now.scale)}</b></p>${chords(now)}</div>
-        </div>`
+          <div class="bt-info"><h2>${esc(now.keyName)}${now.bpm ? `, ${now.bpm} BPM` : ''}</h2><p>${esc(now.style)}</p><p>Play: <b>${esc(now.scale)}</b></p>${wide(now) ? '' : chords(now)}</div>
+        </div>${wide(now) ? chords(now) : ''}`
       : '<div><h2>Tap a track below</h2><p>Then press play in the player that appears here. Tracks are listed slowest first.</p></div>');
+    // A track in three or more parts has its chords across the full width, under the player,
+    // so the box does not grow tall and squeeze the track list.
+    const wide = t => t.progression.length > 2;
     // The chords of the track, one box per bar, so you can follow or play along.
     const chords = t => (t.progression.length
       ? `<div class="bt-chords">${t.progression.map(([label, ...lines]) => `<div class="bt-sec">${label ? `<h3>${esc(label)}</h3>` : t.progression.length === 1 ? '<h3>Chords, one box per bar</h3>' : ''}

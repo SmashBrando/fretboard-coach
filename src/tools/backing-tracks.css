@@ -14,9 +14,9 @@
 /* Bandcamp's player is a fixed 120px tall. It is drawn larger so its buttons are easier to hit. */
 .bt-frame { height: calc(120px * var(--zoom)); overflow: hidden; }
 .bt-frame iframe { border: 0; display: block; width: calc(100% / var(--zoom)); height: 120px; transform: scale(var(--zoom)); transform-origin: 0 0; }
-.bt-chords { display: flex; flex-wrap: wrap; gap: 5px 16px; min-width: 0; margin-top: 3px; }
+.bt-chords { display: flex; flex-wrap: wrap; gap: 8px 16px; min-width: 0; margin-top: 5px; }
 .bt-sec { min-width: 0; display: grid; gap: 3px; align-content: start; }
-.bt-sec h3 { font: 600 13px/1.2 var(--body); color: var(--muted); margin: 0; white-space: nowrap; }
+.bt-sec h3 { font: 600 13px/1.2 var(--body); color: var(--muted); margin: 0 0 4px; white-space: nowrap; }
 .bt-sec p { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
 .bt-sec i { font: 650 15px/1 var(--display); font-style: normal; color: var(--ink); min-width: 30px; padding: 5px 6px; border-radius: 7px; background: var(--panel2); border: 1px solid var(--line); text-align: center; white-space: nowrap; }
 .bt-sec span { font-size: 13px; color: var(--muted); white-space: nowrap; margin-left: 2px; }
