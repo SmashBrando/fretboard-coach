@@ -47,11 +47,12 @@ export function exerciseTool(ex) {
         },
         now(i) {
           const n = steps[i];
-          return { big: `${STR_SHORT[n.s]} ${n.f}`, line: `${STR_NAME[n.s]} string, fret ${n.f}`, sub: `Note ${i + 1} of ${steps.length}` };
+          const shift = n.shift ? 'Shift your hand to reach this note' : steps[(i + 1) % steps.length].shift ? 'Hand shift on the next note' : '';
+          return { big: `${STR_SHORT[n.s]} ${n.f}`, line: `${STR_NAME[n.s]} string, fret ${n.f}`, sub: `Note ${i + 1} of ${steps.length}${shift ? `. ${shift}` : ''}` };
         },
         strip(i) {
           const start = Math.max(0, Math.min(i - 3, steps.length - 12));
-          return steps.slice(start, start + 12).map((n, k) => ({ top: STR_SHORT[n.s], main: n.f, on: start + k === i, step: start + k }));
+          return steps.slice(start, start + 12).map((n, k) => ({ top: STR_SHORT[n.s], main: n.f, bottom: n.shift ? 'shift' : '', on: start + k === i, step: start + k }));
         },
       };
     },

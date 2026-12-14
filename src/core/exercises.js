@@ -3,7 +3,8 @@
 // (high e string on top). Where the sheet says "continue the pattern", the rest of the
 // pattern is worked out here.
 //
-// exerciseSteps(ex) gives [{ s, f }]: s is the string (0 = low E, 5 = high e), f the fret.
+// exerciseSteps(ex) gives [{ s, f, shift }]: s is the string (0 = low E, 5 = high e), f the fret.
+// shift is true where the sheet has a star: the hand moves along the neck to reach that note.
 
 import { parseTab } from './texttab.js';
 
@@ -23,7 +24,8 @@ const BEE = [0, 1, 0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3];
 const beeUp = () => range(1, 9).flatMap(p => run(2, BEE.map(o => p + o)));
 const beeDown = () => range(12, 4).flatMap(p => run(2, BEE.map(o => p - o)));
 // One arpeggio up and down a single string, then the same frets on each string below it.
-const arpeggios = () => [5, 4, 3, 2, 1, 0].flatMap(s => run(s, [5, 9, 12, 17, 12, 9, 5, 9, 12, 17, 12, 9, 5]));
+// The sheet stars the 12 on the way up and the 9 on the way down.
+const arpeggios = () => [5, 4, 3, 2, 1, 0].flatMap(s => run(s, [5, 9, 12, 17, 12, 9, 5, 9, 12, 17, 12, 9, 5]).map((n, i) => ({ ...n, shift: [2, 5, 8, 11].includes(i) })));
 
 const SILENT = `
 D|---------------------------------|
@@ -35,12 +37,12 @@ export const EXERCISES = [
     about: 'Frets 1, 2, 3, 4 on each string, one finger per fret, up through the strings and back down. The sheet says to continue the pattern: when it is easy here, move the whole thing up one fret.' },
   { id: 'chromatic-horizontal', title: 'Chromatic Horizontal', blurb: 'Along each string, fret 1 to 12', notes: horizontal,
     about: 'Every fret from 1 to 12 along the low E string, back down the A string, up the D string, and so on across all six strings.' },
-  { id: 'segovia-c-major', title: 'Segovia C Major Scale', blurb: 'C major over two octaves', about: 'The C major scale over two octaves, up and back. Your hand moves up the neck on the G string and back down on the way home (marked with a star on the sheet).', tab: `
+  { id: 'segovia-c-major', title: 'Segovia C Major Scale', blurb: 'C major over two octaves', about: 'The C major scale over two octaves, up and back. Your hand shifts up the neck on the G string, and back down on the way home, where the sheet has a star.', tab: `
 E|-------------------------5-7-8-7-5--------------------------|
 B|-------------------5-6-8-----------8-6-5--------------------|
-G|-----------2-4-5-7-----------------------7-5-4-2------------|
+G|-----------2-4-*5-7----------------------7-5-*4-2-----------|
 D|-----2-3-5----------------------------------------5-3-2-----|
-A|-3-5----------------------------------------------------3-5-|
+A|-3-5----------------------------------------------------5-3-|
 E|------------------------------------------------------------|` },
   { id: 'pentatonic-1', title: 'Pentatonic 1 (G Shape)', blurb: 'Frets 5 to 8', about: 'The first pentatonic position, up and back down.', tab: `
 E|------------------------5-8-5--------------------------------|
@@ -97,11 +99,11 @@ D|-------------4-5-7-----------------------------------7-5-4------------|
 A|-------3-5-7-----------------------------------------------7-5-3------|
 E|-3-5-7----------------------------------------------------------7-5-3-|` },
   { id: 'string-arpeggios', title: 'Single String Arpeggios', blurb: 'Big jumps along one string', notes: arpeggios,
-    about: 'Frets 5, 9, 12 and 17 up and down the high e string, then the same on every other string. Your hand slides along the neck to reach them.' },
+    about: 'Frets 5, 9, 12 and 17 up and down the high e string, then the same on every other string. Your hand shifts where the sheet has a star: at 12 going up and at 9 coming down.' },
 ];
 
 const cache = new Map();
 export function exerciseSteps(ex) {
-  if (!cache.has(ex.id)) cache.set(ex.id, ex.notes ? ex.notes() : parseTab(ex.tab).steps.map(st => ({ s: st.notes[0].s, f: st.notes[0].f })));
+  if (!cache.has(ex.id)) cache.set(ex.id, ex.notes ? ex.notes() : parseTab(ex.tab).steps.map(st => ({ s: st.notes[0].s, f: st.notes[0].f, shift: !!st.notes[0].star })));
   return cache.get(ex.id);
 }

@@ -448,6 +448,11 @@ describe('exercises', () => {
   it('reads the tabs as written', () => {
     expect(steps('pentatonic-1')).toEqual(['0:5', '0:8', '1:5', '1:7', '2:5', '2:7', '3:5', '3:7', '4:5', '4:8', '5:5', '5:8', '5:5', '4:8', '4:5', '3:7', '3:5', '2:7', '2:5', '1:7', '1:5', '0:8', '0:5']);
     expect(steps('segovia-c-major').slice(0, 9)).toEqual(['1:3', '1:5', '2:2', '2:3', '2:5', '3:2', '3:4', '3:5', '3:7']);
+    expect(steps('segovia-c-major').slice(-2)).toEqual(['1:5', '1:3']);
+    const shifts = id => exerciseSteps(EXERCISES.find(e => e.id === id)).map((n, i) => (n.shift ? `${i}:${n.f}` : '')).filter(Boolean);
+    expect(shifts('segovia-c-major')).toEqual(['7:5', '22:4']); // the starred notes: the hand shifts there
+    expect(shifts('string-arpeggios').slice(0, 4)).toEqual(['2:12', '5:9', '8:12', '11:9']);
+    expect(shifts('pentatonic-1')).toEqual([]);
     expect(steps('odair-b-e').slice(0, 4)).toEqual(['4:1', '5:4', '4:2', '5:1']);
     expect(steps('odair-g-e').slice(0, 4)).toEqual(['3:1', '5:4', '3:2', '5:1']);
     expect(steps('pentatonic-5')[0]).toBe('0:15');

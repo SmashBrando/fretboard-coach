@@ -49,7 +49,8 @@ export function parseTab(text) {
         const before = b[c - 1];
         const after = b[c + num.length];
         const tech = 'hp/\\s'.includes(before) && before ? (before === 's' ? '/' : before) : after === 'b' ? 'b' : after === '~' ? '~' : '';
-        notes.push({ s: 5 - row, f: +num, tech });
+        // A star before a note is the instructor's mark for "the hand shifts here".
+        notes.push({ s: 5 - row, f: +num, tech, ...(before === '*' ? { star: true } : {}) });
       });
       if (notes.length) steps.push({ notes: notes.sort((a, b) => a.s - b.s), bar });
     }
