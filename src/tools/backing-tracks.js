@@ -12,7 +12,6 @@ import { chordBox } from '../ui/chordbox.js';
 import { tabSvg } from '../ui/tab.js';
 import { esc } from '../ui/dom.js';
 
-const MAX = 24; // four across, six down: what fits with no scrolling
 const KINDS = ['all', 'major', 'minor'];
 // What can take the place of the track list: the scale on the neck, a made-up solo in tab,
 // or the track's chords as diagrams.
@@ -53,7 +52,7 @@ export default {
     const num = (v, d) => (Number.isFinite(+v) ? Math.max(BPM_RANGE[0], Math.min(BPM_RANGE[1], +v)) : d);
     const lo = num(s.bpmLo, BPM_RANGE[0]), hi = Math.max(lo, num(s.bpmHi, BPM_RANGE[1]));
     const all = tracksFor(root, kind, genre, [lo, hi]);
-    const list = all.slice(0, MAX);
+    const list = all; // every match: the list scrolls inside its own box when there are too many
     const now = TRACKS.find(t => t.id === String(s.track)) || null;
 
     const player = () => (now
@@ -149,7 +148,21 @@ export default {
         box.className = `bt${view === 'solo' ? ' solo' : ''}`;
         l.className = view ? `bt-view bt-view-${view}` : 'bt-list';
         const lSig = view ? `${view}|${pSig}|${six}|${spos}|${s.soloPos}|${s.soloSeed}|${l.clientWidth}x${l.clientHeight}` : `${root}|${kind}|${genre}|${lo}|${hi}|${pSig}`;
-        if (l.dataset.sig !== lSig) { l.dataset.sig = lSig; l.innerHTML = view ? panels[view](l.clientWidth || 600, l.clientHeight || 360) : cards(); }
+        if (l.dataset.sig !== lSig) {
+          // Picking a track redraws the cards: keep the list where it was scrolled to,
+          // unless the filters changed, when it starts again from the top.
+          const filters = `${root}|${kind}|${genre}|${lo}|${hi}`;
+          const top = !view && l.dataset.filters === filters ? l.scrollTop : 0;
+          l.dataset.sig = lSig;
+          l.innerHTML = view ? panels[view](l.clientWidth || 600, l.clientHeight || 360) : cards();
+          if (!view) {
+            l.dataset.filters = filters;
+            l.scrollTop = top;
+            // The player grows when a track is picked, so the list gets shorter: keep the picked card in sight.
+            const on = l.querySelector('button.on');
+            if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+          } else l.scrollTop = 0;
+        }
       },
       act(name, value) {
         if (name === 'pick') api.set('track', String(value));
