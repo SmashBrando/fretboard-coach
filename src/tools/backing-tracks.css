@@ -33,16 +33,32 @@
 /* The scale to play, shown where the track list was. */
 .bt-see { min-height: 30px; margin-left: 6px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--accent); background: none; color: var(--accent); font-weight: 600; font-size: 14px; position: relative; }
 .bt-see::after { content: ''; position: absolute; inset: -8px -4px; } /* a 44px target around a small button */
-.bt-scale { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 6px; min-height: 0; min-width: 0; padding: 16px 16px 14px; border-radius: 16px; background: var(--panel); overflow: hidden; }
-.bt-scale header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.bt-scale h2 { font: 650 20px/1.2 var(--display); margin: 0; }
-.bt-scale > p { font-size: 14px; line-height: 1.3; color: var(--muted); }
-.bt-scale > p b { color: var(--ink); font-weight: 600; }
-.bt-scale header .seg { min-width: 0; }
-.bt-scale header .seg button { min-height: 44px; }
-.bt-scale header .navlink { flex: none; background: var(--panel2); }
+.bt-view { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 6px; min-height: 0; min-width: 0; padding: 14px 16px 12px; border-radius: 16px; background: var(--panel); overflow: hidden; }
+.bt-view header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bt-view header .seg { min-width: 0; }
+.bt-view .seg button { min-height: 44px; padding: 0 10px; }
+.bt-view header .seg button { padding: 0 18px; }
+.bt-view header .navlink { flex: none; background: var(--panel2); }
+.bt-view h2 { font: 650 20px/1.2 var(--display); margin: 0; white-space: nowrap; }
+.bt-view p { font-size: 14px; line-height: 1.3; color: var(--muted); }
+.bt-view p b { color: var(--ink); font-weight: 600; }
+.bt-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.bt-row .seg { flex: none; }
 .bt-pick { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .bt-pick .seg { flex: 1 1 auto; min-width: 0; }
-.bt-pick .seg button { padding: 0 8px; min-height: 44px; }
+.bt-view header .bt-new { margin-left: auto; border-color: var(--accent); color: var(--accent); background: none; }
+.bt-view-solo .bt-pick .seg:first-child { flex: none; }
+.bt-view-solo .bt-pick .seg button { padding: 0 8px; }
 .bt-neck { min-height: 0; overflow: hidden; }
 .bt-neck svg { display: block; }
+/* The solo: buttons, the tab, then what the letters mean. */
+.bt-view-solo { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.bt-key b { color: var(--accent); font-weight: 700; }
+.bt.solo .bt-chords, .bt.solo .bt-nochords { display: none; }
+/* The chords: one diagram each, side by side. */
+.bt-view-chords { grid-template-rows: auto auto minmax(0, 1fr); }
+.bt-grips { display: grid; justify-content: space-evenly; align-content: space-evenly; gap: 4px 6px; min-height: 0; min-width: 0; }
+.bt-grips figure { margin: 0; display: grid; justify-items: center; gap: 2px; min-width: 0; }
+.bt-grips figcaption { font: 700 22px/1.1 var(--display); }
+.bt-grips span { font-size: 13px; color: var(--muted); text-align: center; line-height: 1.2; }
+.bt-grips svg { display: block; }

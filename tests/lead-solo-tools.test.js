@@ -597,16 +597,108 @@ describe('backing track scales on the neck', () => {
   it('opens and closes the panel, and says why when it cannot', () => {
     const calls = [], toasts = [];
     const api = { set: (k, v) => calls.push([k, v]), toast: t => toasts.push(t) };
-    backingTracks.build({ ...backingTracks.defaults }, api).act('scale');
+    backingTracks.build({ ...backingTracks.defaults }, api).act('view', 'scale');
     expect(toasts).toEqual(['Tap a track first.']);
     const drum = TRACKS.find(t => t.kind === 'drums');
-    backingTracks.build({ ...backingTracks.defaults, track: drum.id }, api).act('scale');
+    backingTracks.build({ ...backingTracks.defaults, track: drum.id }, api).act('view', 'solo');
     expect(toasts).toHaveLength(2);
     const rt = backingTracks.build({ ...backingTracks.defaults, track: '315389385' }, api);
-    rt.act('scale');
+    rt.act('view', 'scale');
     rt.act('scalePos', 2);
     rt.act('scalePos', 'all');
     rt.act('scaleIx', 1);
-    expect(calls).toEqual([['showScale', true], ['scalePos', 2], ['scalePos', 'all'], ['scaleIx', 1]]);
+    rt.act('view', 'solo');
+    rt.act('soloPos', 3);
+    rt.act('view', '');
+    expect(calls).toEqual([['view', 'scale'], ['scalePos', 2], ['scalePos', 'all'], ['scaleIx', 1], ['view', 'solo'], ['soloPos', 3], ['view', '']]);
+    // The same button again closes the view.
+    const openRt = backingTracks.build({ ...backingTracks.defaults, track: '315389385', view: 'chords' }, api);
+    openRt.act('view', 'chords');
+    expect(calls.at(-1)).toEqual(['view', '']);
+    openRt.act('tab', 'chords');
+    expect(calls.at(-1)).toEqual(['view', 'chords']);
+    openRt.act('newSolo');
+    expect(calls.at(-1)[0]).toBe('soloSeed');
+  });
+});
+
+describe('made-up solos', () => {
+  it('reads chord names', async () => {
+    const { parseChord } = await import('../src/core/improv.js');
+    expect(parseChord('F#m7')).toMatchObject({ root: 6, type: 'm7', pcs: [6, 9, 1, 4] });
+    expect(parseChord('A/C#')).toMatchObject({ root: 9, type: 'maj', pcs: [9, 1, 4] });
+    expect(parseChord('B7')).toMatchObject({ root: 11, type: '7' });
+    expect(parseChord('GMaj9#11')).toMatchObject({ root: 7, type: 'maj7' });
+    expect(parseChord('Bb')).toMatchObject({ root: 10, type: 'maj' });
+    expect(parseChord('(/B)')).toBe(null);
+  });
+
+  it('lays out about 16 bars from the track, and keeps a 12-bar blues at 12', async () => {
+    const { songBars, trackChords } = await import('../src/core/improv.js');
+    const by = no => TRACKS.find(t => t.no === no);
+    expect(songBars(by('0016')).map(b => b.chords[0].name).join(' ')).toBe('C G Am F C G Am F C G Am F C G Am F');
+    expect(songBars(by('0070'))).toHaveLength(12);
+    expect(songBars(by('0001'))).toHaveLength(16);
+    expect(songBars(by('0001'))[8]).toMatchObject({ section: 'Chorus' });
+    expect(songBars(by('0001'))[8].chords.map(c => c.name)).toEqual(['D', 'A']);
+    expect(songBars(by('0010')).map(b => b.chords[0].name)).toEqual(Array(16).fill('Bm')); // no chords listed
+    expect(songBars(by('0117'))).toEqual([]); // drums
+    expect(trackChords(by('0001')).map(c => c.name)).toEqual(['A', 'D', 'E', 'F#m']);
+    for (const t of TRACKS) { const n = songBars(t).length; expect(n === 0 || (n >= 12 && n <= 16)).toBe(true); }
+  });
+
+  it('writes a solo for every track that fits its chords and its scale position', async () => {
+    const { makeSolo, soloPosition, SLOTS } = await import('../src/core/improv.js');
+    const { scaleOnNeck } = await import('../src/core/backing.js');
+    const { tabSvg, tabText } = await import('../src/ui/tab.js');
+    const pc = n => (n.midi + 1200) % 12;
+    let techs = 0, bends = 0;
+    for (const t of TRACKS) for (const scale of t.scales) for (const seed of [1, 2, 3]) {
+      const solo = makeSolo(t, scale, null, seed);
+      expect(solo.pos).toBe(soloPosition(scale));
+      expect(solo.bars.length).toBeGreaterThanOrEqual(12);
+      const neck = scaleOnNeck(scale, solo.pos);
+      const g = neck.positions[solo.pos];
+      const inScale = new Set(neck.spots.map(n => `${n.s}:${n.f}`));
+      solo.bars.forEach((bar, b) => {
+        expect(bar.notes.length).toBeGreaterThan(0);
+        bar.notes.forEach((n, k) => {
+          expect(n.slot >= 0 && n.slot < SLOTS).toBe(true);
+          if (k) expect(n.slot).toBeGreaterThan(bar.notes[k - 1].slot);
+          expect(inScale.has(`${n.s}:${n.f}`)).toBe(true); // the fretted note is in the scale
+          expect(n.f >= g.from && n.f <= g.to).toBe(true); // and in the chosen frets
+          if (n.tech) techs++;
+          if (n.bend) bends++;
+          if (n.tech === 'h' || n.tech === '/') expect(n.f).toBeGreaterThan(bar.notes[k - 1].f);
+          if (n.tech) expect(n.s).toBe(bar.notes[k - 1].s);
+        });
+        // A bar starts on a note of its chord whenever the position has one.
+        const first = bar.notes[0];
+        const reach = neck.spots.some(x => x.on && x.s >= 2 && bar.chords[0].pcs.includes((40 + [0, 5, 10, 15, 19, 24][x.s] + x.f) % 12));
+        expect(bar.chords[0].pcs.includes(pc(first)) || !reach).toBe(true);
+      });
+      // It ends on the root when the last chord has it, and otherwise on a note of that chord.
+      const last = solo.bars.at(-1).notes.at(-1);
+      const end = solo.bars.at(-1).chords.at(solo.bars.at(-1).chords.length > 1 && last.slot >= SLOTS / 2 ? 1 : 0);
+      const rootPc = (scale.key + ({ minpent: 9, blues: 9 }[scale.id] || 0)) % 12;
+      const canEnd = neck.spots.some(x => x.on && x.s >= 2 && end.pcs.includes((40 + [0, 5, 10, 15, 19, 24][x.s] + x.f) % 12));
+      if (end.pcs.includes(rootPc)) expect(pc(last)).toBe(rootPc);
+      else if (canEnd) expect(end.pcs.includes(pc(last))).toBe(true);
+      if (seed === 1) {
+        const svg = tabSvg(solo, 584, 400);
+        expect(svg).not.toMatch(/undefined|NaN/);
+        expect(tabText(solo).split('\n')).toHaveLength(6);
+      }
+    }
+    expect(techs).toBeGreaterThan(100);
+    expect(bends).toBeGreaterThan(20);
+  });
+
+  it('gives the same solo for the same seed and a different one for another', async () => {
+    const { makeSolo } = await import('../src/core/improv.js');
+    const { tabText } = await import('../src/ui/tab.js');
+    const t = TRACKS.find(x => x.no === '0038');
+    expect(tabText(makeSolo(t, t.scales[0], 2, 5))).toBe(tabText(makeSolo(t, t.scales[0], 2, 5)));
+    expect(tabText(makeSolo(t, t.scales[0], 2, 5))).not.toBe(tabText(makeSolo(t, t.scales[0], 2, 6)));
   });
 });
