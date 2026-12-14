@@ -156,7 +156,11 @@ export default {
         // away (the tab has the chord names over each bar).
         box.className = `bt${view === 'solo' ? ' solo' : ''}`;
         l.className = view ? `bt-view bt-view-${view}${big ? ' big' : ''}` : 'bt-list';
-        const bar = big && el.closest ? el.closest('.stage')?.querySelector('.bar') : null;
+        // While a view is open the top bar's Back button is hidden, so reaching for
+        // "Back to tracks" cannot leave the screen by mistake (the owner kept hitting it).
+        const stage = el.closest ? el.closest('.stage') : null;
+        if (stage) stage.classList.toggle('bt-open', !!view);
+        const bar = big && stage ? stage.querySelector('.bar') : null;
         l.style.top = bar ? `${Math.round(bar.getBoundingClientRect().bottom) + 8}px` : '';
         const lSig = view ? `${view}|${big}|${pSig}|${six}|${spos}|${s.soloPos}|${s.soloSeed}|${l.clientWidth}x${l.clientHeight}` : `${root}|${kind}|${genre}|${lo}|${hi}|${pSig}`;
         if (l.dataset.sig !== lSig) {
