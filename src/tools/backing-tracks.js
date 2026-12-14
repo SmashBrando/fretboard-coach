@@ -26,7 +26,7 @@ export default {
 
   tips: [
     'Tempo in BPM has two handles. Drag the left one up or the right one down to keep only tracks in that speed range.',
-    'The chords of the track are shown under the player, one box for each bar. Two chords in one box share that bar.',
+    'The chords of the track are shown under the player, one box for each bar. Two chords in one box share that bar. Each card shows the first line of its chords, with an upright line between bars.',
     'Pick a key, then narrow the list by type, genre or tempo if you like. Tap a track, then press play in the player at the top. The player belongs to Bandcamp, so play, pause and the slider are its own.',
     'Tracks are listed slowest first. Start slow.',
     'The line under the track name says which scale to use. Find that scale in the Scales steps first, in the same key.',
@@ -46,8 +46,10 @@ export default {
     const now = TRACKS.find(t => t.id === String(s.track)) || null;
 
     const player = () => (now
-      ? `<p class="bt-info"><b>${esc(now.keyName)}${now.bpm ? `, ${now.bpm} BPM` : ''}</b> ${esc(now.style)}. Play: <b>${esc(now.scale)}</b></p>
-        <div class="bt-frame"><iframe src="${embedUrl(now.id)}" title="Bandcamp player: ${esc(now.keyName)} backing track" loading="lazy" seamless></iframe></div>
+      ? `<div class="bt-top">
+          <div class="bt-frame"><iframe src="${embedUrl(now.id)}" title="Bandcamp player: ${esc(now.keyName)} backing track" loading="lazy" seamless></iframe></div>
+          <div class="bt-info"><h2>${esc(now.keyName)}${now.bpm ? `, ${now.bpm} BPM` : ''}</h2><p>${esc(now.style)}</p><p>Play: <b>${esc(now.scale)}</b></p></div>
+        </div>
         ${chords(now)}`
       : '<div><h2>Tap a track below</h2><p>Then press play in the player that appears here. Tracks are listed slowest first.</p></div>');
     // The chords of the track, one box per bar, so you can follow or play along.
@@ -55,9 +57,11 @@ export default {
       ? `<div class="bt-chords">${t.progression.map(([label, ...lines]) => `<div class="bt-sec">${label ? `<h3>${esc(label)}</h3>` : t.progression.length === 1 ? '<h3>Chords, one box per bar</h3>' : ''}
           ${lines.map(chordLine).map(l => `<p>${l.bars.map(b => `<i>${esc(b)}</i>`).join('')}${l.times ? `<span>${l.times}</span>` : ''}</p>`).join('')}</div>`).join('')}</div>`
       : t.kind === 'drums' ? '' : '<p class="bt-nochords">The artist does not list the chords for this track.</p>');
+    // On a card: the first line of the track's chords, bars divided by upright lines.
+    const firstLine = t => chordLine(t.progression[0][1]).bars.join(' | ');
     const cards = () => (list.length
       ? list.map(t => `<button type="button" data-tool="pick" data-v="${t.id}" class="${now && t.id === now.id ? 'on' : ''}">
-          <b>${esc(t.keyName)}${t.bpm ? ` · ${t.bpm}` : ''}</b><span>${esc(t.style)}${t.chords ? `: ${esc(t.chords)}` : ''}</span></button>`).join('')
+          <b>${esc(t.keyName)}${t.bpm ? ` · ${t.bpm}` : ''}</b><span>${esc(t.style)}</span>${t.progression.length ? `<em>${esc(firstLine(t))}</em>` : ''}</button>`).join('')
       : `<p class="empty">No tracks like that in ${esc(root)}. Try another type, genre, tempo or key.</p>`);
 
     return {
