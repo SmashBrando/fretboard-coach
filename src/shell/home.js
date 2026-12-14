@@ -7,7 +7,9 @@ import { GROUPS, tools } from '../tools/index.js';
 import { esc } from '../ui/dom.js';
 import { launchers } from './widgets.js';
 
-const stepsOf = id => tools.filter(t => t.group === id).slice(0, 4);
+const unitOf = id => GROUPS.find(g => g.id === id)?.unit;
+// An area has at most four steps. A list (Exercises) shows everything in it.
+const stepsOf = id => tools.filter(t => t.group === id).slice(0, unitOf(id) ? 16 : 4);
 export const areaHref = id => `#/area/${encodeURIComponent(id)}`;
 
 const EXTRAS = [
@@ -26,7 +28,7 @@ export function home(root) {
       <a class="navlink" href="#/terms">Terms</a>
     </header>
     <div class="cards">
-      ${GROUPS.map(g => card(g.id, areaHref(g.id), `${stepsOf(g.id).length} steps`)).join('')}
+      ${GROUPS.map(g => card(g.id, areaHref(g.id), `${stepsOf(g.id).length} ${g.unit || 'step'}s`)).join('')}
       ${EXTRAS.map(e => card(...e)).join('')}
     </div>
   </div>`;
@@ -40,8 +42,8 @@ export function area(root, id) {
   root.innerHTML = `
   <div class="home">
     <header class="bar"><a class="navlink" href="#/">Back</a><h1>${esc(g.id)}</h1><span class="spacer"></span>${launchers()}</header>
-    <div class="steps-row">${stepsOf(g.id).map((t, i) => `<a class="tile" href="#/tool/${encodeURIComponent(t.id)}">
-      <span class="tile-step">Step ${i + 1}</span>
+    <div class="steps-row${stepsOf(g.id).length > 8 ? ' many' : ''}">${stepsOf(g.id).map((t, i) => `<a class="tile" href="#/tool/${encodeURIComponent(t.id)}">
+      <span class="tile-step">${g.unit ? i + 1 : `Step ${i + 1}`}</span>
       <h3>${esc(t.title)}</h3>
       <p class="tile-blurb">${esc(t.blurb || '')}</p>
     </a>`).join('')}</div>

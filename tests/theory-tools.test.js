@@ -436,3 +436,47 @@ describe('Chord finder', () => {
     }
   });
 });
+
+/* ---------- the instructor's exercises ---------- */
+
+import { EXERCISES, exerciseSteps } from '../src/core/exercises.js';
+import { exerciseTool } from '../src/tools/exercise.js';
+
+describe('exercises', () => {
+  const steps = id => exerciseSteps(EXERCISES.find(e => e.id === id)).map(n => `${n.s}:${n.f}`);
+
+  it('reads the tabs as written', () => {
+    expect(steps('pentatonic-1')).toEqual(['0:5', '0:8', '1:5', '1:7', '2:5', '2:7', '3:5', '3:7', '4:5', '4:8', '5:5', '5:8', '5:5', '4:8', '4:5', '3:7', '3:5', '2:7', '2:5', '1:7', '1:5', '0:8', '0:5']);
+    expect(steps('segovia-c-major').slice(0, 9)).toEqual(['1:3', '1:5', '2:2', '2:3', '2:5', '3:2', '3:4', '3:5', '3:7']);
+    expect(steps('odair-b-e').slice(0, 4)).toEqual(['4:1', '5:4', '4:2', '5:1']);
+    expect(steps('odair-g-e').slice(0, 4)).toEqual(['3:1', '5:4', '3:2', '5:1']);
+    expect(steps('pentatonic-5')[0]).toBe('0:15');
+  });
+
+  it('continues the patterns the sheet leaves open', () => {
+    expect(steps('chromatic-vertical')).toHaveLength(24 + 3 + 20);
+    expect(steps('chromatic-horizontal').slice(11, 14)).toEqual(['0:12', '1:12', '1:11']);
+    expect(steps('chromatic-horizontal')).toHaveLength(72);
+    expect(steps('bumblebee-up').slice(0, 17).map(x => +x.slice(2))).toEqual([1, 2, 1, 2, 3, 2, 1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 2]);
+    expect(steps('bumblebee-down').slice(0, 17).map(x => +x.slice(2))).toEqual([12, 11, 12, 11, 10, 11, 12, 11, 10, 9, 10, 11, 12, 11, 10, 9, 11]);
+    expect(Math.min(...steps('bumblebee-down').map(x => +x.slice(2)))).toBe(1);
+    expect(steps('string-arpeggios').slice(12, 15)).toEqual(['5:5', '4:5', '4:9']);
+  });
+
+  it('every exercise builds, draws every step and stays on the neck', () => {
+    expect(EXERCISES).toHaveLength(14);
+    for (const ex of EXERCISES) {
+      const tool = exerciseTool(ex);
+      const { rt } = run(tool);
+      expect(rt.length).toBeGreaterThan(8);
+      const el = fakeEl();
+      for (let i = 0; i < rt.length; i++) {
+        rt.draw(el, i, true);
+        expect(el.innerHTML).not.toMatch(/undefined|NaN/);
+        expect(rt.now(i).big).toMatch(/^[EADGBe] \d+$/);
+        expect(rt.strip(i).filter(c => c.on)).toHaveLength(1);
+      }
+      expect(ex.about.length).toBeLessThanOrEqual(200);
+    }
+  });
+});

@@ -105,6 +105,7 @@ export const TERMS = [
 
 // One line per tool: what it is and why you are doing it.
 export const WHAT = {
+  exercise: 'A warm-up from your instructor\u2019s exercise sheet. It is a finger workout, not a piece of music: it builds clean, even notes and gets both hands working together.',
   'c-major-scale': 'The C major scale in one position, up and down in time. It trains your fingers to know where the seven notes of the key are.',
   'a-major-scale': 'The A major scale in one position, up and down in time. Same idea as C major, in a different key and place on the neck.',
   'picking-triplets': 'A finger and picking workout, not a piece of music. It builds the left and right hand working together across two strings.',
@@ -130,6 +131,7 @@ export const WHAT = {
 
 // Which words to explain inside each tool.
 const WORDS = {
+  exercise: ['fret', 'position', 'picking', 'pentatonic', 'majorscale', 'arpeggio', 'bpm', 'clean'],
   'c-major-scale': ['majorscale', 'root', 'position', 'picking', 'bpm', 'clean'],
   'a-major-scale': ['majorscale', 'root', 'position', 'picking', 'bpm', 'clean'],
   'picking-triplets': ['picking', 'fret', 'bpm', 'clean'],
@@ -154,6 +156,6 @@ const WORDS = {
   tune: ['key', 'majorscale', 'chord', 'bar', 'beat', 'perclick', 'bpm', 'clean'],
 };
 
-const family = id => (id && id.startsWith('song:') ? 'song' : id && id.startsWith('tune-') ? 'tune' : id);
+const family = id => (id && id.startsWith('song:') ? 'song' : id && id.startsWith('tune-') ? 'tune' : id && id.startsWith('ex-') ? 'exercise' : id);
 export const whatFor = id => WHAT[family(id)] || '';
 export const wordsFor = id => (WORDS[family(id)] || []).map(w => TERMS.find(t => t.id === w)).filter(Boolean);

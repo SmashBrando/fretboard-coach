@@ -260,6 +260,12 @@ dd { margin: 0; font-size: 16px; line-height: 1.4; color: var(--ink); }
 .tile-step { font: 600 16px/1.2 var(--body); color: var(--accent); }
 .tile h3 { font: 650 26px/1.15 var(--display); text-wrap: balance; }
 .tile-blurb { color: var(--muted); font-size: 16px; line-height: 1.3; }
+/* More than eight tiles (Exercises): four rows, smaller type. */
+.steps-row.many { grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.steps-row.many .tile { padding: 10px 16px; gap: 3px; border-radius: 16px; }
+.steps-row.many .tile-step { font-size: 14px; }
+.steps-row.many h3 { font-size: 20px; }
+.steps-row.many .tile-blurb { font-size: 14px; }
 
 .paste { display: none; }
 .paste:popover-open { display: grid; gap: 12px; }

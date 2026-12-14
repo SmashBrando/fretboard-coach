@@ -5,6 +5,7 @@
 //   dots:    [{ s, f, color, text, ring, big, small, op }]
 //   regions: [{ from, to, label, color }]   highlighted fret ranges
 //   from/to: the frets to show. Leave out for the whole neck.
+//   max:     the highest fret that can be shown (15 unless a tool needs to go higher).
 //   hit:     true makes every string and fret tappable. Each spot carries
 //            data-tool="fret" data-v="<string>:<fret>", which the stage passes to rt.act.
 
@@ -12,11 +13,11 @@ import { COL, MAXF, OPEN } from '../core/theory.js';
 
 const fpos = f => 1 - Math.pow(2, -f / 12);
 
-export function fretboard(el, { dots = [], regions = [], from = 0, to = MAXF, hit = false } = {}) {
+export function fretboard(el, { dots = [], regions = [], from = 0, to = MAXF, max = MAXF, hit = false } = {}) {
   const W = el.clientWidth || 800;
   const H = el.clientHeight || 300;
   from = Math.max(0, from);
-  to = Math.min(MAXF, Math.max(to, from + 3));
+  to = Math.min(max, Math.max(to, from + 3));
   const left = from === 0 ? 0 : from - 1; // fret wire at the left edge
   const showNut = left === 0;
 
@@ -53,7 +54,7 @@ export function fretboard(el, { dots = [], regions = [], from = 0, to = MAXF, hi
 
   const inlay = (f, cy) => `<circle cx="${xc(f)}" cy="${cy}" r="${sw * 0.13}" fill="#e6dcc6" fill-opacity=".32"/>`;
   const mid = (y(2) + y(3)) / 2;
-  for (const f of [3, 5, 7, 9, 15]) if (f > left && f <= to) o += inlay(f, mid);
+  for (const f of [3, 5, 7, 9, 15, 17]) if (f > left && f <= to) o += inlay(f, mid);
   if (12 > left && 12 <= to) o += inlay(12, (y(1) + y(2)) / 2) + inlay(12, (y(3) + y(4)) / 2);
 
   for (let f = left + (showNut ? 1 : 0); f <= to; f++) o += `<line x1="${x(f)}" y1="${y0}" x2="${x(f)}" y2="${y1}" stroke="#c4bdb0" stroke-width="2.5"/>`;
@@ -63,7 +64,7 @@ export function fretboard(el, { dots = [], regions = [], from = 0, to = MAXF, hi
   // Fret numbers: every fret when zoomed in, landmarks only on the whole neck.
   const zoomed = to - left <= 9;
   for (let f = left + 1; f <= to; f++) {
-    if (!zoomed && ![3, 5, 7, 9, 12, 15].includes(f)) continue;
+    if (!zoomed && ![3, 5, 7, 9, 12, 15, 17].includes(f)) continue;
     o += `<text x="${xc(f)}" y="${y1 + labelSize + 8}" text-anchor="middle" font-size="${labelSize}" fill="#9db3a8" font-weight="600">${f}</text>`;
   }
 

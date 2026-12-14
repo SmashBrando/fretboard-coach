@@ -2,7 +2,7 @@
 //
 // To add a tool: write a file in this folder that exports a tool object
 // (see CLAUDE.md, "Adding a tool") and add it to `tools` below.
-// Keep each area to 4 steps or fewer: the home screen shows an area as one row of four.
+// Keep each area to 4 steps or fewer. Exercises is the exception: a list of warm-ups, not steps.
 
 import { data } from '../core/store.js';
 import { songTool } from './song-tool.js';
@@ -12,6 +12,7 @@ import { cagedAll, cagedOpen, cagedSlide } from './caged.js';
 import chordChanges from './chord-changes.js';
 import chordFinder from './chord-finder.js';
 import chordProgressions from './chord-progressions.js';
+import { exerciseTool } from './exercise.js';
 import keysChords from './keys-chords.js';
 import metronome from './metronome.js';
 import neckNotes from './neck-notes.js';
@@ -24,6 +25,7 @@ import shapeChanges from './shape-changes.js';
 import soloTargets from './solo-targets.js';
 import strumming from './strumming.js';
 import tuner from './tuner.js';
+import { EXERCISES } from '../core/exercises.js';
 import { TUNES } from '../core/tunes.js';
 import { tuneTool } from './tune.js';
 
@@ -34,6 +36,8 @@ export const GROUPS = [
   { id: 'CAGED' },
   { id: 'Scales' },
   { id: 'Chord Progressions' },
+  // The instructor's warm-up sheet. `unit` says its tools are a list to work through, not steps to learn in order.
+  { id: 'Exercises', unit: 'exercise' },
 ];
 
 // The order here is the step order inside each area.
@@ -44,6 +48,8 @@ export const tools = [
   scaleChord, scalePositions, scaleAll,
   // Chord progressions
   keysChords, chordProgressions,
+  // Exercises (core/exercises.js)
+  ...EXERCISES.map(exerciseTool),
 ];
 
 // Put away at the owner's request (December 2026) to keep the home screen to what he
@@ -60,7 +66,8 @@ const retired = [
 export function stepOf(tool) {
   const steps = tools.filter(t => t.group === tool.group);
   const i = steps.indexOf(tool);
-  return i < 0 ? null : { n: i + 1, of: steps.length, next: steps[i + 1] || null };
+  const unit = GROUPS.find(g => g.id === tool.group)?.unit || '';
+  return i < 0 ? null : { n: i + 1, of: steps.length, next: steps[i + 1] || null, unit };
 }
 
 // Reached from the top bar of the home screen, not from an area.

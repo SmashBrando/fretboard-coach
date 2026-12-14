@@ -35,8 +35,8 @@ function route() {
     const st = stepOf(tool);
     leave = stage(root, tool, st ? {
       back: areaHref(tool.group),
-      kicker: `${tool.group}, Step ${st.n} of ${st.of}`,
-      extraLinks: st.next ? `<a class="navlink" href="#/tool/${encodeURIComponent(st.next.id)}">Next step</a>` : '',
+      kicker: st.unit ? `${tool.group}, ${st.n} of ${st.of}` : `${tool.group}, Step ${st.n} of ${st.of}`,
+      extraLinks: st.next ? `<a class="navlink" href="#/tool/${encodeURIComponent(st.next.id)}">${st.unit ? 'Next' : 'Next step'}</a>` : '',
     } : {});
   }
   else if (screen === 'area') leave = area(root, id);
