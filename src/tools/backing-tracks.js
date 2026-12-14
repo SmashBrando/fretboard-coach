@@ -58,7 +58,7 @@ export default {
     const player = () => (now
       ? `<div class="bt-top">
           <div class="bt-frame"><iframe src="${embedUrl(now.id)}" title="Bandcamp player: ${esc(now.keyName)} backing track" loading="lazy" seamless></iframe></div>
-          <div class="bt-info"><h2>${esc(now.keyName)}${now.bpm ? `, ${now.bpm} BPM` : ''}</h2><p>${esc(now.style)}</p><p>Play: <b>${esc(now.scale)}</b>${now.scales.length ? ' <button type="button" class="bt-see" data-tool="view" data-v="scale">Show it</button>' : ''}</p>${wide(now) ? '' : chords(now)}</div>
+          <div class="bt-info"><h2>${esc(now.keyName)}${now.bpm ? `, ${now.bpm} BPM` : ''}</h2><p>${esc(now.style)}</p><p class="bt-playline"><span>Play: <b>${esc(now.scale)}</b></span>${now.scales.length ? '<button type="button" class="bt-see" data-tool="view" data-v="scale">Show it</button>' : ''}</p>${wide(now) ? '' : chords(now)}</div>
         </div>${wide(now) ? chords(now) : ''}`
       : '<div><h2>Tap a track below</h2><p>Then press play in the player that appears here. Tracks are listed slowest first.</p></div>');
     // A track in three or more parts has its chords across the full width, under the player,

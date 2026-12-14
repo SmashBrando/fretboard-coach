@@ -33,8 +33,11 @@
 .bt-list .empty { grid-column: 1 / -1; color: var(--muted); font-size: 17px; align-self: start; padding: 10px 4px; }
 
 /* The scale to play, shown where the track list was. */
-.bt-see { min-height: 30px; margin-left: 6px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--accent); background: none; color: var(--accent); font-weight: 600; font-size: 14px; position: relative; }
-.bt-see::after { content: ''; position: absolute; inset: -8px -4px; } /* a 44px target around a small button */
+/* The Play line and its button: side by side when there is room. When the button has to drop
+   to the next line it sits at the left edge with a clear gap above it. */
+.bt-playline { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 8px; }
+.bt-see { flex: none; min-height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--accent); background: none; color: var(--accent); font-weight: 600; font-size: 14px; position: relative; }
+.bt-see::after { content: ''; position: absolute; inset: -7px -4px; } /* a 44px target around a small button */
 .bt-view { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 6px; min-height: 0; min-width: 0; padding: 14px 16px 12px; border-radius: 16px; background: var(--panel); overflow: hidden; }
 .bt-view header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .bt-view header .seg { min-width: 0; }
