@@ -539,3 +539,22 @@ describe('band backing', () => {
     }
   });
 });
+
+describe('backing track chords', () => {
+  it('gives each track its progression, from the description or else the title', async () => {
+    const { TRACKS, chordLine } = await import('../src/core/backing.js');
+    const by = no => TRACKS.find(t => t.no === no).progression;
+    expect(by('0001')).toEqual([['Verse', 'A - D - A - E x3', 'A - D - E - E x1'], ['Chorus', 'D A - E F#m - D A - E x3', 'D A - E F#m - D E - A x1']]);
+    expect(by('0015')).toEqual([['', 'F - Dm - Bb - C']]); // only in the title
+    expect(by('0010')).toEqual([]); // the artist does not list them
+    expect(chordLine('D A - E F#m - D E - A x3')).toEqual({ bars: ['D A', 'E F#m', 'D E', 'A'], times: '3 times' });
+    expect(chordLine('A - D - E - E x1').times).toBe('once');
+    expect(chordLine('C - G - Am - F')).toEqual({ bars: ['C', 'G', 'Am', 'F'], times: '' });
+    const listed = TRACKS.filter(t => t.kind !== 'drums' && t.progression.length);
+    expect(listed.length).toBeGreaterThan(105);
+    for (const t of listed) for (const [, ...lines] of t.progression) {
+      expect(lines.length).toBeGreaterThan(0);
+      expect(lines.length).toBeLessThanOrEqual(3); // what fits above the track list
+    }
+  });
+});

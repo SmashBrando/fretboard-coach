@@ -120,6 +120,8 @@ const RAW = `
 1347729692~0144 - Pop Rock Backing Track D Minor - 70 BPM - Dm Bb F
 `;
 
+import { TRACK_CHORDS } from './backing-chords.js';
+
 const CHORD = /^[A-G][#b]?(m|m7|7|maj7|sus[24])?$/;
 const MINOR_MODES = ['Minor', 'm', 'Dorian'];
 
@@ -145,7 +147,9 @@ export function parseTrack(line) {
     : blues ? `${root} minor pentatonic or the ${root} blues scale`
       : minor ? `${root} minor pentatonic`
         : mode === 'Major' ? `${root} major pentatonic or the ${root} major scale` : `${root} major pentatonic`;
-  return { id, no, style, genre: genreOf(style), root, mode, kind, blues, keyName, bpm, chords, scale };
+  // The full progression: from the artist's description, or else the chords in the title.
+  const progression = TRACK_CHORDS[no] || (chords ? [['', chords.split(' ').join(' - ')]] : []);
+  return { id, no, style, genre: genreOf(style), root, mode, kind, blues, keyName, bpm, chords, progression, scale };
 }
 
 // The many style names in the titles, gathered into a few genres for the filter.
@@ -178,6 +182,13 @@ export function tracksFor(root, kind = 'all', genre = 'all', [lo, hi] = BPM_RANG
   const inTempo = t => (t.bpm == null ? whole : t.bpm >= lo && t.bpm <= hi);
   return TRACKS.filter(t => inTempo(t) && (t.kind === 'drums' ? kind === 'all' && genre === 'all' : t.root === root && (kind === 'all' || t.kind === kind) && (genre === 'all' || t.genre === genre)))
     .sort((a, b) => (a.kind === 'drums') - (b.kind === 'drums') || (a.bpm || 999) - (b.bpm || 999));
+}
+
+// One line of a progression ("D A - E F#m - D E - A x3") as its bars and how often to play it.
+export function chordLine(line) {
+  const m = line.match(/^(.*?)(?: x(\d+))?$/);
+  const n = +m[2] || 0;
+  return { bars: m[1].split(' - '), times: n > 1 ? `${n} times` : n === 1 ? 'once' : '' };
 }
 
 // Bandcamp's embedded player for one track.

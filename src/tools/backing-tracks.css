@@ -1,16 +1,24 @@
-/* Backing tracks: the player on top, the tracks for one key underneath. */
+/* Backing tracks: the player and the track's chords on top, the tracks for one key underneath. */
 
-.bt { display: grid; grid-template-rows: 136px minmax(0, 1fr); gap: 10px; height: 100%; min-width: 0; }
-.bt-player { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: center; gap: 16px; padding: 8px 16px; border-radius: 16px; background: var(--panel); overflow: hidden; }
-.bt-player.empty { grid-template-columns: 1fr; }
-.bt-player h2 { font: 650 20px/1.2 var(--display); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bt-player .one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bt-player > div { min-width: 0; }
+.bt { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; height: 100%; min-width: 0; }
+.bt-player { --zoom: 1.2; display: grid; gap: 8px; padding: 10px 16px 12px; border-radius: 16px; background: var(--panel); overflow: hidden; min-width: 0; }
+.bt-player.empty { padding: 16px; }
+.bt-player h2 { font: 650 20px/1.2 var(--display); margin-bottom: 2px; }
 .bt-player p { font-size: 14px; line-height: 1.3; color: var(--muted); }
 .bt-player p b { color: var(--ink); font-weight: 600; }
-.bt-player iframe { border: 0; width: 100%; height: 120px; }
+.bt-info { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bt-info b:first-child { font: 650 18px/1.2 var(--display); margin-right: 6px; }
+/* Bandcamp's player is a fixed 120px tall. It is drawn larger so its buttons are easier to hit. */
+.bt-frame { height: calc(120px * var(--zoom)); overflow: hidden; }
+.bt-frame iframe { border: 0; display: block; width: calc(100% / var(--zoom)); height: 120px; transform: scale(var(--zoom)); transform-origin: 0 0; }
+.bt-chords { display: flex; flex-wrap: wrap; gap: 6px 20px; min-width: 0; }
+.bt-sec { min-width: 0; display: grid; gap: 4px; align-content: start; }
+.bt-sec h3 { font: 600 13px/1.2 var(--body); color: var(--muted); margin: 0; white-space: nowrap; }
+.bt-sec p { display: flex; align-items: center; gap: 4px; }
+.bt-sec i { font: 650 16px/1 var(--display); font-style: normal; color: var(--ink); min-width: 34px; padding: 6px 7px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); text-align: center; white-space: nowrap; }
+.bt-sec span { font-size: 13px; color: var(--muted); white-space: nowrap; margin-left: 2px; }
 .bt-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 8px; min-height: 0; }
-.bt-list button { min-width: 0; min-height: 44px; padding: 4px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); text-align: left; display: grid; align-content: center; gap: 2px; overflow: hidden; }
+.bt-list button { min-width: 0; min-height: 0; padding: 2px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); text-align: left; display: grid; align-content: center; gap: 2px; overflow: hidden; }
 .bt-list button b { font: 650 18px/1.1 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bt-list button span { font-size: 13px; line-height: 1.2; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bt-list button.on { background: var(--panel2); border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
