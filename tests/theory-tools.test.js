@@ -458,12 +458,20 @@ describe('exercises', () => {
     expect(steps('pentatonic-5')[0]).toBe('0:15');
   });
 
-  it('reads the two handwritten exercises as written', () => {
-    expect(steps('pentatonic-threes')).toEqual([
+  it('plays the two handwritten exercises up as written, then back down', () => {
+    const threes = steps('pentatonic-threes');
+    expect(threes.slice(0, 30)).toEqual([
       '0:5', '0:8', '1:5', '0:8', '1:5', '1:7', '1:5', '1:7', '2:5', '1:7', '2:5', '2:7', '2:5', '2:7', '3:5',
       '2:7', '3:5', '3:7', '3:5', '3:7', '4:5', '3:7', '4:5', '4:8', '4:5', '4:8', '5:5', '4:8', '5:5', '5:8',
     ]);
-    expect(steps('string-skipping')).toEqual(['0:5', '2:7', '0:8', '3:5', '1:5', '3:7', '1:7', '4:5', '2:5', '4:8', '2:7', '5:5', '3:5', '5:8']);
+    expect(threes).toHaveLength(60);
+    expect(threes.slice(30, 39)).toEqual(['5:8', '5:5', '4:8', '5:5', '4:8', '4:5', '4:8', '4:5', '3:7']); // still whole groups of three
+    expect(threes.slice(-3)).toEqual(['1:5', '0:8', '0:5']);
+    const skips = steps('string-skipping');
+    expect(skips.slice(0, 14)).toEqual(['0:5', '2:7', '0:8', '3:5', '1:5', '3:7', '1:7', '4:5', '2:5', '4:8', '2:7', '5:5', '3:5', '5:8']);
+    expect(skips.slice(14)).toEqual(['3:5', '5:5', '2:7', '4:8', '2:5', '4:5', '1:7', '3:7', '1:5', '3:5', '0:8', '2:7', '0:5']);
+    // every move in it really jumps over at least one string
+    skips.slice(1).forEach((x, i) => expect(Math.abs(+x[0] - +skips[i][0])).toBeGreaterThanOrEqual(2));
   });
 
   it('continues the patterns the sheet leaves open', () => {

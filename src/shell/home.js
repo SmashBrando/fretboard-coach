@@ -9,7 +9,9 @@ import { launchers } from './widgets.js';
 
 const unitOf = id => GROUPS.find(g => g.id === id)?.unit;
 // An area has at most four steps. A list (Exercises) shows everything in it.
-const stepsOf = id => tools.filter(t => t.group === id).slice(0, unitOf(id) ? 16 : 4);
+const stepsOf = id => tools.filter(t => t.group === id).slice(0, unitOf(id) ? undefined : 4);
+// More than 8 tiles: four smaller rows. More than 16: the tiles scroll inside their own box.
+const rowsClass = n => `steps-row${n > 8 ? ' many' : ''}${n > 16 ? ' more' : ''}`;
 export const areaHref = id => `#/area/${encodeURIComponent(id)}`;
 
 const EXTRAS = [
@@ -42,7 +44,7 @@ export function area(root, id) {
   root.innerHTML = `
   <div class="home">
     <header class="bar"><a class="navlink" href="#/">Back</a><h1>${esc(g.id)}</h1><span class="spacer"></span>${launchers()}</header>
-    <div class="steps-row${stepsOf(g.id).length > 8 ? ' many' : ''}">${stepsOf(g.id).map((t, i) => `<a class="tile" href="#/tool/${encodeURIComponent(t.id)}">
+    <div class="${rowsClass(stepsOf(g.id).length)}">${stepsOf(g.id).map((t, i) => `<a class="tile" href="#/tool/${encodeURIComponent(t.id)}">
       <span class="tile-step">${g.unit ? i + 1 : `Step ${i + 1}`}</span>
       <h3>${esc(t.title)}</h3>
       <p class="tile-blurb">${esc(t.blurb || '')}</p>

@@ -100,15 +100,17 @@ A|-------3-5-7-----------------------------------------------7-5-3------|
 E|-3-5-7----------------------------------------------------------7-5-3-|` },
   { id: 'string-arpeggios', title: 'Single String Arpeggios', blurb: 'Big jumps along one string', notes: arpeggios,
     about: 'Frets 5, 9, 12 and 17 up and down the high e string, then the same on every other string. Your hand shifts where the sheet has a star: at 12 going up and at 9 coming down.' },
-  // These two are from a handwritten sheet (December 2026). Both go up only, as written.
-  { id: 'pentatonic-threes', title: 'Pentatonic Groups of 3', blurb: 'Three up, step back, repeat', about: 'The first pentatonic position in groups of three. Play three notes up the scale, then start the next three from the second note of the last group.', tab: `
+  // These two are from a handwritten sheet (December 2026). The sheet only writes the way up;
+  // `down` plays the same notes back down. Groups of three play the top note twice, so every
+  // group still has three notes.
+  { id: 'pentatonic-threes', title: 'Pentatonic Groups of 3', down: true, topTwice: true, blurb: 'Three up, step back, repeat', about: 'The first pentatonic position in groups of three. Play three notes, then start the next three from the second note of the last group. Up to the top, then the same way back down.', tab: `
 E|-------------------------------------------------------------5----5-8--|
 B|-----------------------------------------------5----5-8--5-8----8------|
 G|---------------------------------5----5-7--5-7----7--------------------|
 D|-------------------5----5-7--5-7----7----------------------------------|
 A|-----5----5-7--5-7----7------------------------------------------------|
 E|-5-8----8--------------------------------------------------------------|` },
-  { id: 'string-skipping', title: 'String Skipping', blurb: 'Jumping over strings', about: 'The first pentatonic position, jumping between a low note and a higher one so the pick has to pass over one or two strings each time.', tab: `
+  { id: 'string-skipping', title: 'String Skipping', down: true, blurb: 'Jumping over strings', about: 'The first pentatonic position, jumping between a low note and a higher one so the pick has to pass over one or two strings each time. Up to the top, then back down.', tab: `
 E|-----------------------5---8-|
 B|---------------5---8---------|
 G|-------5---7-------------5---|
@@ -117,8 +119,14 @@ A|---------5---7---------------|
 E|-5---8-----------------------|` },
 ];
 
+const fromTab = tab => parseTab(tab).steps.map(({ notes: [n] }) => ({ s: n.s, f: n.f, shift: !!n.star }));
+const upAndDown = (up, topTwice) => [...up, ...up.slice(0, topTwice ? up.length : -1).reverse()];
+
 const cache = new Map();
 export function exerciseSteps(ex) {
-  if (!cache.has(ex.id)) cache.set(ex.id, ex.notes ? ex.notes() : parseTab(ex.tab).steps.map(st => ({ s: st.notes[0].s, f: st.notes[0].f, shift: !!st.notes[0].star })));
+  if (!cache.has(ex.id)) {
+    const steps = ex.notes ? ex.notes() : fromTab(ex.tab);
+    cache.set(ex.id, ex.down ? upAndDown(steps, ex.topTwice) : steps);
+  }
   return cache.get(ex.id);
 }
