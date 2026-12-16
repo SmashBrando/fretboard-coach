@@ -1,7 +1,7 @@
-// The warm-up exercises from the instructor's "Exercise Tabs" sheet. Each one is a run of
-// single notes, played one per click. Most are kept as the tab the instructor wrote
-// (high e string on top). Where the sheet says "continue the pattern", the rest of the
-// pattern is worked out here.
+// The warm-up exercises from the instructor's "Exercise Tabs" sheet, plus two handwritten
+// ones. Each one is a run of single notes, played one per click. Most are kept as the tab
+// the instructor wrote (high e string on top). Where the sheet says "continue the pattern",
+// the rest of the pattern is worked out here.
 //
 // exerciseSteps(ex) gives [{ s, f, shift }]: s is the string (0 = low E, 5 = high e), f the fret.
 // shift is true where the sheet has a star: the hand moves along the neck to reach that note.
@@ -100,6 +100,21 @@ A|-------3-5-7-----------------------------------------------7-5-3------|
 E|-3-5-7----------------------------------------------------------7-5-3-|` },
   { id: 'string-arpeggios', title: 'Single String Arpeggios', blurb: 'Big jumps along one string', notes: arpeggios,
     about: 'Frets 5, 9, 12 and 17 up and down the high e string, then the same on every other string. Your hand shifts where the sheet has a star: at 12 going up and at 9 coming down.' },
+  // These two are from a handwritten sheet (December 2026). Both go up only, as written.
+  { id: 'pentatonic-threes', title: 'Pentatonic Groups of 3', blurb: 'Three up, step back, repeat', about: 'The first pentatonic position in groups of three. Play three notes up the scale, then start the next three from the second note of the last group.', tab: `
+E|-------------------------------------------------------------5----5-8--|
+B|-----------------------------------------------5----5-8--5-8----8------|
+G|---------------------------------5----5-7--5-7----7--------------------|
+D|-------------------5----5-7--5-7----7----------------------------------|
+A|-----5----5-7--5-7----7------------------------------------------------|
+E|-5-8----8--------------------------------------------------------------|` },
+  { id: 'string-skipping', title: 'String Skipping', blurb: 'Jumping over strings', about: 'The first pentatonic position, jumping between a low note and a higher one so the pick has to pass over one or two strings each time.', tab: `
+E|-----------------------5---8-|
+B|---------------5---8---------|
+G|-------5---7-------------5---|
+D|---7-------------5---7-------|
+A|---------5---7---------------|
+E|-5---8-----------------------|` },
 ];
 
 const cache = new Map();

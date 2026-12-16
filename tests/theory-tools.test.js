@@ -458,6 +458,14 @@ describe('exercises', () => {
     expect(steps('pentatonic-5')[0]).toBe('0:15');
   });
 
+  it('reads the two handwritten exercises as written', () => {
+    expect(steps('pentatonic-threes')).toEqual([
+      '0:5', '0:8', '1:5', '0:8', '1:5', '1:7', '1:5', '1:7', '2:5', '1:7', '2:5', '2:7', '2:5', '2:7', '3:5',
+      '2:7', '3:5', '3:7', '3:5', '3:7', '4:5', '3:7', '4:5', '4:8', '4:5', '4:8', '5:5', '4:8', '5:5', '5:8',
+    ]);
+    expect(steps('string-skipping')).toEqual(['0:5', '2:7', '0:8', '3:5', '1:5', '3:7', '1:7', '4:5', '2:5', '4:8', '2:7', '5:5', '3:5', '5:8']);
+  });
+
   it('continues the patterns the sheet leaves open', () => {
     expect(steps('chromatic-vertical')).toHaveLength(24 + 3 + 20);
     expect(steps('chromatic-horizontal').slice(11, 14)).toEqual(['0:12', '1:12', '1:11']);
@@ -469,7 +477,7 @@ describe('exercises', () => {
   });
 
   it('every exercise builds, draws every step and stays on the neck', () => {
-    expect(EXERCISES).toHaveLength(14);
+    expect(EXERCISES).toHaveLength(16);
     for (const ex of EXERCISES) {
       const tool = exerciseTool(ex);
       const { rt } = run(tool);
