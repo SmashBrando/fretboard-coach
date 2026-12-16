@@ -102,15 +102,16 @@ E|-3-5-7----------------------------------------------------------7-5-3-|` },
     about: 'Frets 5, 9, 12 and 17 up and down the high e string, then the same on every other string. Your hand shifts where the sheet has a star: at 12 going up and at 9 coming down.' },
   // These two are from a handwritten sheet (December 2026). The sheet only writes the way up;
   // `down` plays the same notes back down. Groups of three play the top note twice, so every
-  // group still has three notes.
-  { id: 'pentatonic-threes', title: 'Pentatonic Groups of 3', down: true, topTwice: true, group: 3, blurb: 'Three up, step back, repeat', about: 'The first pentatonic position in groups of three. Play three notes, then start the next three from the second note of the last group. Up to the top, then the same way back down.', tab: `
+  // group still has three notes. Shown as tab only: most notes come round several times, which
+  // was messy on the neck.
+  { id: 'pentatonic-threes', title: 'Pentatonic Groups of 3', down: true, topTwice: true, group: 3, tabOnly: true, blurb: 'Three up, step back, repeat', about: 'The first pentatonic position in groups of three. Play three notes, then start the next three from the second note of the last group. Up to the top, then the same way back down.', tab: `
 E|-------------------------------------------------------------5----5-8--|
 B|-----------------------------------------------5----5-8--5-8----8------|
 G|---------------------------------5----5-7--5-7----7--------------------|
 D|-------------------5----5-7--5-7----7----------------------------------|
 A|-----5----5-7--5-7----7------------------------------------------------|
 E|-5-8----8--------------------------------------------------------------|` },
-  { id: 'string-skipping', title: 'String Skipping', down: true, blurb: 'Jumping over strings', about: 'The first pentatonic position, jumping between a low note and a higher one so the pick has to pass over one or two strings each time. Up to the top, then back down.', tab: `
+  { id: 'string-skipping', title: 'String Skipping', down: true, tabOnly: true, blurb: 'Jumping over strings', about: 'The first pentatonic position, jumping between a low note and a higher one so the pick has to pass over one or two strings each time. Up to the top, then back down.', tab: `
 E|-----------------------5---8-|
 B|---------------5---8---------|
 G|-------5---7-------------5---|

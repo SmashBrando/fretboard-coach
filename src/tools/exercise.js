@@ -11,20 +11,14 @@ const at = n => `${n.s}:${n.f}`;
 
 // For every place on the neck the exercise uses, the steps still to come that play it,
 // counting from step i. Many notes are played more than once, so a place can have several.
-// `turn` is the step where the exercise starts back down: only the numbers on this side of it
-// are listed, so a dot never has to hold both. A place that is finished on this side gives
-// its numbers on the other side.
-export function turnsAhead(steps, i, turn = steps.length) {
-  const down = i >= turn;
-  const turns = new Map();
-  for (let d = 0; d < steps.length; d++) {
-    const k = (i + d) % steps.length;
-    const side = (k >= turn) === down && k >= i ? 0 : k >= turn ? 1 : 2;
-    const place = turns.get(at(steps[k]));
-    if (!place) turns.set(at(steps[k]), { side, ks: [k] });
-    else if (place.side === side) place.ks.push(k);
-  }
-  return new Map([...turns].map(([key, { ks }]) => [key, ks]));
+// A place that is finished gives its numbers for the next time through.
+export function turnsAhead(steps, i) {
+  const all = new Map();
+  steps.forEach((n, k) => all.set(at(n), [...(all.get(at(n)) || []), k]));
+  return new Map([...all].map(([key, ks]) => {
+    const left = ks.filter(k => k >= i);
+    return [key, left.length ? left : ks];
+  }));
 }
 
 export function exerciseTool(ex) {
@@ -38,17 +32,23 @@ export function exerciseTool(ex) {
     defaults: { bpm: 60, sound: true, view: 'neck', order: false },
     subdiv: () => 1,
     controls: () => [
-      { key: 'view', label: 'Show the notes', type: 'seg', options: [['neck', 'On the neck'], ['tab', 'As tab']] },
+      ...(ex.tabOnly ? [] : [{ key: 'view', label: 'Show the notes', type: 'seg', options: [['neck', 'On the neck'], ['tab', 'As tab']] }]),
       { key: 'order', label: 'Number the notes in order', type: 'toggle' },
       { key: 'sound', label: 'Play the notes', type: 'toggle' },
       { type: 'note', text: ex.about },
       { type: 'note', text: 'Start slow, around 50 to 60. Play it perfectly 5 times in a row, then go 5 BPM faster.' },
     ],
     tips: [
-      'One note on every click. Tap Start, wait for the count in, then follow the gold dot.',
-      'The pale dots are every note in the exercise. The number on a dot is its fret.',
-      'As tab shows the exercise written out. Read it left to right, then down to the next row. Tap a note to hear it.',
-      'Number the notes in order shows which note comes 1st, 2nd, 3rd. On the neck, a dot you play more than once lists each number. A + means there are more to come.',
+      ...(ex.tabOnly ? [
+        'One note on every click. Tap Start, wait for the count in, then follow the gold number.',
+        'Read the tab left to right, then down to the next row. The six lines are the strings, the thinnest on top, and the numbers are frets. Tap a note to hear it.',
+        'Number the notes in order shows which note comes 1st, 2nd, 3rd.',
+      ] : [
+        'One note on every click. Tap Start, wait for the count in, then follow the gold dot.',
+        'The pale dots are every note in the exercise. The number on a dot is its fret.',
+        'As tab shows the exercise written out. Read it left to right, then down to the next row. Tap a note to hear it.',
+        'Number the notes in order shows which note comes 1st, 2nd, 3rd. On the neck, a dot you play more than once lists each number. A + means there are more to come.',
+      ]),
       'Start slow, around 50 to 60 BPM. Play it perfectly 5 times in a row, then raise the tempo by 5.',
       'Do all of the exercises as a warm up each time you practice. Next goes to the one after this.',
     ],
@@ -57,8 +57,7 @@ export function exerciseTool(ex) {
       const frets = steps.map(n => n.f);
       const lo = Math.min(...frets), hi = Math.max(...frets);
       const view = { from: lo <= 2 ? 0 : lo - 1, to: hi + 1, max: Math.max(15, hi + 1) };
-      const asTab = s.view === 'tab';
-      const turn = ex.down ? Math.ceil(steps.length / 2) : steps.length; // where it starts back down
+      const asTab = ex.tabOnly || s.view === 'tab';
       const shifts = steps.some(n => n.shift);
       return {
         length: steps.length,
@@ -71,7 +70,7 @@ export function exerciseTool(ex) {
         tap: midi => pluck(midi),
         draw(el, i, live) {
           if (asTab) { el.innerHTML = runTab(steps, i, el.clientWidth || 800, el.clientHeight || 300, { group: ex.group, order: s.order }); return; }
-          const dots = [...turnsAhead(steps, i, turn).values()].reverse().map(ks => {
+          const dots = [...turnsAhead(steps, i).values()].sort((a, b) => (a[0] === i) - (b[0] === i)).map(ks => { // the note to play now is drawn last, on top
             const n = steps[ks[0]], nums = s.order ? ks.map(k => k + 1) : null;
             if (ks[0] === i) return { s: n.s, f: n.f, text: n.f, nums: nums && (live ? nums.slice(0, 1) : nums), color: COL.ring, big: live };
             // With the order on, the next few notes stand out so the eye can run ahead.

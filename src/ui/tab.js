@@ -96,7 +96,7 @@ export function runTab(steps, i, width, height, { group = 4, order = false } = {
   const { perRow, rows, start } = tabLayout(steps.length, i, W, H, { group });
   const left = 26, colW = (W - left - 4) / perRow;
   const rowH = Math.min(H / rows, 230);
-  const head = order ? 32 : 16, foot = 14;
+  const head = order ? 32 : 16, foot = order ? 28 : 14; // keeps the order numbers clear of the row above
   const sp = Math.min(34, (rowH - head - foot) / 5);
   const fs = Math.max(13, Math.min(27, sp * 1.05));
   const padTop = (H - rowH * rows) / 2;

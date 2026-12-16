@@ -485,25 +485,30 @@ describe('exercises', () => {
     expect(steps('string-arpeggios').slice(12, 15)).toEqual(['5:5', '4:5', '4:9']);
   });
 
-  it('a dot lists every time it is still to be played on this way up or down', () => {
-    const skip = exerciseSteps(EXERCISES.find(e => e.id === 'string-skipping'));
-    const numbers = (i, turn) => [...turnsAhead(skip, i, turn).values()].flat().map(k => k + 1).sort((x, y) => x - y);
-    expect(turnsAhead(skip, 0, 14).get('2:7')).toEqual([1, 10]); // notes 2 and 11
-    expect(numbers(0, 14)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1)); // no gaps going up
-    expect(numbers(14, 14).filter(n => n > 14)).toEqual(Array.from({ length: 13 }, (_, i) => i + 15)); // or coming down
-    expect(turnsAhead(skip, 2, 14).get('2:7')).toEqual([10]); // note 2 has gone by
-    expect(turnsAhead(skip, 2, 14).get('0:5')).toEqual([26]); // finished going up, so its number coming down
-    expect(turnsAhead(skip, 26, 14).get('0:8')).toEqual([2]); // after the last note it starts over
-  });
-
-  it('every number is on the neck before starting, or the dot says there are more', () => {
-    for (const id of ['string-skipping', 'pentatonic-threes', 'pentatonic-1']) {
+  it('a dot lists every time it is still to be played', () => {
+    const penta = exerciseSteps(EXERCISES.find(e => e.id === 'pentatonic-1'));
+    expect(turnsAhead(penta, 0).get('0:8')).toEqual([1, 21]); // notes 2 and 22
+    expect(turnsAhead(penta, 2).get('0:8')).toEqual([21]); // note 2 has gone by
+    expect(turnsAhead(penta, 22).get('0:8')).toEqual([1, 21]); // after the last note it starts over
+    for (const id of ['pentatonic-1', 'chromatic-vertical']) {
       const { rt } = run(exerciseTool(EXERCISES.find(e => e.id === id)), { view: 'neck', order: true });
       const el = fakeEl();
       rt.draw(el, 0, false);
       const shown = [...el.innerHTML.matchAll(/data-nums="([\d ]+)"/g)].flatMap(m => m[1].split(' ').map(Number)).sort((x, y) => x - y);
-      const up = { 'string-skipping': 14, 'pentatonic-threes': 30, 'pentatonic-1': 23 }[id];
-      expect(shown).toEqual(Array.from({ length: up }, (_, i) => i + 1));
+      expect(shown).toEqual(Array.from({ length: rt.length }, (_, i) => i + 1)); // no number missing
+    }
+  });
+
+  it('the two handwritten exercises are tab only, whatever the others are set to', () => {
+    for (const ex of EXERCISES) {
+      const only = ['pentatonic-threes', 'string-skipping'].includes(ex.id);
+      const tool = exerciseTool(ex);
+      const { rt } = run(tool, { view: 'neck' });
+      const el = fakeEl();
+      rt.draw(el, 0, false);
+      expect(el.innerHTML.includes('data-step="0"')).toBe(only);
+      expect(tool.controls(tool.defaults).some(c => c.key === 'view')).toBe(!only);
+      expect(tool.tips.join(' ').includes('neck')).toBe(!only);
     }
   });
 
@@ -549,7 +554,7 @@ describe('exercises', () => {
         rt.draw(el, i, true);
         expect(el.innerHTML).not.toMatch(/undefined|NaN/);
         expect(rt.now(i).big).toMatch(/^[EADGBe] \d+$/);
-        expect(rt.strip(i).filter(c => c.on)).toHaveLength(1);
+        expect(rt.strip(i).filter(c => c.on)).toHaveLength(ex.tabOnly ? 0 : 1); // the tab stands in for the strip
       }
       expect(ex.about.length).toBeLessThanOrEqual(200);
     }
