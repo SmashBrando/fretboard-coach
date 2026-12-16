@@ -440,7 +440,8 @@ describe('Chord finder', () => {
 /* ---------- the instructor's exercises ---------- */
 
 import { EXERCISES, exerciseSteps } from '../src/core/exercises.js';
-import { exerciseTool } from '../src/tools/exercise.js';
+import { exerciseTool, nextTurns } from '../src/tools/exercise.js';
+import * as tab from '../src/ui/tab.js';
 
 describe('exercises', () => {
   const steps = id => exerciseSteps(EXERCISES.find(e => e.id === id)).map(n => `${n.s}:${n.f}`);
@@ -482,6 +483,48 @@ describe('exercises', () => {
     expect(steps('bumblebee-down').slice(0, 17).map(x => +x.slice(2))).toEqual([12, 11, 12, 11, 10, 11, 12, 11, 10, 9, 10, 11, 12, 11, 10, 9, 11]);
     expect(Math.min(...steps('bumblebee-down').map(x => +x.slice(2)))).toBe(1);
     expect(steps('string-arpeggios').slice(12, 15)).toEqual(['5:5', '4:5', '4:9']);
+  });
+
+  it('numbers each dot with the next time it is played', () => {
+    const steps = exerciseSteps(EXERCISES.find(e => e.id === 'pentatonic-threes'));
+    const at = i => nextTurns(steps, i);
+    expect(at(0).get('0:5')).toBe(0);
+    expect(at(0).get('0:8')).toBe(1);
+    expect(at(2).get('0:8')).toBe(3); // played 2nd, then again 4th
+    expect(at(59).get('0:5')).toBe(59);
+    expect(at(59).get('0:8')).toBe(1); // after the last note it starts over
+    expect(at(0).size).toBe(12);
+  });
+
+  it('lays the tab out in rows that keep the note to play and the next row in view', () => {
+    const { tabLayout } = tab;
+    for (const n of [23, 27, 60, 144]) for (const group of [3, 4]) for (const [w, h] of [[648, 360], [984, 410], [300, 120]]) {
+      for (let i = 0; i < n; i++) {
+        const l = tabLayout(n, i, w, h, { group });
+        expect(l.perRow % group).toBe(0);
+        expect(i).toBeGreaterThanOrEqual(l.start);
+        expect(i).toBeLessThan(l.start + l.perRow * l.rows);
+        if (l.rows > 1 && i + l.perRow < n) expect(i + l.perRow).toBeLessThan(l.start + l.perRow * l.rows);
+      }
+    }
+  });
+
+  it('draws every exercise as tab, with or without the order', () => {
+    for (const ex of EXERCISES) for (const order of [false, true]) {
+      const { rt } = run(exerciseTool(ex), { view: 'tab', order });
+      const el = fakeEl();
+      for (let i = 0; i < rt.length; i++) {
+        rt.draw(el, i, true);
+        expect(el.innerHTML).not.toMatch(/undefined|NaN/);
+        expect(el.innerHTML).toContain(`data-step="${i}"`);
+        expect(el.innerHTML.match(/class="cur"/g)).toHaveLength(1);
+      }
+      expect(rt.strip(0)).toEqual([]); // the tab takes its place
+    }
+  });
+
+  it('the view and the order are remembered across every exercise', () => {
+    for (const ex of EXERCISES) expect(exerciseTool(ex).shared).toEqual({ id: 'exercises', keys: ['view', 'order'] });
   });
 
   it('every exercise builds, draws every step and stays on the neck', () => {

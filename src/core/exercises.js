@@ -103,7 +103,7 @@ E|-3-5-7----------------------------------------------------------7-5-3-|` },
   // These two are from a handwritten sheet (December 2026). The sheet only writes the way up;
   // `down` plays the same notes back down. Groups of three play the top note twice, so every
   // group still has three notes.
-  { id: 'pentatonic-threes', title: 'Pentatonic Groups of 3', down: true, topTwice: true, blurb: 'Three up, step back, repeat', about: 'The first pentatonic position in groups of three. Play three notes, then start the next three from the second note of the last group. Up to the top, then the same way back down.', tab: `
+  { id: 'pentatonic-threes', title: 'Pentatonic Groups of 3', down: true, topTwice: true, group: 3, blurb: 'Three up, step back, repeat', about: 'The first pentatonic position in groups of three. Play three notes, then start the next three from the second note of the last group. Up to the top, then the same way back down.', tab: `
 E|-------------------------------------------------------------5----5-8--|
 B|-----------------------------------------------5----5-8--5-8----8------|
 G|---------------------------------5----5-7--5-7----7--------------------|

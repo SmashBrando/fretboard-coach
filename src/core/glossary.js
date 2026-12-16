@@ -131,7 +131,7 @@ export const WHAT = {
 
 // Which words to explain inside each tool.
 const WORDS = {
-  exercise: ['fret', 'position', 'picking', 'pentatonic', 'majorscale', 'arpeggio', 'bpm', 'clean'],
+  exercise: ['tab', 'fret', 'position', 'picking', 'pentatonic', 'majorscale', 'arpeggio', 'bpm', 'clean'],
   'c-major-scale': ['majorscale', 'root', 'position', 'picking', 'bpm', 'clean'],
   'a-major-scale': ['majorscale', 'root', 'position', 'picking', 'bpm', 'clean'],
   'picking-triplets': ['picking', 'fret', 'bpm', 'clean'],
