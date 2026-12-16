@@ -9,16 +9,22 @@ import { runTab } from '../ui/tab.js';
 
 const at = n => `${n.s}:${n.f}`;
 
-// For every place on the neck the exercise uses, the next step that plays it, counting from
-// step i and starting over after the last note. Many notes are played more than once, so the
-// number on a dot is always the next time it comes round.
-export function nextTurns(steps, i) {
+// For every place on the neck the exercise uses, the steps still to come that play it,
+// counting from step i. Many notes are played more than once, so a place can have several.
+// `turn` is the step where the exercise starts back down: only the numbers on this side of it
+// are listed, so a dot never has to hold both. A place that is finished on this side gives
+// its numbers on the other side.
+export function turnsAhead(steps, i, turn = steps.length) {
+  const down = i >= turn;
   const turns = new Map();
   for (let d = 0; d < steps.length; d++) {
     const k = (i + d) % steps.length;
-    if (!turns.has(at(steps[k]))) turns.set(at(steps[k]), k);
+    const side = (k >= turn) === down && k >= i ? 0 : k >= turn ? 1 : 2;
+    const place = turns.get(at(steps[k]));
+    if (!place) turns.set(at(steps[k]), { side, ks: [k] });
+    else if (place.side === side) place.ks.push(k);
   }
-  return turns;
+  return new Map([...turns].map(([key, { ks }]) => [key, ks]));
 }
 
 export function exerciseTool(ex) {
@@ -42,7 +48,7 @@ export function exerciseTool(ex) {
       'One note on every click. Tap Start, wait for the count in, then follow the gold dot.',
       'The pale dots are every note in the exercise. The number on a dot is its fret.',
       'As tab shows the exercise written out. Read it left to right, then down to the next row. Tap a note to hear it.',
-      'Number the notes in order shows which note comes 1st, 2nd, 3rd. On the neck, a dot you play again later changes to its next number.',
+      'Number the notes in order shows which note comes 1st, 2nd, 3rd. On the neck, a dot you play more than once lists each number. A + means there are more to come.',
       'Start slow, around 50 to 60 BPM. Play it perfectly 5 times in a row, then raise the tempo by 5.',
       'Do all of the exercises as a warm up each time you practice. Next goes to the one after this.',
     ],
@@ -52,23 +58,25 @@ export function exerciseTool(ex) {
       const lo = Math.min(...frets), hi = Math.max(...frets);
       const view = { from: lo <= 2 ? 0 : lo - 1, to: hi + 1, max: Math.max(15, hi + 1) };
       const asTab = s.view === 'tab';
+      const turn = ex.down ? Math.ceil(steps.length / 2) : steps.length; // where it starts back down
       const shifts = steps.some(n => n.shift);
       return {
         length: steps.length,
         stepOn: 'tick',
         legend: asTab
           ? [['ring', 'Play now'], [null, 'Numbers on the lines are frets'], ...(s.order ? [[null, 'Numbers above are the order']] : []), ...(shifts ? [[null, '* Shift your hand']] : [])]
-          : [['ring', 'Play now'], [COL.other, 'The rest of the exercise'], [null, s.order ? 'Numbers are the order to play' : 'Numbers are frets']],
+          : s.order ? [['ring', 'Play now'], [COL.other, 'Coming up'], [null, 'Numbers are the order to play. + means more later']]
+            : [['ring', 'Play now'], [COL.other, 'The rest of the exercise'], [null, 'Numbers are frets']],
         sound(i, ev) { if (s.sound) pluck(OPEN[steps[i].s] + steps[i].f, ev.time); },
         tap: midi => pluck(midi),
         draw(el, i, live) {
           if (asTab) { el.innerHTML = runTab(steps, i, el.clientWidth || 800, el.clientHeight || 300, { group: ex.group, order: s.order }); return; }
-          const dots = [...nextTurns(steps, i).values()].reverse().map(k => {
-            const n = steps[k], text = s.order ? k + 1 : n.f;
-            if (k === i) return { s: n.s, f: n.f, text, color: COL.ring, big: live };
+          const dots = [...turnsAhead(steps, i, turn).values()].reverse().map(ks => {
+            const n = steps[ks[0]], nums = s.order ? ks.map(k => k + 1) : null;
+            if (ks[0] === i) return { s: n.s, f: n.f, text: n.f, nums: nums && (live ? nums.slice(0, 1) : nums), color: COL.ring, big: live };
             // With the order on, the next few notes stand out so the eye can run ahead.
-            const ahead = (k - i + steps.length) % steps.length;
-            return { s: n.s, f: n.f, text, color: COL.other, op: s.order && ahead <= 3 ? 1 - ahead * 0.1 : 0.45, small: true };
+            const ahead = (ks[0] - i + steps.length) % steps.length;
+            return { s: n.s, f: n.f, text: n.f, nums, color: COL.other, op: !s.order ? 0.45 : ahead <= 3 ? 1 : 0.68, small: true };
           });
           fretboard(el, { dots, ...view });
         },

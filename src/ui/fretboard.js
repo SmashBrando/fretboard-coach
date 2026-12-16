@@ -3,6 +3,7 @@
 //
 // fretboard(el, { dots, regions, from, to })
 //   dots:    [{ s, f, color, text, ring, big, small, op }]
+//            nums: [1, 6, 8] instead of text lists as many numbers as fit, then a +.
 //   regions: [{ from, to, label, color }]   highlighted fret ranges
 //   from/to: the frets to show. Leave out for the whole neck.
 //   max:     the highest fret that can be shown (15 unless a tool needs to go higher).
@@ -82,13 +83,26 @@ export function fretboard(el, { dots = [], regions = [], from = 0, to = MAXF, ma
     let rr = Math.min(r, cell(d.f) * 0.46);
     if (d.small) rr *= 0.8;
     if (d.big) rr *= 1.2;
-    const t = String(d.text ?? '');
-    const fs = Math.max(10, rr * (t.length > 2 ? 0.72 : t.length > 1 ? 0.9 : 1.05));
+    let t = String(d.text ?? '');
+    let shown = null, wide = 0; // wide: the dot is stretched into a pill this many pixels across
+    if (d.nums) {
+      const room = cell(d.f) * 0.94, full = Math.max(13, Math.min(18, rr * 0.8));
+      const label = c => d.nums.slice(0, c).join(', ') + (c < d.nums.length ? '+' : '');
+      const widthOf = (c, size) => label(c).length * size * 0.49 + size * 0.8;
+      let count = Math.min(4, d.nums.length);
+      while (count > 1 && widthOf(count, 13) > room) count--; // smaller type before fewer numbers
+      t = label(count);
+      shown = d.nums.slice(0, count);
+      if (t.length > 3) wide = Math.max(rr * 2, Math.min(room, widthOf(count, full)));
+    }
+    const fs = wide ? Math.max(11, Math.min(18, rr * 0.8, (wide - 8) / (t.length * 0.49))) : Math.max(10, rr * (t.length > 2 ? 0.72 : t.length > 1 ? 0.9 : 1.05));
     const dark = d.color === COL.other || d.color === COL.ring;
-    o += `<g opacity="${d.op ?? 1}" ${hit ? 'style="pointer-events:none"' : `data-midi="${OPEN[d.s] + d.f}"`}>`;
+    o += `<g opacity="${d.op ?? 1}" ${hit ? 'style="pointer-events:none"' : `data-midi="${OPEN[d.s] + d.f}"`}${shown ? ` data-nums="${shown.join(' ')}"` : ''}>`;
     if (d.big) o += `<circle cx="${cx}" cy="${cy}" r="${rr + sw * 0.2}" fill="${COL.ring}" fill-opacity=".28"/>`;
     if (d.ring) o += `<circle cx="${cx}" cy="${cy}" r="${rr + 4}" fill="none" stroke="${COL.ring}" stroke-width="4"/>`;
-    o += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${d.color}" stroke="#10201c" stroke-width="1.5"/>`;
+    o += wide
+      ? `<rect x="${cx - wide / 2}" y="${cy - rr}" width="${wide}" height="${rr * 2}" rx="${rr}" fill="${d.color}" stroke="#10201c" stroke-width="1.5"/>`
+      : `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${d.color}" stroke="#10201c" stroke-width="1.5"/>`;
     o += `<text x="${cx}" y="${cy + fs * 0.35}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${dark ? '#2a2118' : '#fff'}">${t}</text></g>`;
   }
   el.innerHTML = o + '</svg>';

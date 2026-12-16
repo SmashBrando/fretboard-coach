@@ -440,7 +440,7 @@ describe('Chord finder', () => {
 /* ---------- the instructor's exercises ---------- */
 
 import { EXERCISES, exerciseSteps } from '../src/core/exercises.js';
-import { exerciseTool, nextTurns } from '../src/tools/exercise.js';
+import { exerciseTool, turnsAhead } from '../src/tools/exercise.js';
 import * as tab from '../src/ui/tab.js';
 
 describe('exercises', () => {
@@ -485,15 +485,26 @@ describe('exercises', () => {
     expect(steps('string-arpeggios').slice(12, 15)).toEqual(['5:5', '4:5', '4:9']);
   });
 
-  it('numbers each dot with the next time it is played', () => {
-    const steps = exerciseSteps(EXERCISES.find(e => e.id === 'pentatonic-threes'));
-    const at = i => nextTurns(steps, i);
-    expect(at(0).get('0:5')).toBe(0);
-    expect(at(0).get('0:8')).toBe(1);
-    expect(at(2).get('0:8')).toBe(3); // played 2nd, then again 4th
-    expect(at(59).get('0:5')).toBe(59);
-    expect(at(59).get('0:8')).toBe(1); // after the last note it starts over
-    expect(at(0).size).toBe(12);
+  it('a dot lists every time it is still to be played on this way up or down', () => {
+    const skip = exerciseSteps(EXERCISES.find(e => e.id === 'string-skipping'));
+    const numbers = (i, turn) => [...turnsAhead(skip, i, turn).values()].flat().map(k => k + 1).sort((x, y) => x - y);
+    expect(turnsAhead(skip, 0, 14).get('2:7')).toEqual([1, 10]); // notes 2 and 11
+    expect(numbers(0, 14)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1)); // no gaps going up
+    expect(numbers(14, 14).filter(n => n > 14)).toEqual(Array.from({ length: 13 }, (_, i) => i + 15)); // or coming down
+    expect(turnsAhead(skip, 2, 14).get('2:7')).toEqual([10]); // note 2 has gone by
+    expect(turnsAhead(skip, 2, 14).get('0:5')).toEqual([26]); // finished going up, so its number coming down
+    expect(turnsAhead(skip, 26, 14).get('0:8')).toEqual([2]); // after the last note it starts over
+  });
+
+  it('every number is on the neck before starting, or the dot says there are more', () => {
+    for (const id of ['string-skipping', 'pentatonic-threes', 'pentatonic-1']) {
+      const { rt } = run(exerciseTool(EXERCISES.find(e => e.id === id)), { view: 'neck', order: true });
+      const el = fakeEl();
+      rt.draw(el, 0, false);
+      const shown = [...el.innerHTML.matchAll(/data-nums="([\d ]+)"/g)].flatMap(m => m[1].split(' ').map(Number)).sort((x, y) => x - y);
+      const up = { 'string-skipping': 14, 'pentatonic-threes': 30, 'pentatonic-1': 23 }[id];
+      expect(shown).toEqual(Array.from({ length: up }, (_, i) => i + 1));
+    }
   });
 
   it('lays the tab out in rows that keep the note to play and the next row in view', () => {
