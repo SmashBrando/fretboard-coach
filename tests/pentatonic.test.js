@@ -69,4 +69,16 @@ describe('pentatonic shape tools', () => {
       expect(rt.strip(0)).toHaveLength(12);
     }
   });
+  it('names Eb minor with flats, and blurbs do not depend on minor or major', () => {
+    const t = pentTools[0];
+    const keys = mode => t.controls({ ...t.defaults, mode })[0].options.map(o => o[1]);
+    expect(keys('min')).toEqual(['A', 'E', 'D', 'G', 'C', 'B', 'F#', 'C#', 'G#', 'Eb', 'Bb', 'F']);
+    expect(keys('maj')).toEqual(['A', 'E', 'D', 'G', 'C', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']);
+    const rt = t.build({ ...t.defaults, key: 3 }, {});
+    expect([...new Set(rt.strip(0).map(c => c.main))].sort()).toEqual(['Ab', 'Bb', 'Db', 'Eb', 'Gb']);
+    expect(rt.legend[0][1]).toBe('Eb, the root');
+    const maj = t.build({ ...t.defaults, key: 6, mode: 'maj' }, {});
+    expect(maj.legend.map(l => l[1])).toContain('Same shape as D# minor pentatonic');
+    for (const x of pentTools) expect(x.blurb).not.toMatch(/root|note \d/);
+  });
 });

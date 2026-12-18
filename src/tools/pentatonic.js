@@ -14,14 +14,19 @@ const modeOf = s => (s.mode === 'maj' ? 'maj' : 'min');
 const keyOf = s => mod(Math.round(+s.key) || 0);
 // The major key whose notes these are, which decides sharps or flats in the note names.
 const spellKey = (key, mode) => (mode === 'maj' ? key : mod(key + 3));
-const scaleName = (key, mode) => `${noteName(key, spellKey(key, mode))} ${mode === 'maj' ? 'major' : 'minor'} pentatonic`;
+// Eb minor is the one key named differently from its major: the app spells that major as
+// F# (D# minor), but players say Eb minor, so it and its notes are written with flats.
+const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const namer = (key, mode) => (mode !== 'maj' && key === 3 ? pc => FLATS[mod(pc)] : pc => noteName(mod(pc), spellKey(key, mode)));
+const scaleName = (key, mode, name = namer(key, mode)) => `${name(key)} ${mode === 'maj' ? 'major' : 'minor'} pentatonic`;
 
+// True in minor and in major, so they do not say which scale note a shape starts on.
 const BLURBS = [
-  'Starts on the root. The one to learn first',
-  'Starts on note 2 of the scale',
-  'Starts on note 3 of the scale',
-  'Starts on note 4 of the scale',
-  'Starts on note 5 of the scale',
+  'The one to learn first',
+  'Joins the top of shape 1',
+  'Joins the top of shape 2',
+  'Joins the top of shape 3',
+  'Joins shape 4 back to shape 1',
 ];
 
 const pentTool = n => ({
@@ -34,7 +39,7 @@ const pentTool = n => ({
   subdiv: () => 1,
 
   controls: s => [
-    { key: 'key', label: 'Key', type: 'select', options: KEY_ORDER.map(pc => [pc, noteName(pc, spellKey(pc, modeOf(s)))]) },
+    { key: 'key', label: 'Key', type: 'select', options: KEY_ORDER.map(pc => [pc, namer(pc, modeOf(s))(pc)]) },
     { key: 'mode', label: 'Minor or Major', type: 'seg', options: [['min', 'Minor'], ['maj', 'Major']] },
     { key: 'label', label: 'Show on dots', type: 'seg', options: [['order', 'Order'], ['finger', 'Fingers'], ['int', 'Intervals'], ['note', 'Notes']] },
     { key: 'sound', label: 'Play the notes', type: 'toggle' },
@@ -49,13 +54,13 @@ const pentTool = n => ({
   ],
 
   build(s) {
-    const key = keyOf(s), mode = modeOf(s), spell = spellKey(key, mode);
+    const key = keyOf(s), mode = modeOf(s);
     const sh = pentShape(key, mode, n);
     const seq = upDown(sh.notes);
     const hand = handFret(sh.notes);
     const fingers = positionFingers(sh.notes, hand);
     const fing = s.label === 'finger';
-    const name = pc => noteName(mod(pc), spell);
+    const name = namer(key, mode);
     const text = (x, i) => (fing ? fingerAt(fingers, x, hand) : s.label === 'int' ? INT[x.iv] : s.label === 'note' ? name(x.midi) : i + 1);
 
     return {
@@ -63,7 +68,7 @@ const pentTool = n => ({
       stepOn: 'tick',
       heading: `${scaleName(key, mode)}, shape ${n}`,
       legend: [[COL.root, `${name(key)}, the root`], ['ring', 'Play this one'],
-        ...(mode === 'maj' ? [[null, `Same shape as ${scaleName(mod(key + 9), 'min')}`]] : []),
+        ...(mode === 'maj' ? [[null, `Same shape as ${scaleName(mod(key + 9), 'min', name)}`]] : []),
         ...(fing ? [[null, FINGER_KEY]] : [])],
       sound: (i, ev) => { if (s.sound) pluck(seq[i].midi, ev.time, ev.sub === 0 ? 0.38 : 0.28); },
       tap: midi => pluck(midi),
