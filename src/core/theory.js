@@ -143,6 +143,28 @@ export function upDown(notes) {
   return idx.concat(idx.slice(1, -1).reverse()).map(i => ({ ...notes[i], order: i }));
 }
 
+// One of the five pentatonic shapes ("boxes"): two notes on every string, 12 in all.
+// Shape n starts on note n of the minor pentatonic on the low E string. Major uses the
+// same five boxes with the same numbers (shape 1 of A minor is shape 1 of C major); only
+// the root changes. `key` is the root the player named, `mode` 'min' or 'maj'.
+// The box sits at the lowest place with no open strings, or at the nut if that passes MAXF.
+const MINPENT = [0, 3, 5, 7, 10];
+export function pentShape(key, mode, n) {
+  const root = mod(Math.round(+key) || 0);
+  const minorRoot = mode === 'maj' ? mod(root + 9) : root;
+  const k = Math.max(1, Math.min(5, Math.round(+n) || 1)) - 1;
+  const first = OPEN[0] + mod(minorRoot + MINPENT[k] - OPEN[0]);
+  let notes = Array.from({ length: 12 }, (_, i) => {
+    const j = k + i, s = i >> 1;
+    const midi = first - MINPENT[k] + MINPENT[j % 5] + 12 * Math.floor(j / 5);
+    return { s, f: midi - OPEN[s], midi, iv: mod(midi - root) };
+  });
+  const lo = () => Math.min(...notes.map(x => x.f)), hi = () => Math.max(...notes.map(x => x.f));
+  const up = notes.map(x => ({ ...x, f: x.f + 12, midi: x.midi + 12 }));
+  if (lo() < 1 && Math.max(...up.map(x => x.f)) <= MAXF) notes = up;
+  return { notes, from: lo(), to: hi(), root };
+}
+
 // Alternate picking triplet drill: fingers 1-4-2-1-3-2-4-3, swapping
 // between a lower string and the high e on every note.
 export const TER_PAT = [[0, 1], [1, 4], [0, 2], [1, 1], [0, 3], [1, 2], [0, 4], [1, 3]];
