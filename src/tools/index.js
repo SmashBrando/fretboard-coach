@@ -2,7 +2,7 @@
 //
 // To add a tool: write a file in this folder that exports a tool object
 // (see CLAUDE.md, "Adding a tool") and add it to `tools` below.
-// Keep each area to 4 steps or fewer. Exercises is the exception: a list of warm-ups, not steps.
+// Keep each area to 4 steps or fewer. Exercises and Pentatonic Shapes are the exceptions: lists, not steps.
 
 import { data } from '../core/store.js';
 import { songTool } from './song-tool.js';
@@ -16,6 +16,7 @@ import { exerciseTool } from './exercise.js';
 import keysChords from './keys-chords.js';
 import metronome from './metronome.js';
 import neckNotes from './neck-notes.js';
+import { pentTools } from './pentatonic.js';
 import pickingTriplets from './picking-triplets.js';
 import powerChords from './power-chords.js';
 import { scaleDrill } from './scale-drill.js';
@@ -38,6 +39,8 @@ export const GROUPS = [
   { id: 'Chord Progressions' },
   // The instructor's warm-up sheet. `unit` says its tools are a list to work through, not steps to learn in order.
   { id: 'Exercises', unit: 'exercise' },
+  // The five pentatonic boxes, one tool each. Also a list: any shape can be opened on its own.
+  { id: 'Pentatonic Shapes', unit: 'shape' },
 ];
 
 // The order here is the step order inside each area.
@@ -50,6 +53,8 @@ export const tools = [
   keysChords, chordProgressions,
   // Exercises (core/exercises.js)
   ...EXERCISES.map(exerciseTool),
+  // Pentatonic shapes 1 to 5
+  ...pentTools,
 ];
 
 // Put away at the owner's request (December 2026) to keep the home screen to what he

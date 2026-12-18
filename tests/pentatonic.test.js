@@ -37,3 +37,36 @@ describe('pentShape', () => {
     expect(frets(pentShape(NaN, undefined, 0))).toEqual(frets(pentShape(0, 'min', 1)));
   });
 });
+
+import { whatFor, wordsFor } from '../src/core/glossary.js';
+import { GROUPS, stepOf, toolById } from '../src/tools/index.js';
+import { pentTools } from '../src/tools/pentatonic.js';
+
+describe('pentatonic shape tools', () => {
+  it('five tools in their own list on the home screen', () => {
+    expect(pentTools.map(t => t.id)).toEqual(['pent-1', 'pent-2', 'pent-3', 'pent-4', 'pent-5']);
+    expect(GROUPS.find(g => g.id === 'Pentatonic Shapes')).toMatchObject({ unit: 'shape' });
+    expect(stepOf(pentTools[1])).toMatchObject({ n: 2, of: 5, next: pentTools[2], unit: 'shape' });
+    expect(toolById('pent-5')).toBe(pentTools[4]);
+    for (const t of pentTools) { expect(whatFor(t.id)).not.toBe(''); expect(wordsFor(t.id).length).toBeGreaterThan(0); }
+  });
+  it('starts in A minor, shares key and mode, has no scale or position control', () => {
+    const t = pentTools[0];
+    expect(t.defaults).toMatchObject({ key: 9, mode: 'min', label: 'order' });
+    expect(t.shared).toEqual({ id: 'pent', keys: ['key', 'mode'] });
+    const c = t.controls(t.defaults);
+    expect(c.map(x => x.key)).toEqual(['key', 'mode', 'label', 'sound']);
+    expect(c[0].options[0]).toEqual([9, 'A']);
+    expect(t.subdiv()).toBe(1);
+  });
+  it('plays up and back down, one note a step, and draws without a clock', () => {
+    for (const t of pentTools) for (const s of [t.defaults, { ...t.defaults, mode: 'maj', label: 'finger', sound: true }, { key: 'zz', mode: null }]) {
+      const rt = t.build(s, {});
+      expect(rt.length).toBe(22); // 12 up, 10 back down
+      expect(rt.stepOn).toBe('tick');
+      const el = { clientWidth: 680, clientHeight: 400, innerHTML: '' };
+      for (let i = 0; i < rt.length; i++) { rt.draw(el, i, true); expect(el.innerHTML).toContain('<svg'); expect(rt.now(i).big).toBeTruthy(); rt.sound(i, { time: 0, sub: 0 }); }
+      expect(rt.strip(0)).toHaveLength(12);
+    }
+  });
+});

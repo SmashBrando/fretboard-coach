@@ -126,6 +126,7 @@ export const WHAT = {
   'neck-notes': 'The name of the note at each fret. Knowing the notes on the two thick strings lets you find any chord or scale.',
   'solo-targets': 'A backing track: chords in any key, strummed in time, for you to improvise over with a scale. The ringed notes belong to the chord playing now, so they are the safe ones to land on.',
   tune: 'A well-known melody in the key of C, one note at a time, with its chords underneath. It puts the C major scale to work as real music.',
+  'pentatonic-shapes': 'One of the five pentatonic shapes, up and down in time. Together the five cover the whole neck, so knowing them means you can solo anywhere.',
   tuner: 'Get each string to the right note before you play.',
 };
 
@@ -151,11 +152,12 @@ const WORDS = {
   'scale-positions': ['scale', 'key', 'pentatonic', 'relminor', 'position', 'root', 'interval'],
   'neck-notes': ['fret', 'strings', 'sharp', 'octave'],
   'solo-targets': ['target', 'scale', 'pentatonic', 'progression', 'roman', 'position'],
+  'pentatonic-shapes': ['pentatonic', 'shape', 'root', 'position', 'majmin', 'relminor', 'fingers', 'bpm', 'clean'],
   tuner: ['strings', 'sharp'],
   song: ['tab', 'bar', 'bpm', 'clean'],
   tune: ['key', 'majorscale', 'chord', 'bar', 'beat', 'perclick', 'bpm', 'clean'],
 };
 
-const family = id => (id && id.startsWith('song:') ? 'song' : id && id.startsWith('tune-') ? 'tune' : id && id.startsWith('ex-') ? 'exercise' : id);
+const family = id => (id && id.startsWith('song:') ? 'song' : id && id.startsWith('tune-') ? 'tune' : id && id.startsWith('ex-') ? 'exercise' : id && id.startsWith('pent-') ? 'pentatonic-shapes' : id);
 export const whatFor = id => WHAT[family(id)] || '';
 export const wordsFor = id => (WORDS[family(id)] || []).map(w => TERMS.find(t => t.id === w)).filter(Boolean);
