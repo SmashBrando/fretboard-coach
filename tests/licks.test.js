@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { whatFor, wordsFor } from '../src/core/glossary.js';
-import { BEND, LICKS, SLOTS, handFrets, inPart, inShape, linked, moveAt, noteAt, noteBefore, together } from '../src/core/licks.js';
+import { BEND, GROUP, LICKS, SLOTS, handFrets, inPart, inShape, linked, moveAt, noteAt, noteBefore, partsOf, together } from '../src/core/licks.js';
 import { OPEN, mod, pentShape } from '../src/core/theory.js';
 import { GROUPS, stepOf, toolById } from '../src/tools/index.js';
 import { scrollHtml, scrollLayout } from '../src/ui/scroll.js';
@@ -8,7 +8,7 @@ import { lickTab } from '../src/ui/tab.js';
 import { typedTempo } from '../src/ui/tempo.js';
 
 const PLAYED = LICKS.flatMap(base => [1, ...(base.shape3 ? [3] : [])].flatMap(shape =>
-  (base.bars === 8 ? [0, 1, 2] : [0]).map(part => ({ title: base.title, shape, part, lick: inPart(inShape(base, shape), part) }))));
+  (partsOf(base) > 1 ? [0, ...Array.from({ length: partsOf(base) }, (_, k) => k + 1)] : [0]).map(part => ({ title: base.title, shape, part, lick: inPart(inShape(base, shape), part) }))));
 
 describe.each(PLAYED)('solo phrase: $title, shape $shape, part $part', ({ lick, shape, part }) => {
   const total = lick.bars * SLOTS;
@@ -17,7 +17,7 @@ describe.each(PLAYED)('solo phrase: $title, shape $shape, part $part', ({ lick, 
   it('has notes in order that never overlap, all in A minor pentatonic', () => {
     lick.notes.forEach((n, k) => {
       expect(n.at + n.len).toBeLessThanOrEqual(lick.notes[k + 1]?.at ?? total);
-      for (const x of together(n)) expect([9, 0, 2, 4, 7]).toContain(mod(OPEN[x.s] + x.f));
+      for (const x of together(n)) expect([9, 0, 2, 4, 7, ...(lick.id === 'slow-blues' ? [3] : [])]).toContain(mod(OPEN[x.s] + x.f));
       if (n.and) expect([n.and.s, n.and.f]).toEqual([n.s + 1, n.f]); // one finger flat across the next string
     });
   });
@@ -39,7 +39,7 @@ describe.each(PLAYED)('solo phrase: $title, shape $shape, part $part', ({ lick, 
     for (let i = 0; i < total; i++) {
       const svg = lickTab(lick, i, 620, 400), now = rt.now(i), n = noteAt(lick, i);
       expect(svg + JSON.stringify(now)).not.toMatch(/NaN|undefined|—/);
-      expect((svg.match(/data-step/g) || []).length).toBe(lick.notes.length);
+      expect([...svg.matchAll(/data-step="(\d+)"/g)].map(m => +m[1])).toEqual(lick.notes.filter(x => Math.floor(x.at / GROUP) === Math.floor(i / GROUP)).map(x => x.at));
       expect((svg.match(/class="cur"/g) || []).length).toBe(n ? 1 : 0);
       expect(Object.keys(now)).toEqual(['aside']); // no words that change with every note
       expect([...now.aside.matchAll(/class="finger on" data-finger="(\d)"/g)].map(m => +m[1])).toEqual(n ? [n.g] : []);
@@ -53,7 +53,7 @@ describe.each(PLAYED)('solo phrase: $title, shape $shape, part $part', ({ lick, 
     const marks = (s, re) => (s.match(re) || []).length;
     const link = /<path d="M[\d.]+ [\d.]+Q[^L"]*" fill="none"/g;
     expect(marks(plain, link)).toBe(0);
-    expect(marks(svg, link)).toBe(lick.notes.filter(n => n.how === 'h' || n.how === 'p').length);
+    expect(marks(svg, link)).toBe(lick.notes.filter(n => n.at < GROUP && (n.how === 'h' || n.how === 'p')).length);
     for (const g of svg.match(/<g data-step.*?<\/g>/gs)) expect(marks(g, link)).toBe(0); // never inside a note, so never over one
   });
 
@@ -85,7 +85,7 @@ describe.each(PLAYED)('solo phrase: $title, shape $shape, part $part', ({ lick, 
   });
 
   it('fits the page before Start', () => {
-    expect([2, 4, 8]).toContain(lick.bars);
+    expect([2, 4, 8, 12]).toContain(lick.bars);
     expect(lick.hands.at(-1).low === lick.hands[0].low || lick.hands.at(-1).to < total).toBe(true); // time to move back
   });
 
@@ -147,7 +147,7 @@ it('the first phrase changes finger on one fret in shape 3 too', () => {
 });
 
 it('lessons 11 to 14 add vibrato, release and two notes at once, then use them all', () => {
-  const [vib, rel, two, solo] = LICKS.slice(10);
+  const [vib, rel, two, solo] = LICKS.slice(10, 14);
   const how = l => [...new Set(l.notes.map(n => n.how).filter(Boolean))].sort().join('');
   expect([vib, rel, two].map(how)).toEqual(['v', 'br', '']);
   expect(two.notes.filter(n => n.and).length).toBeGreaterThan(8);
@@ -158,6 +158,45 @@ it('lessons 11 to 14 add vibrato, release and two notes at once, then use them a
   const [a, b] = [1, 2].map(p => inPart(solo, p));
   expect([...a.notes, ...b.notes.map(n => ({ ...n, at: n.at + 32 }))]).toEqual(solo.notes);
   expect([a, b].map(p => p.hands)).toEqual([[{ at: 0, to: 32, low: 5 }], [{ at: 0, to: 32, low: 10 }]]);
+});
+
+it('solos get longer by level, and each four bars can be played alone', () => {
+  const bars = id => LICKS.find(l => l.id === id).bars;
+  expect(['first-solo', 'second-solo', 'third-solo', 'slow-blues', 'up-the-neck', 'shred-starter'].map(bars)).toEqual([4, 8, 8, 12, 12, 8]);
+  for (const l of LICKS.filter(x => partsOf(x) > 1)) {
+    const back = Array.from({ length: partsOf(l) }, (_, k) => inPart(l, k + 1).notes.map(n => ({ ...n, at: n.at + k * GROUP }))).flat();
+    expect(back).toEqual(l.notes);
+    for (let k = 1; k <= partsOf(l); k++) expect(linked(inPart(l, k).notes[0])).toBe(false);
+  }
+});
+
+it('the last three solos do what their text says', () => {
+  const by = id => LICKS.find(l => l.id === id), pc = n => mod(OPEN[n.s] + n.f), last = l => pc(l.notes.at(-1));
+  const [blues, neck, shred] = ['slow-blues', 'up-the-neck', 'shred-starter'].map(by);
+  expect([blues, neck, shred].map(last)).toEqual([9, 9, 9]); // home on A
+  const two = (l, b) => l.notes.filter(n => n.at >= b * SLOTS && n.at < (b + 2) * SLOTS).map(({ at, ...n }) => [at - b * SLOTS, n]);
+  expect(two(blues, 4)).toEqual(two(blues, 0));
+  const blue = blues.notes.filter(n => pc(n) === 3);
+  expect([...new Set(blue.map(n => `${n.s}:${n.f}`))].sort()).toEqual(['1:6', '3:8']);
+  for (const n of blue) expect(n.len).toBe(1); // passed through, never held
+  expect(neck.hands.map(h => h.low)).toEqual([5, 7, 9, 7, 5]);
+  expect(neck.notes[0].s).toBe(0);
+  for (const h of neck.hands.slice(1)) expect(neck.notes.find(n => n.at === h.at).how).toBe('s');
+  for (let b = 0; b < 8; b += 2) expect(noteAt(shred, (b + 2) * SLOTS - 1)).toBe(null); // a rest every two bars
+});
+
+it('the page before Start only says to move the hand where the notes being played need it', () => {
+  const neck = LICKS.find(l => l.id === 'up-the-neck');
+  expect(lickTab(neck, 0, 760, 500)).not.toContain('Move back');
+  expect(lickTab(inPart(neck, 1), 0, 760, 500)).toContain('Move back 4 frets'); // bars 1 to 4 round again
+});
+
+it('a note on the thickest string stays clear of the finger under it', () => {
+  for (const [w, h] of [[820, 500], [650, 446]]) {
+    const svg = lickTab(LICKS.find(l => l.id === 'up-the-neck'), 0, w, h);
+    const [note, finger] = [...svg.slice(svg.indexOf('data-step="0"')).matchAll(/cy="([\d.]+)" r="([\d.]+)"/g)].map(m => [+m[1], +m[2] + 1.5]);
+    expect(finger[0] - note[0]).toBeGreaterThan(finger[1] + note[1]);
+  }
 });
 
 it('a typed tempo has to be a number', () => {

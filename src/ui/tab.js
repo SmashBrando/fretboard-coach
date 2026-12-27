@@ -1,7 +1,7 @@
 // Guitar tab as SVG: six lines, the thinnest string on top. runTab draws an exercise, one
 // note per click. lickTab draws a phrase with long notes and gaps (Solo Lessons).
 
-import { SLOTS, TECHNIQUES, countName, handFrets, linked, moveAt, noteAt, noteBefore, pickLabel, together } from '../core/licks.js';
+import { GROUP, SLOTS, TECHNIQUES, countName, handFrets, inPart, linked, moveAt, noteAt, noteBefore, partsOf, pickLabel, together } from '../core/licks.js';
 
 export const INK = '#f2ecdc', MUTED = '#9db3a8', LINE = '#47695e', ACCENT = '#f0b44c', PANEL = '#162a25', BG = '#0f1f1b';
 export const NAMES = ['e', 'B', 'G', 'D', 'A', 'E'];
@@ -119,13 +119,15 @@ export const signKey = lick => Object.keys(TECHNIQUES).filter(k => lick.notes.so
 // lick: see core/licks.js. slot: where the music is now. Two bars to a row, spaced by time: a
 // slot is half a click wide, so a long note takes more room. Under the strings are the finger,
 // the pick stroke and the count. Tapping a note goes to it. While playing, ui/scroll.js
-// draws the phrase instead. Eight bars only fit as an overview: the strings, with nothing under
-// them. Each half on its own has the rest.
-export function lickTab(lick, slot, width, height) {
+// draws the phrase instead. Four bars fit, so a longer phrase shows the
+// four that slot is in.
+export function lickTab(whole, at, width, height) {
+  const skip = partsOf(whole) > 1 ? Math.floor(at / GROUP) * GROUP : 0;
+  const lick = inPart(whole, skip / GROUP + 1), slot = at - skip;
   const W = Math.max(400, Math.round(width)), H = Math.max(240, Math.round(height));
-  const PER = 2 * SLOTS, rows = Math.ceil(lick.bars / 2), tight = rows > 1, over = rows > 2;
+  const PER = 2 * SLOTS, rows = Math.ceil(lick.bars / 2), tight = rows > 1;
   const left = 58, colW = (W - left - 6) / PER;
-  const rowH = over ? 0 : tight ? 25 : 36, head = over ? 30 : tight ? 38 : 40, foot = over ? 4 : tight ? 10 : 14;
+  const rowH = tight ? 25 : 36, head = tight ? 38 : 40, foot = tight ? 17 : 14;
   const sp = Math.max(14, Math.min(42, (H / rows - head - foot - rowH * 3 - (tight ? 6 : 28)) / 5));
   const small = Math.max(13, Math.min(tight ? 16 : 20, colW * 0.36)); // "down" has to fit in one slot
   const noteR = Math.min(sp * 0.62, colW * 0.42, 20);
@@ -145,11 +147,12 @@ export function lickTab(lick, slot, width, height) {
       const from = Math.max(a, h.at), to = Math.min(z, h.to);
       if (from < to) o += say(handFrets(h), x(from) + 4, 'start', slot >= from && slot < to ? INK : MUTED);
       const end = lick.hands[k + 1]?.at ?? lick.bars * SLOTS;
-      if (end > h.to && h.to >= a && h.to < z) o += say(moveText(lick, h.to), x(end) - 8, 'end', ACCENT);
+      // In a longer phrase the next bars follow, so the hand only moves where the whole one says so.
+      if (end > h.to && h.to >= a && h.to < z && moveAt(whole, h.to + skip)) o += say(moveText(whole, h.to + skip), x(end) - 8, 'end', ACCENT);
     });
     for (let s = 0; s < 6; s++) o += `<line x1="${left}" y1="${y(s)}" x2="${x(z)}" y2="${y(s)}" stroke="${LINE}" stroke-width="1.5"/>${label(NAMES[5 - s], y(s))}`;
     for (let b = 0; b <= 2; b++) o += `<line x1="${x(a + b * SLOTS)}" y1="${y(5)}" x2="${x(a + b * SLOTS)}" y2="${y(0)}" stroke="${MUTED}" stroke-width="2"/>`;
-    if (!over) o += label('Finger', row(0)) + label('Pick', row(1)) + label('Count', row(2));
+    o += label('Finger', row(0)) + label('Pick', row(1)) + label('Count', row(2));
     // The links go in first, so both of their notes sit on top of them.
     for (const n of lick.notes) {
       const p = linked(n) && noteBefore(lick, n);
@@ -158,16 +161,15 @@ export function lickTab(lick, slot, width, height) {
     for (const n of lick.notes) {
       if (n.at < a || n.at >= z) continue;
       const cur = n === now, color = FINGER_COLORS[n.g], cx = x(n.at + 0.5);
-      o += `<g data-step="${n.at}"${cur ? ' class="cur"' : ''} style="cursor:pointer"><rect x="${x(n.at)}" y="${top - 10}" width="${n.len * colW}" height="${row(1) + rowH / 2 - top + 10}" fill="transparent"/>`;
+      o += `<g data-step="${n.at + skip}"${cur ? ' class="cur"' : ''} style="cursor:pointer"><rect x="${x(n.at)}" y="${top - 10}" width="${n.len * colW}" height="${row(1) + rowH / 2 - top + 10}" fill="transparent"/>`;
       for (const { s, f } of together(n)) {
         if (n.len > 1) o += tailMark(n.how, cx, y(s), noteR, x(n.at + n.len) - 8, colW, sp * 0.6, color);
         o += noteMark(cx, y(s), noteR, f, color, { full: cur });
       }
-      if (over) { o += '</g>'; continue; }
       o += noteMark(cx, row(0), tight ? 11 : 14, n.g, color, { full: cur });
       o += `<text x="${cx}" y="${row(1) + 5}" text-anchor="middle" font-size="${small}" font-weight="600" fill="${cur || linked(n) ? ACCENT : INK}">${pickLabel(lick, n)}</text></g>`;
     }
-    for (let i = a; i < z && !over; i++) {
+    for (let i = a; i < z; i++) {
       const cur = i === slot, cx = x(i + 0.5);
       if (cur) o += `<rect x="${cx - colW * 0.42}" y="${row(2) - rowH * 0.42}" width="${colW * 0.84}" height="${rowH * 0.84}" rx="8" fill="${ACCENT}"/>`;
       o += `<text x="${cx}" y="${row(2) + 6}" text-anchor="middle" font-size="${tight ? 16 : 18}" font-weight="${i % 2 ? 500 : 700}" fill="${cur ? '#2a2118' : i % 2 ? MUTED : INK}">${i % 2 ? '&amp;' : countName(i)}</text>`;

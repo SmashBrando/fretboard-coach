@@ -4,7 +4,7 @@
 
 import './lick.css';
 import { lead, loadLead, warmLead } from '../core/lead-guitar.js';
-import { BEND, SLOTS, inPart, inShape, linked, noteAt, noteBefore, together } from '../core/licks.js';
+import { BEND, SLOTS, inPart, inShape, linked, noteAt, noteBefore, partsOf, together } from '../core/licks.js';
 import { OPEN } from '../core/theory.js';
 import { handSvg } from '../ui/hand.js';
 import { playNow, scrollHtml, scrollLayout } from '../ui/scroll.js';
@@ -21,7 +21,7 @@ export const lickTool = base => ({
   subdiv: () => 2, // real notes fall between the clicks here, on the "&"
   controls: s => [
     ...(base.shape3 ? [{ key: 'shape', label: 'Where to play it', type: 'seg', options: [[1, 'Shape 1'], [3, 'Shape 3']] }] : []),
-    ...(base.bars === 8 ? [{ key: 'part', label: 'Bars to play', type: 'seg', options: [[0, 'All 8'], [1, '1 to 4'], [2, '5 to 8']] }] : []),
+    ...(partsOf(base) > 1 ? [{ key: 'part', label: 'Bars to play', type: 'seg', options: [[0, 'All'], ...Array.from({ length: partsOf(base) }, (_, k) => [k + 1, `${k * 4 + 1} to ${k * 4 + 4}`])] }] : []),
     { key: 'sound', label: 'Play the notes', type: 'toggle' },
     { type: 'note', text: inShape(base, s.shape).why },
     { type: 'note', text: 'Learn the fingers first, with no click. Then start slow, around 40 to 50.' },
