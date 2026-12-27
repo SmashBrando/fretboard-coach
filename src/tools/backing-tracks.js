@@ -3,21 +3,19 @@
 // holds no audio. Tap a track, then press play in the player.
 
 import './backing-tracks.css';
-import { ARTIST, BPM_RANGE, GENRES, TRACKS, chordLine, embedUrl, scaleOnNeck, trackKeys, tracksFor } from '../core/backing.js';
+import { ARTIST, BPM_RANGE, GENRES, TRACKS, chordLine, embedUrl, scaleOnNeck, trackChords, trackKeys, tracksFor } from '../core/backing.js';
 import { chordGrips, chordLabel } from '../core/chords.js';
-import { makeSolo, soloPosition, trackChords } from '../core/improv.js';
 import { neckHtml } from '../core/lead.js';
 import { COL, INT } from '../core/theory.js';
 import { chordBox } from '../ui/chordbox.js';
-import { tabSvg } from '../ui/tab.js';
 import { esc } from '../ui/dom.js';
 
 const KINDS = ['all', 'major', 'minor'];
-// What can take the place of the track list: the scale on the neck, a made-up solo in tab,
-// or the track's chords as diagrams.
+// What can take the place of the track list: the scale on the neck, or the
+// track's chords as diagrams.
 // Set while a view is open: what the top bar's Back button does then (see draw).
 let backCloses = null;
-const VIEWS = [['scale', 'Scale'], ['solo', 'Solo'], ['chords', 'Chords']];
+const VIEWS = [['scale', 'Scale'], ['chords', 'Chords']];
 
 export default {
   id: 'backing-tracks',
@@ -25,7 +23,7 @@ export default {
   blurb: 'A real band in your key to improvise over',
   mode: 'explore',
   history: false,
-  defaults: { root: 'C', kind: 'all', genre: 'all', bpmLo: BPM_RANGE[0], bpmHi: BPM_RANGE[1], track: '', view: '', big: false, scaleIx: 0, scalePos: 'all', soloPos: '', soloSeed: 1 },
+  defaults: { root: 'C', kind: 'all', genre: 'all', bpmLo: BPM_RANGE[0], bpmHi: BPM_RANGE[1], track: '', view: '', big: false, scaleIx: 0, scalePos: 'all' },
 
   controls: () => [
     { key: 'root', label: 'Key', type: 'select', options: trackKeys().map(k => [k, k]) },
@@ -33,7 +31,6 @@ export default {
     { key: 'genre', label: 'Genre', type: 'select', options: [['all', 'All genres'], ...GENRES.map(g => [g, g])] },
     { type: 'range', label: 'Tempo in BPM', keys: ['bpmLo', 'bpmHi'], min: BPM_RANGE[0], max: BPM_RANGE[1], step: 5 },
     { type: 'button', label: 'Show the scale to play', act: 'view', value: 'scale' },
-    { type: 'button', label: 'Make up a solo for me', act: 'view', value: 'solo' },
     { type: 'button', label: 'Show the chords to play', act: 'view', value: 'chords' },
   ],
 
@@ -41,9 +38,7 @@ export default {
     'Pick a key, then narrow the list by type, genre or tempo if you like. Tap a track, then press play in the player. The player belongs to Bandcamp, so play, pause and the slider are its own.',
     'The chords of the track are beside the player, one box for each bar. Two chords in one box share that bar. Tracks are listed slowest first.',
     'Show the scale to play puts the scale on the neck where the track list was: the whole neck, or one group of frets. The music keeps playing.',
-    'Make up a solo for me writes a solo in tab that follows the track\u2019s chords. New solo writes another. Each bar has room for eight quick notes, so a number further along the bar comes later.',
-    'In the tab, h is a hammer-on, p a pull-off, / and \\ are slides up and down, and b after a number means bend that note up until it sounds two frets higher.',
-    'Show the chords to play draws each chord of the track so you can strum along. Expand makes any of the three fill the screen, and Shrink puts it back. Back to tracks brings the list back.',
+    'Show the chords to play draws each chord of the track so you can strum along. Expand makes either one fill the screen, and Shrink puts it back. Back to tracks brings the list back.',
     `The music is by ${ARTIST.name}. If you like a track, you can buy it on his Bandcamp page.`,
   ],
 
@@ -82,10 +77,10 @@ export default {
     const seg = (tool, items, cur) => `<div class="seg small" role="group">${items.map(([v, t]) => `<button type="button" data-tool="${tool}" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${t}</button>`).join('')}</div>`;
     // The top of every view: switch between them, or go back to the list.
     // Expand lays the view over everything under the top bar (the player and the settings
-    // too), so the neck, tab or chords are as large as the screen allows. The player is only
+    // too), so the neck or chords are as large as the screen allows. The player is only
     // covered, not removed, so the music keeps playing. Shrink puts it back.
     const big = !!s.big && !!view;
-    const tabs = (extra = '') => `<header>${seg('tab', VIEWS.filter(([v]) => can(v)), view)}${big ? `<h2 class="bt-what">${esc(now.keyName)}${now.bpm ? `, ${now.bpm} BPM` : ''}</h2>` : ''}${extra}
+    const tabs = () => `<header>${seg('tab', VIEWS.filter(([v]) => can(v)), view)}${big ? `<h2 class="bt-what">${esc(now.keyName)}${now.bpm ? `, ${now.bpm} BPM` : ''}</h2>` : ''}
       <button type="button" class="navlink bt-grow" data-tool="big">${big ? 'Shrink' : 'Expand'}</button><button type="button" class="navlink" data-tool="view" data-v="">${big ? 'Tracks' : 'Back to tracks'}</button></header>`;
     const scaleSeg = () => (now.scales.length > 1 ? seg('scaleIx', now.scales.map((x, i) => [i, esc(scaleOnNeck(x).name)]), six) : '');
 
@@ -97,19 +92,6 @@ export default {
         <div class="bt-row">${scaleSeg() || `<h2>${esc(sc.name)}</h2>`}<p><b>${sc.notes.join(' ')}</b>. Red dots are ${esc(sc.root)}, the root: the safe note to end on.</p></div>
         <div class="bt-pick"><span class="lbl">Frets</span>${seg('scalePos', [['all', 'Whole neck'], ...sc.positions.map((g, i) => [i, `${g.from} to ${g.to}`])], spos)}</div>
         <div class="bt-neck">${neckHtml(w - 32, Math.max(100, h - (now.scales.length > 1 ? 202 : 184)), { dots })}</div>`;
-    };
-
-    // A solo made up to fit the chords, as tab. The same seed gives the same solo, so it
-    // stays put when the screen is redrawn; New solo picks another seed.
-    const soloPanel = (w, h) => {
-      const scale = now.scales[six];
-      const pos = /^[0-4]$/.test(String(s.soloPos)) ? +s.soloPos : soloPosition(scale);
-      const solo = makeSolo(now, scale, pos, +s.soloSeed || 1);
-      const sc = scaleOnNeck(scale, solo.pos);
-      return `${tabs('<button type="button" class="navlink bt-new" data-tool="newSolo">New solo</button>')}
-        <div class="bt-pick">${scaleSeg() || '<span class="lbl">Frets</span>'}${seg('soloPos', sc.positions.map((g, i) => [i, `${g.from} to ${g.to}`]), solo.pos)}</div>
-        <div class="bt-neck">${tabSvg(solo, w - 32, Math.max(160, h - (now.progression.length ? 166 : 186)))}</div>
-        <p class="bt-key">${now.progression.length ? '' : 'The chords of this track are not listed, so this stays on the home chord. '}<b>h</b> hammer-on, <b>p</b> pull-off, <b>/</b> <b>\\</b> slide, <b>b</b> bend up two frets\u2019 worth.</p>`;
     };
 
     // Every chord of the track as a diagram, to strum along.
@@ -133,7 +115,7 @@ export default {
         <div class="bt-grips" style="grid-template-columns: repeat(${cols}, auto)">${list.map(({ c, grip, plain }) => `<figure><figcaption>${esc(plain)}</figcaption>${chordBox(grip, scale, true)}
           <span>${grip.open ? 'Open chord' : `Fret ${grip.low}`}${c.name !== plain ? `, for ${esc(c.name)}` : ''}</span></figure>`).join('')}</div>`;
     };
-    const panels = { scale: scalePanel, solo: soloPanel, chords: chordsPanel };
+    const panels = { scale: scalePanel, chords: chordsPanel };
     const cards = () => (list.length
       ? list.map(t => `<button type="button" data-tool="pick" data-v="${t.id}" class="${now && t.id === now.id ? 'on' : ''}">
           <b>${esc(t.keyName)}${t.bpm ? ` · ${t.bpm}` : ''}</b><span>${esc(t.style)}</span>${t.progression.length ? `<em>${esc(firstLine(t))}</em>` : ''}</button>`).join('')
@@ -154,9 +136,6 @@ export default {
         const [p, l] = box.children;
         const pSig = now ? now.id : 'none';
         if (p.dataset.sig !== pSig) { p.dataset.sig = pSig; p.className = `bt-player${now ? '' : ' empty'}`; p.innerHTML = player(); }
-        // The solo needs the room: while it is open the chord boxes beside the player are put
-        // away (the tab has the chord names over each bar).
-        box.className = `bt${view === 'solo' ? ' solo' : ''}`;
         l.className = view ? `bt-view bt-view-${view}${big ? ' big' : ''}` : 'bt-list';
         // While a view is open the top bar's Back button closes the view and returns to the
         // track list, and only leaves the screen from the list (the owner kept hitting it
@@ -171,7 +150,7 @@ export default {
         }
         const bar = big && stage ? stage.querySelector('.bar') : null;
         l.style.top = bar ? `${Math.round(bar.getBoundingClientRect().bottom) + 8}px` : '';
-        const lSig = view ? `${view}|${big}|${pSig}|${six}|${spos}|${s.soloPos}|${s.soloSeed}|${l.clientWidth}x${l.clientHeight}` : `${root}|${kind}|${genre}|${lo}|${hi}|${pSig}`;
+        const lSig = view ? `${view}|${big}|${pSig}|${six}|${spos}|${l.clientWidth}x${l.clientHeight}` : `${root}|${kind}|${genre}|${lo}|${hi}|${pSig}`;
         if (l.dataset.sig !== lSig) {
           // Picking a track redraws the cards: keep the list where it was scrolled to,
           // unless the filters changed, when it starts again from the top.
@@ -198,8 +177,6 @@ export default {
           else api.set('view', v === view ? '' : v); // the same button again closes it
         } else if (name === 'big') api.set('big', !s.big);
         else if (name === 'tab') { if (can(String(value))) api.set('view', String(value)); } // inside the view: never closes it
-        else if (name === 'newSolo') api.set('soloSeed', 1 + Math.floor(Math.random() * 1e9));
-        else if (name === 'soloPos') api.set('soloPos', +value || 0);
         else if (name === 'scaleIx') api.set('scaleIx', +value || 0);
         else if (name === 'scalePos') api.set('scalePos', value === 'all' ? 'all' : +value || 0);
         return false;

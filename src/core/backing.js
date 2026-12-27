@@ -217,5 +217,30 @@ export function scaleOnNeck({ id, key }, pos = 'all') {
   return { name: scaleLabel(key, id), root: noteName(sroot, key), notes: sc.ints.map(iv => noteName(sroot + iv, key)), blue: sc.blue, positions, pos: i, spots };
 }
 
+// "F#m7", "A/C#", "GMaj9#11" to { name, root, type, pcs }. type is one of the chord
+// finder's types (core/chords.js), the nearest one when the written chord is fancier.
+export function parseChord(text) {
+  const m = String(text).replace(/[()]/g, '').match(/^([A-G][#b]?)([^/]*)/);
+  if (!m) return null;
+  const root = Math.max(SHARP.indexOf(m[1]), FLAT.indexOf(m[1]));
+  const q = m[2];
+  const maj7 = /maj/i.test(q);
+  const minor = /^m(?!aj)/.test(q);
+  const seven = !maj7 && /7|9/.test(q);
+  const type = q === '5' ? '5' : maj7 ? 'maj7' : minor ? (seven ? 'm7' : 'min') : seven ? '7' : /sus4/.test(q) ? 'sus4' : /sus2/.test(q) ? 'sus2' : 'maj';
+  const ints = type === '5' ? [0, 7] : [0, minor ? 3 : 4, 7, ...(seven ? [10] : []), ...(maj7 ? [11] : [])];
+  return { name: String(text).replace(/[()]/g, ''), root, type, pcs: ints.map(i => mod(root + i)) };
+}
+
+// Every different chord a track uses, in the order they first appear.
+export function trackChords(track) {
+  const seen = new Map();
+  for (const [, ...lines] of track.progression) for (const line of lines) for (const bar of chordLine(line).bars) for (const word of bar.split(' ')) {
+    const c = parseChord(word);
+    if (c && !seen.has(`${c.root}:${c.type}`)) seen.set(`${c.root}:${c.type}`, c);
+  }
+  return [...seen.values()];
+}
+
 // Bandcamp's embedded player for one track.
 export const embedUrl = id => `https://bandcamp.com/EmbeddedPlayer/track=${id}/size=large/bgcol=333333/linkcol=f0b44c/tracklist=false/artwork=small/transparent=true/`;

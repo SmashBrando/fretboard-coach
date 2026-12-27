@@ -25,6 +25,7 @@ Ideas only. Do not start any of these until the owner picks one.
 ## Decisions
 Newest first.
 
+- **27 Dec 2026, made-up solos removed from Backing Tracks.** They did not work the way the owner hoped. The trouble is turning scales and drills into solos: fingers, timing and picking. A solo lessons section is the idea for that. The old code is in git before this date.
 - **27 Dec 2026, "How it's built" on the Chords screen.** It adds a chord's notes one at a time up one string, then shows the shape. It counts frets and does not name the jumps "major 3rd" and "minor 3rd", because the jump from the 3 to the 5 is also a 3rd and two meanings would confuse. Idea from videos the owner found; the wording and design are our own.
 - **27 Dec 2026, open source under GPL v3.** Anyone can use and change the code, and versions they distribute must stay open. The instructor agreed to his exercises being public. Most of the app is the owner's own way of practicing the lessons.
 - **27 Dec 2026, tests are part of the build.** Cloudflare runs `npm run build`, so a failing test stops the deploy.

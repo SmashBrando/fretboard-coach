@@ -51,9 +51,6 @@
 .bt-row .seg { flex: none; }
 .bt-pick { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .bt-pick .seg { flex: 1 1 auto; min-width: 0; }
-.bt-view header .bt-new { margin-left: auto; border-color: var(--accent); color: var(--accent); background: none; }
-.bt-view-solo .bt-pick .seg:first-child { flex: none; }
-.bt-view-solo .bt-pick .seg button { padding: 0 8px; }
 .bt-neck { min-height: 0; overflow: hidden; }
 .bt-neck svg { display: block; }
 /* Expanded: over everything under the top bar. `top` is set by the tool from the bar's height. */
@@ -63,10 +60,6 @@
 .bt-view:not(.big) header { gap: 8px; }
 .bt-view:not(.big) header .seg button { padding: 0 13px; }
 .bt-prog .bt-chords { display: flex; flex-wrap: wrap; gap: 4px 28px; }
-/* The solo: buttons, the tab, then what the letters mean. */
-.bt-view-solo { grid-template-rows: auto auto minmax(0, 1fr) auto; }
-.bt-key b { color: var(--accent); font-weight: 700; }
-.bt.solo .bt-chords, .bt.solo .bt-nochords { display: none; }
 /* The chords: one diagram each, side by side. */
 .bt-view-chords { grid-template-rows: auto auto minmax(0, 1fr); }
 .bt-grips { display: grid; justify-content: space-evenly; align-content: space-evenly; gap: 4px 6px; min-height: 0; min-width: 0; }
