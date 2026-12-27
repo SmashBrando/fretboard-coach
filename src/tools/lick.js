@@ -64,7 +64,8 @@ export const lickTool = base => ({
       playNow(box, lick, i);
     };
     const still = () => { hushChords(); cancelAnimationFrame(frame); box = null; from = -2 * SLOTS; since = 0; };
-    const scale = base.notes.some(n => mod(OPEN[n.s] + n.f) === 3) ? `${minorKey(s.key).replace(' minor', '')} blues scale` : `${minorKey(s.key)} pentatonic`;
+    const plays = pc => base.notes.some(n => mod(OPEN[n.s] + n.f) === pc);
+    const scale = plays(5) ? `${minorKey(s.key)} scale` : plays(3) ? `${minorKey(s.key).replace(' minor', '')} blues scale` : `${minorKey(s.key)} pentatonic`;
     if (heard) loadLead();
     return {
       length,

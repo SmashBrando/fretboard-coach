@@ -6,7 +6,7 @@ Keep up with the owner's guitar lessons: add and adjust tools as his instructor 
 Current focus: warm-up exercises, pentatonic shapes, CAGED and chords, and soloing.
 
 ## In progress (at most 3)
-- Solo Lessons: nineteen phrases. 1 to 5 beginner, 6 to 10 one technique each, 11 to 14 vibrato, release, two notes at once and an 8 bar solo, 15 to 19 a 12 bar blues, a 12 bar walk up and down the neck, fast patterns, a 16 bar solo with three speeds, and one that goes up to fret 22. Lessons 1 to 8 and 11 come in two shapes. For him to try. His instructor has not checked the fingering yet, and may offer a phrase. Next, agreed on 27 Dec 2026: a ballad solo (20) that aims for chord notes and uses more of the minor scale, then a metal solo (21) with triplets and tapping.
+- Solo Lessons: twenty phrases. 1 to 5 beginner, 6 to 10 one technique each, 11 to 14 vibrato, release, two notes at once and an 8 bar solo, 15 to 20 a 12 bar blues, a 12 bar walk up and down the neck, fast patterns, a 16 bar solo with three speeds, one that goes up to fret 22, and a ballad over chords. Lessons 1 to 8 and 11 come in two shapes. For him to try. His instructor has not checked the fingering yet, and may offer a phrase. Next, agreed on 27 Dec 2026: a metal solo (21) with triplets and tapping.
 
 ## Inbox
 Ideas only. Do not start any of these until the owner picks one.
@@ -25,6 +25,7 @@ Ideas only. Do not start any of these until the owner picks one.
 ## Decisions
 Newest first.
 
+- **27 Dec 2026, Power Ballad (20).** The slow, singing half of what he asked for. The first note of every bar is in the chord behind it. It uses the full minor scale, and G# over the E chord. Bends stay on the notes he already bends. The notes are our own.
 - **27 Dec 2026, chords behind the long solos.** He said Face Melter and Top of the Neck felt like something was missing. They were single notes over a click, so each bar now has a chord, struck on 1 and 3, made from the same guitar notes through a second amp with less drive. One switch, Play the chords. With the notes off he can solo over them. The chord name moves above the strings while playing, one a bar. A tapped note is heard alone.
 - **27 Dec 2026, Top of the Neck (19).** He asked for one step above Face Melter that reaches fret 22: slow singing bends, blue notes, then a run up the neck. The notes are our own. It adds a bend held with vibrato. Only A and G minor fit under fret 22, so it keeps its own key. Two higher recordings were added from the same public domain set.
 - **27 Dec 2026, Face Melter (18).** He asked for a long, fast rock solo with quick repeats and big changes of speed. The notes are our own. The click stays steady: notes are held for two clicks or more, then one a click, then two a click, so the count and the picking rule stay the ones he knows. Four notes a click was left out, because it needs a new way to count and would show half as much on the page.

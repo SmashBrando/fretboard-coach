@@ -771,6 +771,59 @@ export const LICKS = [
     ],
     hands: [{ at: 0, to: 68, low: 5 }, { at: 68, to: 73, low: 7 }, { at: 73, to: 75, low: 9 }, { at: 75, to: 84, low: 12 }, { at: 84, to: 109, low: 17 }, { at: 109, to: 124, low: 20, high: 22 }],
   },
+  {
+    id: 'power-ballad', title: 'Power Ballad', blurb: 'Aim for the chord', bars: 16,
+    chords: ['Am', 'F', 'C', 'G', 'Am', 'F', 'C', 'E', 'F', 'G', 'Am', 'F', 'Am', 'F', 'E', 'Am'],
+    why: 'The first note of every bar belongs to the chord behind it, so the solo sounds like singing. Two notes, {F} and {B}, come from the full minor scale. Over the {E} chord there is one more, {G#}, and it is the dark, dramatic one. Let every long note ring.',
+    notes: [
+      { at: 0, len: 3, s: 4, f: 5, g: 1 },
+      { at: 3, len: 1, s: 4, f: 8, g: 4 },
+      { at: 4, len: 4, s: 5, f: 5, g: 1, how: 'v' },
+      { at: 8, len: 4, s: 4, f: 6, g: 2, how: 'v' },
+      { at: 12, len: 2, s: 4, f: 5, g: 1 },
+      { at: 14, len: 2, s: 3, f: 5, g: 1 },
+      { at: 16, len: 4, s: 3, f: 7, g: 3, how: 'b' },
+      { at: 20, len: 2, s: 4, f: 8, g: 4 },
+      { at: 22, len: 2, s: 4, f: 5, g: 1 },
+      { at: 24, len: 5, s: 3, f: 7, g: 3, how: 'v' },
+      { at: 32, len: 3, s: 4, f: 5, g: 1 },
+      { at: 35, len: 1, s: 4, f: 8, g: 4 },
+      { at: 36, len: 2, s: 5, f: 5, g: 1 },
+      { at: 38, len: 2, s: 5, f: 8, g: 4 },
+      { at: 40, len: 4, s: 5, f: 5, g: 1, how: 'v' },
+      { at: 44, len: 2, s: 4, f: 8, g: 4 },
+      { at: 46, len: 2, s: 4, f: 6, g: 2 },
+      { at: 48, len: 4, s: 4, f: 5, g: 1, how: 'v' },
+      { at: 52, len: 1, s: 4, f: 8, g: 4 },
+      { at: 53, len: 1, s: 4, f: 5, g: 1, how: 'p' },
+      { at: 54, len: 2, s: 3, f: 7, g: 3 },
+      { at: 56, len: 4, s: 2, f: 6, g: 2, how: 'v' },
+      { at: 60, len: 2, s: 4, f: 5, g: 1 },
+      { at: 64, len: 2, s: 2, f: 7, g: 3 },
+      { at: 66, len: 2, s: 3, f: 5, g: 1 },
+      { at: 68, len: 4, s: 4, f: 6, g: 2, how: 'v' },
+      { at: 72, len: 2, s: 3, f: 7, g: 3 },
+      { at: 74, len: 2, s: 4, f: 8, g: 4 },
+      { at: 76, len: 4, s: 5, f: 7, g: 3, how: 'v' },
+      { at: 80, len: 2, s: 5, f: 8, g: 4 },
+      { at: 82, len: 1, s: 5, f: 7, g: 3, how: 'p' },
+      { at: 83, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 84, len: 4, s: 4, f: 5, g: 1, how: 'v' },
+      { at: 88, len: 4, s: 3, f: 5, g: 1, how: 'v' },
+      { at: 96, len: 5, s: 5, f: 15, g: 3, how: 'w' },
+      { at: 101, len: 1, s: 5, f: 13, g: 1 },
+      { at: 102, len: 2, s: 4, f: 15, g: 3 },
+      { at: 104, len: 2, s: 4, f: 13, g: 1 },
+      { at: 106, len: 2, s: 4, f: 15, g: 3 },
+      { at: 108, len: 4, s: 5, f: 13, g: 1, how: 'v' },
+      { at: 112, len: 4, s: 5, f: 16, g: 4, how: 'v' },
+      { at: 116, len: 2, s: 5, f: 13, g: 1 },
+      { at: 118, len: 2, s: 4, f: 15, g: 3 },
+      { at: 120, len: 1, s: 4, f: 13, g: 1 },
+      { at: 121, len: 4, s: 3, f: 14, g: 2, how: 'v' },
+    ],
+    hands: [{ at: 0, to: 92, low: 5 }, { at: 96, to: 125, low: 13 }],
+  },
 ];
 
 // The phrase as it is played in a shape, 1 or 3. Anything else is shape 1.
@@ -799,7 +852,10 @@ export function inKey(lick, pc) {
   const by = KEYS.find(k => k[0] === +pc)?.[1] ?? 0, key = mod(9 + by);
   const move = n => ({ ...n, f: n.f + by, ...(n.and ? { and: { ...n.and, f: n.and.f + by } } : {}) });
   const why = lick.why.replace(/\{(\d+)\}/g, (_, f) => +f + by)
-    .replace(/\{([A-G])\}/g, (_, n) => noteName(mod(LETTERS[n] + by), mod(key + 3)));
+    .replace(/\{([A-G])(#?)\}/g, (_, n, sharp) => {
+      const name = noteName(mod(LETTERS[n] + by), mod(key + 3));
+      return !sharp ? name : name.endsWith('b') ? name.slice(0, -1) : `${name}#`; // one fret up, same letter
+    });
   const hands = lick.hands.map(h => ({ ...h, low: h.low + by, ...(h.high ? { high: h.high + by } : {}), shape: shapeAt(h.low) }));
   return { ...lick, why, notes: lick.notes.map(move), hands, ...(lick.chords ? { chords: lick.chords.map(c => chordIn(c, by, key)) } : {}) };
 }
