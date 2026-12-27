@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(npm run deploy*)",
+      "Bash(wrangler deploy*)",
+      "Bash(npx wrangler deploy*)",
+      "Bash(npx -y wrangler deploy*)",
+      "Bash(git push *--force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push -f*)",
+      "Bash(git push *--no-verify*)",
+      "Bash(git add *--force*)",
+      "Bash(git add * -f*)",
+      "Bash(git add -f*)"
+    ]
+  }
+}

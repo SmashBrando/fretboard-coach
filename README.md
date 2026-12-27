@@ -1,6 +1,8 @@
 # Fretboard Coach
 
-A personal guitar practice app for an iPad or laptop: timed drills on a metronome, a log of how fast each drill was played and when, and a place for lesson notes.
+A free guitar practice app for an iPad or laptop: timed drills on a metronome for chords, scales, warm-ups and pentatonic shapes, with backing tracks and a tuner. It is built around one beginner's lessons, and anyone is welcome to use or change the code.
+
+Try it at https://fretboard-coach.brandonkidd.io
 
 ## Run it
 
@@ -11,13 +13,20 @@ npm run ipad     # also serves it to the iPad on the same Wi-Fi
 npm test
 ```
 
+Installing also turns on a check that runs before each `git push` (`.githooks/pre-push`).
+
 ## Put it online
 
-It is hosted on Cloudflare Workers as static files (`wrangler.jsonc`), at fretboard-coach.brandonkidd.io.
+It is hosted on Cloudflare Workers as static files (`wrangler.jsonc`). Cloudflare is connected to this repository: build command `npm run build`, deploy command `npx wrangler deploy`. Every push to `main` goes live if the tests and the build pass.
 
-- From Cloudflare, connected to this repository: build command `npm run build`, deploy command `npx wrangler deploy`. Every push to `main` then goes live.
-- From this computer: `npm run deploy` (asks you to log in to Cloudflare the first time).
+There is no database. Settings are kept in the browser on each device, so an iPad and a laptop each have their own.
 
-There is no database. The practice log, lesson notes and songs are kept in the browser on each device, so the iPad and the laptop each have their own. Use Save a backup in History to move the log and notes between them.
+`PLAN.md` has the current goal, the ideas and the decisions so far.
 
-See `CLAUDE.md` for how the code is organized and `PLAN.md` for what is planned.
+## Credits and license
+
+The code is licensed under the GNU General Public License, version 3 (`LICENSE`).
+
+- Many of the warm-up exercises come from the owner's guitar instructor and are included with permission.
+- The backing tracks are by Tim Thurau, [TGuitar](https://tguitar.bandcamp.com). They stream from Bandcamp, are not part of this repository and are not covered by its license. The chord names shown with them come from his track descriptions.
+- The Bravura music font and the Sonivox sound bank in `public/` keep their own licenses, included beside them.

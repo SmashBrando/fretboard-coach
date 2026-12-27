@@ -6,3 +6,6 @@ dist
 
 # Purchased backing tracks: personal use only, never committed
 tracks/
+
+# Personal Claude Code settings
+.claude/settings.local.json

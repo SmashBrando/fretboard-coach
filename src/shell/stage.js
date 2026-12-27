@@ -9,7 +9,7 @@
 // no steps. They draw into the main area and handle their own taps through rt.act.
 // The metronome for them is the floating one (shell/widgets.js), open from the top bar.
 //
-// See CLAUDE.md, "Adding a tool", for the full tool contract.
+// The rules for tools are in .claude/rules/screens.md. scale-positions.js is a good one to copy.
 
 import { ensureAudio } from '../core/audio.js';
 import { clock } from '../core/clock.js';

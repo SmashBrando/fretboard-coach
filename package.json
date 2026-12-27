@@ -2,14 +2,17 @@
   "name": "fretboard-coach",
   "private": true,
   "version": "0.1.0",
+  "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "ipad": "vite --host",
+    "prebuild": "vitest run",
     "build": "vite build",
     "preview": "vite preview --host",
     "test": "vitest run",
-    "deploy": "vite build && npx wrangler deploy"
+    "deploy": "npm run build && npx wrangler deploy",
+    "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "devDependencies": {
     "@coderline/alphatab-vite": "^1.9.0",

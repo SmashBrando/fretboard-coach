@@ -1,0 +1,20 @@
+#!/bin/sh
+# Runs before every push from this copy of the project (`npm ci` turns it on).
+# Stops the push if it would publish an audio recording or anything in tracks/,
+# or if a test or the build fails.
+
+pushing=0
+while read -r _ local_sha _ _; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac # deleting a branch
+  pushing=1
+  bad=$(git -c core.quotepath=off log -m --diff-filter=d --name-only --format= "$local_sha" --not --remotes="$1" |
+    grep -iE '^"?tracks/|\.(m4a|mp3|wav|flac|aac|ogg|aiff?)"?$' | sort -u)
+  if [ -n "$bad" ]; then
+    echo "Push stopped. These commits contain audio or purchased tracks:" >&2
+    echo "$bad" >&2
+    exit 1
+  fi
+done
+
+[ "$pushing" = 1 ] || exit 0
+npm run build </dev/null || { echo "Push stopped: a test or the build failed." >&2; exit 1; }

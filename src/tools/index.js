@@ -1,7 +1,7 @@
 // The list of tools and the areas they sit in on the home screen.
 //
 // To add a tool: write a file in this folder that exports a tool object
-// (see CLAUDE.md, "Adding a tool") and add it to `tools` below.
+// (see .claude/rules/screens.md, "Adding a tool") and add it to `tools` below.
 // Keep each area to 4 steps or fewer. Exercises and Pentatonic Shapes are the exceptions: lists, not steps.
 
 import { data } from '../core/store.js';
