@@ -6,7 +6,7 @@ Keep up with the owner's guitar lessons: add and adjust tools as his instructor 
 Current focus: warm-up exercises, pentatonic shapes, CAGED and chords, and soloing.
 
 ## In progress (at most 3)
-1. Project setup: working rules, checks and this plan. On the `project-setup` branch, waiting for the owner's OK to merge.
+Nothing right now.
 
 ## Inbox
 Ideas only. Do not start any of these until the owner picks one.
