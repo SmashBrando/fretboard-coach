@@ -40,6 +40,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
   const api = {
     toast,
     redraw: () => drawStep(),
+    refresh: () => { drawPanel(); drawStep(); }, // the side panel too, with nothing saved
     setStep(i) { idx = i; drawStep(); },
     set: (key, value) => change(key, value),
     // Nothing is logged any more (the owner had the practice log removed). These stay so

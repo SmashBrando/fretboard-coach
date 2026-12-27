@@ -66,6 +66,22 @@ export function chordGrips(root, type) {
   return out.sort((a, b) => b.open - a.open || a.low - b.low);
 }
 
+// How a chord is built, for the "How it's built" view: its notes one after another up a single
+// string, and the grip that has its root in the same place, so the two can be matched up.
+// Returns { s, notes: [{ iv, f, up, name }], grip }. s is the string (0 or 1), up is how many
+// frets a note is above the one before it.
+export function chordBuild(root, type) {
+  const ints = (CHORD_TYPES[type] || CHORD_TYPES.maj).ints;
+  const names = chordNotes(root, type);
+  // Grips whose lowest note is the root on the 6th or 5th string. The lowest on the neck wins.
+  const [best] = chordGrips(root, type)
+    .map(grip => ({ grip, s: grip.frets.findIndex(f => f != null) }))
+    .filter(({ grip, s }) => s <= 1 && mod(OPEN[s] + grip.frets[s]) === mod(root))
+    .sort((a, b) => a.grip.frets[a.s] - b.grip.frets[b.s]);
+  const { grip, s } = best;
+  return { s, grip, notes: ints.map((iv, i) => ({ iv, f: grip.frets[s] + iv, up: i ? iv - ints[i - 1] : 0, name: names[i] })) };
+}
+
 // The part of a grip most players really play, by the same rule as the CAGED steps. Open
 // chords and barres with the root on the 6th string are played in full. A major barre with
 // the root on the 5th string leaves out the high e string. A major or minor grip with the

@@ -427,6 +427,49 @@ describe('Chord finder', () => {
     expect(chordNotes(0, '7')).toEqual(['C', 'E', 'G', 'Bb']);
     expect(chordNotes(0, 'min')).toEqual(['C', 'Eb', 'G']);
   });
+  it('builds every chord up one string and ends on a shape with the same root and notes', async () => {
+    const { CHORD_TYPES, chordBuild } = await import('../src/core/chords.js');
+    for (let root = 0; root < 12; root++) for (const [type, t] of Object.entries(CHORD_TYPES)) {
+      const { s, notes, grip } = chordBuild(root, type);
+      expect(notes.map(n => mod(OPEN[s] + n.f - root))).toEqual(t.ints);
+      expect(notes.slice(1).map((n, i) => n.f - notes[i].f)).toEqual(notes.slice(1).map(n => n.up));
+      expect(grip.frets[s]).toBe(notes[0].f);
+      expect(grip.frets.slice(0, s).every(f => f == null)).toBe(true);
+      expect(notes.at(-1).f).toBeLessThanOrEqual(18);
+    }
+    expect(chordBuild(0, 'maj')).toMatchObject({ s: 1, notes: [{ f: 3, name: 'C' }, { f: 7, up: 4, name: 'E' }, { f: 10, up: 3, name: 'G' }] });
+    expect(chordBuild(4, 'min')).toMatchObject({ s: 0, notes: [{ f: 0 }, { f: 3, up: 3, name: 'G' }, { f: 7, up: 4, name: 'B' }] });
+  });
+  it('How it is built steps through the notes, keeps its place when the type changes, and always opens closed', async () => {
+    const { default: finder } = await import('../src/tools/chord-finder.js');
+    const api = { ...fakeApi(), refresh: vi.fn() };
+    const at = (type, a = api) => finder.build(settings(finder, { root: 0, type }), a);
+    const next = type => finder.controls(settings(finder, { root: 0, type })).find(c => c.act === 'next')?.label;
+    let rt = at('maj');
+    expect(rt.now(0)).toBe(null);
+    rt.act('open');
+    expect(rt.now(0).line).toBe('Start on the root, C');
+    rt.act('next');
+    expect(rt.now(0).line).toBe('Up 4 frets: the 3, E');
+    expect(next('maj')).toBe('Next note');
+    rt = at('min'); // the dropdown rebuilds the tool
+    expect(rt.now(0).line).toBe('Up 3 frets: the b3, Eb');
+    rt.act('next');
+    expect(rt.now(0).line).toBe('Up 4 more frets: the 5, G');
+    expect(next('min')).toBe('Show the shape');
+    expect(next('7')).toBe('Next note');
+    rt.act('next');
+    expect(rt.now(0).line).toContain('shape you can play');
+    const el = fakeEl();
+    rt.draw(el, 0, false);
+    expect(el.innerHTML).toContain('Guitar neck');
+    expect(next('min')).toBe('Hear it again');
+    rt.act('again');
+    rt.act('next'); rt.act('next');
+    expect(at('5').now(0).line).toBe('Up 7 frets: the 5, G'); // a chord with fewer notes stops at its last one
+    expect(api.sets).toEqual([]); // nothing saved
+    expect(at('maj', { ...fakeApi(), refresh: vi.fn() }).now(0)).toBe(null); // a new visit
+  });
   it('draws every chord, and a tap plays it', async () => {
     const { default: finder } = await import('../src/tools/chord-finder.js');
     const { CHORD_TYPES } = await import('../src/core/chords.js');

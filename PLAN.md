@@ -18,12 +18,12 @@ Ideas only. Do not start any of these until the owner picks one.
 - A more realistic guitar sound
 - A left-handed neck
 - Scale positions with three notes per string
-- Show how a chord is built from stacked 3rds, on the Chords screen: root, then the 3rd, then the 5th (then the 7th), first along one string and then as the shape you play. `CHORD_TYPES` in `src/core/chords.js` already has the notes
 - Find any note from one you know, using octave shapes. The put-away tools `neck-notes.js` and `intervals.js` cover part of it
 
 ## Decisions
 Newest first.
 
+- **27 Dec 2026, "How it's built" on the Chords screen.** It adds a chord's notes one at a time up one string, then shows the shape. It counts frets and does not name the jumps "major 3rd" and "minor 3rd", because the jump from the 3 to the 5 is also a 3rd and two meanings would confuse. Idea from videos the owner found; the wording and design are our own.
 - **27 Dec 2026, open source under GPL v3.** Anyone can use and change the code, and versions they distribute must stay open. The instructor agreed to his exercises being public. Most of the app is the owner's own way of practicing the lessons.
 - **27 Dec 2026, tests are part of the build.** Cloudflare runs `npm run build`, so a failing test stops the deploy.
 - **27 Dec 2026, no staged tests, lint or typecheck.** The whole suite takes a few seconds and the project is small.
