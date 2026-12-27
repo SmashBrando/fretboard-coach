@@ -89,6 +89,11 @@ export default {
       if (at == null) quiet(); else play();
       api.refresh();
     }
+    // Where the shape plays the very same note as one that was built, on another string.
+    const same = built.notes.slice(1).flatMap(n => {
+      const str = built.grip.frets.findIndex((f, i) => f != null && i !== built.s && OPEN[i] + f === midi(n));
+      return str < 0 ? [] : [{ from: { s: built.s, f: n.f }, to: { s: str, f: built.grip.frets[str] } }];
+    });
     function drawBuilt(el) {
       const dot = n => ({ s: built.s, f: n.f, color: chordColor(n.iv), text: INT[n.iv] });
       const upTo = placeIn(s);
@@ -99,12 +104,14 @@ export default {
       // Low chords show the neck from the nut; higher ones zoom in on the frets they use.
       const low = Math.min(...built.grip.frets.filter(f => f != null));
       const to = Math.max(12, built.notes.at(-1).f + 1);
-      fretboard(el, { dots, from: low > 3 ? low - 1 : 0, to, max: to });
+      const arrows = at === 'shape' ? same
+        : built.notes.slice(1, upTo + 1).map((n, i) => ({ from: { s: built.s, f: built.notes[i].f }, to: { s: built.s, f: n.f }, label: `${n.up} frets` }));
+      fretboard(el, { dots, arrows, from: low > 3 ? low - 1 : 0, to, max: to });
     }
 
     return {
       length: 1,
-      get legend() { return [...(at == null || at === 'shape' ? [] : [['ring', 'Just added']]), [COL.root, 'Root'], ...(t.ints.some(iv => iv === 3 || iv === 4) ? [[COL.third, '3rd']] : []), [COL.fifth, '5th'], ...(t.ints.some(iv => ![0, 3, 4, 7].includes(iv)) ? [[COL.other, t.ints.length > 3 ? 'The added note' : 'The other note']] : []), ...(fing && at == null ? [[null, FINGER_KEY]] : [])]; },
+      get legend() { return [...(at == null || at === 'shape' ? [] : [['ring', 'Just added']]), [COL.root, 'Root'], ...(t.ints.some(iv => iv === 3 || iv === 4) ? [[COL.third, '3rd']] : []), [COL.fifth, '5th'], ...(t.ints.some(iv => ![0, 3, 4, 7].includes(iv)) ? [[COL.other, t.ints.length > 3 ? 'The added note' : 'The other note']] : []), ...(at === 'shape' && same.length ? [[null, 'Arrow: the same note on another string']] : []), ...(fing && at == null ? [[null, FINGER_KEY]] : [])]; },
       now() {
         if (at == null) return null;
         if (at === 'shape') return { big: name, line: 'The same notes as a shape you can play', sub: 'The faded dots are where you built it.' };

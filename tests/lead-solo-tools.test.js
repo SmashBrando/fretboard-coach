@@ -411,8 +411,8 @@ describe('the Scales steps', () => {
 
 describe('Backing tracks', () => {
   it('reads every track title into a key, type, tempo and a scale to play', () => {
-    expect(TRACKS).toHaveLength(114);
-    expect(new Set(TRACKS.map(t => t.id)).size).toBe(114);
+    expect(TRACKS).toHaveLength(115);
+    expect(new Set(TRACKS.map(t => t.id)).size).toBe(115);
     for (const t of TRACKS) {
       expect(t.id).toMatch(/^\d+$/);
       expect(['major', 'minor', 'drums']).toContain(t.kind);

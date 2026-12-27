@@ -456,6 +456,10 @@ describe('Chord finder', () => {
     expect(rt.now(0).line).toBe('Up 3 frets: the b3, Eb');
     rt.act('next');
     expect(rt.now(0).line).toBe('Up 4 more frets: the 5, G');
+    const arrows = () => { const e = fakeEl(); rt.draw(e, 0, false); return [(e.innerHTML.match(/class="arrow"/g) || []).length, e.innerHTML]; };
+    expect(arrows()[0]).toBe(2);
+    expect(arrows()[1]).toContain('>3 frets<');
+    expect(arrows()[1]).toContain('>4 frets<');
     expect(next('min')).toBe('Show the shape');
     expect(next('7')).toBe('Next note');
     rt.act('next');
@@ -464,6 +468,9 @@ describe('Chord finder', () => {
     rt.draw(el, 0, false);
     expect(el.innerHTML).toContain('Guitar neck');
     expect(next('min')).toBe('Hear it again');
+    rt = at('maj'); // open C: the E at fret 7 is the D string's fret 2, the G at fret 10 is the open G
+    expect(arrows()[0]).toBe(2);
+    expect(rt.legend.at(-1)[1]).toContain('same note');
     rt.act('again');
     rt.act('next'); rt.act('next');
     expect(at('5').now(0).line).toBe('Up 7 frets: the 5, G'); // a chord with fewer notes stops at its last one

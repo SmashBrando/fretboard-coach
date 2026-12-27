@@ -18,7 +18,9 @@ Ideas only. Do not start any of these until the owner picks one.
 - A more realistic guitar sound
 - A left-handed neck
 - Scale positions with three notes per string
-- Find any note from one you know, using octave shapes. The put-away tools `neck-notes.js` and `intervals.js` cover part of it
+- Find any note from one you know, using octave shapes, with arrows between the matching notes (`arrows` in `src/ui/fretboard.js`). The put-away tools `neck-notes.js` and `intervals.js` cover part of it
+- A scrolling view, where notes move toward a line and are played as they reach it. For material where timing matters most; shapes stay on the neck and patterns stay as tab
+- A solo lessons section: which finger to start on, how the hand moves through a solo, and phrasing. Needs a brief first
 
 ## Decisions
 Newest first.

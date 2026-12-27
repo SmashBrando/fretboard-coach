@@ -5,6 +5,8 @@
 //   dots:    [{ s, f, color, text, ring, big, small, op }]
 //            nums: [1, 6, 8] instead of text lists as many numbers as fit, then a +.
 //   regions: [{ from, to, label, color }]   highlighted fret ranges
+//   arrows:  [{ from: { s, f }, to: { s, f }, label }]   how to get from one note to another.
+//            Along one string it is an arch over the frets, with the label under it, clear of the strings.
 //   from/to: the frets to show. Leave out for the whole neck.
 //   max:     the highest fret that can be shown (15 unless a tool needs to go higher).
 //   hit:     true makes every string and fret tappable. Each spot carries
@@ -14,7 +16,7 @@ import { COL, MAXF, OPEN } from '../core/theory.js';
 
 const fpos = f => 1 - Math.pow(2, -f / 12);
 
-export function fretboard(el, { dots = [], regions = [], from = 0, to = MAXF, max = MAXF, hit = false } = {}) {
+export function fretboard(el, { dots = [], regions = [], arrows = [], from = 0, to = MAXF, max = MAXF, hit = false } = {}) {
   const W = el.clientWidth || 800;
   const H = el.clientHeight || 300;
   from = Math.max(0, from);
@@ -104,6 +106,26 @@ export function fretboard(el, { dots = [], regions = [], from = 0, to = MAXF, ma
       ? `<rect x="${cx - wide / 2}" y="${cy - rr}" width="${wide}" height="${rr * 2}" rx="${rr}" fill="${d.color}" stroke="#10201c" stroke-width="1.5"/>`
       : `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${d.color}" stroke="#10201c" stroke-width="1.5"/>`;
     o += `<text x="${cx}" y="${cy + fs * 0.35}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${dark ? '#2a2118' : '#fff'}">${t}</text></g>`;
+  }
+
+  for (const { from: a, to: b, label } of arrows) {
+    const gap = f => Math.min(r, cell(f) * 0.46) + 6; // clear of the dot and its ring
+    let [x1, y1a, x2, y2a] = [xc(a.f), y(a.s), xc(b.f), y(b.s)];
+    let path, angle;
+    if (a.s === b.s) {
+      y1a -= gap(a.f); y2a -= gap(b.f);
+      const cx = (x1 + x2) / 2, cy = Math.min(y1a, y2a) - sw * 0.75;
+      path = `M${x1} ${y1a}Q${cx} ${cy} ${x2} ${y2a}`;
+      angle = Math.atan2(y2a - cy, x2 - cx);
+      if (label) o += `<text x="${cx}" y="${y(a.s) - sw * 0.22}" text-anchor="middle" font-size="${labelSize}" font-weight="700" fill="#fff">${label}</text>`;
+    } else {
+      angle = Math.atan2(y2a - y1a, x2 - x1);
+      x1 += Math.cos(angle) * gap(a.f); y1a += Math.sin(angle) * gap(a.f);
+      x2 -= Math.cos(angle) * gap(b.f); y2a -= Math.sin(angle) * gap(b.f);
+      path = `M${x1} ${y1a}L${x2} ${y2a}`;
+    }
+    const wing = side => `${x2 - 15 * Math.cos(angle + side)} ${y2a - 15 * Math.sin(angle + side)}`;
+    o += `<g class="arrow" style="pointer-events:none"><path d="${path}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M${x2} ${y2a}L${wing(0.45)}L${wing(-0.45)}Z" fill="#fff"/></g>`;
   }
   el.innerHTML = o + '</svg>';
 }
