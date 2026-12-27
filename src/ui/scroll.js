@@ -5,8 +5,8 @@
 // scrollHtml builds the picture once. The tool then only slides the moving layer, and
 // playNow fills the circle of the string being played.
 
-import { SLOTS, countName, noteAt, rests, stroke } from '../core/licks.js';
-import { ACCENT, BG, FINGER_COLORS, INK, LINE, MUTED, NAMES, ON_COLOR, moveText, noteMark } from './tab.js';
+import { SLOTS, countName, linked, noteAt, noteBefore, pickLabel, rests } from '../core/licks.js';
+import { ACCENT, BG, FINGER_COLORS, INK, LINE, MUTED, NAMES, ON_COLOR, bendMark, linkMark, moveText, noteMark } from './tab.js';
 
 const LEFT = 62;   // room for the row names
 const BEFORE = 4;  // slots drawn before the start and after the end, so the loop has no seam
@@ -48,9 +48,11 @@ export function scrollHtml(lick, width, height) {
     for (let b = 0; b < lick.bars; b++) if (seen(b * SLOTS, b * SLOTS + 1)) under += `<line${lap < 0 ? ' class="before"' : ''} x1="${x(at(b * SLOTS)) - colW / 2}" y1="${y(5)}" x2="${x(at(b * SLOTS)) - colW / 2}" y2="${y(0)}" stroke="${LINE}" stroke-width="1.5"/>`;
     for (const n of lick.notes) {
       if (!seen(n.at, n.at + n.len)) continue;
-      const cx = x(at(n.at));
-      notes += g(noteMark(cx, y(n.s), r, n.f, FINGER_COLORS[n.g], { tail: n.len > 1 ? cx + (n.len - 0.5) * colW : 0 }), n.at, n.at + n.len, 'note');
-      under += g(text(stroke(n.at), cx, row(0), 18, INK), n.at, n.at + 1);
+      const cx = x(at(n.at)), color = FINGER_COLORS[n.g], end = cx + (n.len - 0.5) * colW;
+      if (linked(n)) under += g(linkMark(n.how, x(at(noteBefore(lick, n).at)), cx, y(n.s), r, color), n.at, n.at + n.len);
+      if (n.how === 'b') under += g(bendMark(cx, y(n.s), r, end, sp * 0.6, color), n.at, n.at + n.len);
+      notes += g(noteMark(cx, y(n.s), r, n.f, color, { tail: n.len > 1 && n.how !== 'b' ? end : 0 }), n.at, n.at + n.len, 'note');
+      under += g(text(pickLabel(lick, n), cx, row(0), linked(n) ? 22 : 18, linked(n) ? ACCENT : INK), n.at, n.at + 1);
     }
     for (let i = 0; i < total; i++) if (seen(i, i + 1)) under += g(text(i % 2 ? '&amp;' : countName(i), x(at(i)), row(1), i % 2 ? 18 : 23, i % 2 ? MUTED : INK, 'class="num"'), i, i + 1);
   }

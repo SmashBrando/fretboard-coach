@@ -1,7 +1,7 @@
 // Guitar tab as SVG: six lines, the thinnest string on top. runTab draws an exercise, one
 // note per click. lickTab draws a phrase with long notes and gaps (Solo Lessons).
 
-import { SLOTS, countName, moveAt, noteAt, stroke } from '../core/licks.js';
+import { SLOTS, TECHNIQUES, countName, linked, moveAt, noteAt, noteBefore, pickLabel } from '../core/licks.js';
 
 export const INK = '#f2ecdc', MUTED = '#9db3a8', LINE = '#47695e', ACCENT = '#f0b44c', PANEL = '#162a25', BG = '#0f1f1b';
 export const NAMES = ['e', 'B', 'G', 'D', 'A', 'E'];
@@ -88,8 +88,24 @@ export function noteMark(cx, cy, r, text, color, { tail = 0, full = false } = {}
     + `<text x="${cx}" y="${cy + size * 0.355}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${full ? ON_COLOR : INK}">${text}</text>`;
 }
 
-// The key to the finger colors.
-export const fingerKey = () => `<span class="finger-key">${['First', 'Middle', 'Ring', 'Little'].map((name, k) => `<span><i style="background:${FINGER_COLORS[k + 1]}">${k + 1}</i>${name}</span>`).join('')}</span>`;
+// How a note is reached, drawn behind it. x1 is the middle of the note before. An arch for a
+// hammer-on or pull-off, a straight bar for a slide.
+export function linkMark(how, x1, x2, cy, r, color) {
+  if (how === 's') return `<line x1="${x1}" y1="${cy}" x2="${x2}" y2="${cy}" stroke="${color}" stroke-width="${r * 0.55}"/>`;
+  const up = cy - r * 0.8;
+  return `<path d="M${x1} ${up}Q${(x1 + x2) / 2} ${up - r * 1.3} ${x2} ${up}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
+}
+// A bend: the tail curves up and stays there, with a b on it.
+export function bendMark(cx, cy, r, tail, lift, color) {
+  const x1 = cx + r, x2 = Math.min(tail, x1 + r * 1.3), y2 = cy - lift;
+  return `<path d="M${x1} ${cy}Q${x2} ${cy} ${x2} ${y2}L${tail} ${y2}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="${x2 + 5}" y="${cy + 5}" font-size="${Math.max(14, r * 0.95)}" font-weight="700" fill="${color}">b</text>`;
+}
+
+// The key to the finger colors, then the signs this phrase uses.
+export function fingerKey(lick) {
+  const used = Object.keys(TECHNIQUES).filter(k => lick.notes.some(n => n.how === k));
+  return `<span class="finger-key">${['First', 'Middle', 'Ring', 'Little'].map((name, k) => `<span><i style="background:${FINGER_COLORS[k + 1]}">${k + 1}</i>${name}</span>`).join('')}${used.map(k => `<span class="sign"><b>${k === 's' ? '/' : k}</b>${TECHNIQUES[k].split('-')[0]}</span>`).join('')}</span>`;
+}
 
 // lick: see core/licks.js. slot: where the music is now. Two bars to a row, spaced by time: a
 // slot is half a click wide, so a long note takes more room. Under the strings are the finger,
@@ -128,9 +144,15 @@ export function lickTab(lick, slot, width, height) {
       if (n.at < a || n.at >= z) continue;
       const cur = n === now, color = FINGER_COLORS[n.g], cx = x(n.at + 0.5), yy = y(n.s);
       o += `<g data-step="${n.at}"${cur ? ' class="cur"' : ''} style="cursor:pointer"><rect x="${x(n.at)}" y="${top - 10}" width="${n.len * colW}" height="${row(1) + rowH / 2 - top + 10}" fill="transparent"/>`;
-      o += noteMark(cx, yy, noteR, n.f, color, { tail: n.len > 1 ? x(n.at + n.len) - 8 : 0, full: cur });
+      const bent = n.how === 'b';
+      if (linked(n)) { // the note before is drawn again on top, so the link starts behind it
+        const p = noteBefore(lick, n);
+        if (p.at >= a) o += linkMark(n.how, x(p.at + 0.5) + (n.how === 's' ? noteR : 0), cx, yy, noteR, color);
+      }
+      if (bent) o += bendMark(cx, yy, noteR, x(n.at + n.len) - 8, sp * 0.6, color);
+      o += noteMark(cx, yy, noteR, n.f, color, { tail: n.len > 1 && !bent ? x(n.at + n.len) - 8 : 0, full: cur });
       o += noteMark(cx, row(0), tight ? 11 : 14, n.g, color, { full: cur });
-      o += `<text x="${cx}" y="${row(1) + 5}" text-anchor="middle" font-size="${small}" font-weight="600" fill="${cur ? ACCENT : INK}">${stroke(n.at)}</text></g>`;
+      o += `<text x="${cx}" y="${row(1) + 5}" text-anchor="middle" font-size="${small}" font-weight="600" fill="${cur || linked(n) ? ACCENT : INK}">${pickLabel(lick, n)}</text></g>`;
     }
     for (let i = a; i < z; i++) {
       const cur = i === slot, cx = x(i + 0.5);

@@ -4,12 +4,19 @@
 
 import './lick.css';
 import { string } from '../core/audio.js';
-import { SLOTS, countName, moveAt, noteAt, stroke } from '../core/licks.js';
+import { BEND, SLOTS, countName, linked, moveAt, noteAt, noteBefore, stroke } from '../core/licks.js';
 import { OPEN, STR_NAME, STR_SHORT } from '../core/theory.js';
 import { handSvg } from '../ui/hand.js';
 import { playNow, scrollHtml, scrollLayout } from '../ui/scroll.js';
 import { FINGER_COLORS, fingerKey, lickTab } from '../ui/tab.js';
 
+// What to do for a note that is not a plain pick.
+const HOW = {
+  h: () => 'Hammer on, no pick',
+  p: () => 'Pull off, no pick',
+  s: (n, before) => `Slide ${n.f > before.f ? 'up' : 'back'} from fret ${before.f}, no pick`,
+  b: n => `Pick ${stroke(n.at)}, then bend up to the sound of fret ${n.f + BEND}`,
+};
 const FINGER = ['', 'First finger', 'Middle finger', 'Ring finger', 'Little finger'];
 
 export const lickTool = lick => ({
@@ -28,7 +35,9 @@ export const lickTool = lick => ({
     'Tap the notes one at a time first and put the right finger on each. Do not worry about timing yet.',
     'Press Start and the notes slide toward the string names. Play each one as it lands in its circle. The number is the fret. The color is the finger, and the hand lights it up.',
     'The click is on 1, 2, 3 and 4. An & is halfway between two clicks. Say the count out loud as you play.',
-    'Pick down on a number and up on an &. Your hand keeps moving the same way all the time, even when it plays nothing.',
+    lick.notes.some(linked)
+      ? 'Pick down on a number and up on an &. Where the Pick row has a gold sign, your fretting hand makes the note and the pick does nothing.'
+      : 'Pick down on a number and up on an &. Your hand keeps moving the same way all the time, even when it plays nothing.',
     'A tail after a note means let it ring. The phrase repeats until you stop. When it feels easy, turn Play the notes off and play it alone.',
   ],
   build(s) {
@@ -54,10 +63,15 @@ export const lickTool = lick => ({
     return {
       length,
       stepOn: 'tick',
-      legend: [[null, fingerKey()]],
+      legend: [[null, fingerKey(lick)]],
       sound(i, ev) {
         const n = noteAt(lick, i);
-        if (s.sound && n && n.at === i) string(OPEN[n.s] + n.f, ev.time, 0.4, Math.max(0.35, n.len * 30 / (ev.bpm || s.bpm)));
+        if (!s.sound || !n || n.at !== i) return;
+        const slot = 30 / (ev.bpm || s.bpm), seconds = Math.max(0.35, n.len * slot);
+        // A slide starts on the fret it came from. A bend starts plain and is up by the next &.
+        const glide = n.how === 's' ? { from: noteBefore(lick, n).f - n.f, to: 0, start: 0, end: Math.min(0.12, slot / 2) }
+          : n.how === 'b' ? { from: 0, to: BEND, start: 0.08, end: Math.max(0.2, Math.min(0.5, slot * 0.8)) } : null;
+        string(OPEN[n.s] + n.f, ev.time, linked(n) ? 0.3 : 0.4, seconds, glide);
       },
       draw(el, i, live) {
         const w = el.clientWidth || 800, h = el.clientHeight || 400, size = `${w}x${h}`;
@@ -86,7 +100,7 @@ export const lickTool = lick => ({
       destroy: still,
       now(i) {
         const n = noteAt(lick, i), sub = `Bar ${Math.floor(i / SLOTS) + 1} of ${lick.bars}`;
-        if (n) return { big: `${STR_SHORT[n.s]} ${n.f}`, color: FINGER_COLORS[n.g], aside: handSvg(n.g), line: `${FINGER[n.g]}, ${STR_NAME[n.s]} string, fret ${n.f}`, sub: `${sub}. Pick ${stroke(n.at)}${n.len > 1 ? ' and let it ring' : ''}` };
+        if (n) return { big: `${STR_SHORT[n.s]} ${n.f}`, color: FINGER_COLORS[n.g], aside: handSvg(n.g), line: `${FINGER[n.g]}, ${STR_NAME[n.s]} string, fret ${n.f}`, sub: `${sub}. ${n.how ? HOW[n.how](n, noteBefore(lick, n)) : `Pick ${stroke(n.at)}${n.len > 1 ? ' and let it ring' : ''}`}` };
         const m = moveAt(lick, i);
         return { big: countName(i), aside: handSvg(0), line: m ? `Move your hand ${m.by > 0 ? 'up' : 'back'}: first finger over fret ${m.low}` : 'Play nothing here', sub };
       },

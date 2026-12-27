@@ -134,7 +134,9 @@ function stringBuffer(midi) {
 }
 
 // One guitar string. seconds cuts the note short (a muted or quick strum).
-export function string(midi, time, vol = 0.3, seconds = 2) {
+// glide: { from, to, start, end } moves the pitch from one number of semitones off the note to
+// another, between those two moments in seconds after it starts (a slide or a bend).
+export function string(midi, time, vol = 0.3, seconds = 2, glide = null) {
   if (!ctx) return;
   const t = time ?? ctx.currentTime;
   const s = stringBuffer(midi);
@@ -142,6 +144,12 @@ export function string(midi, time, vol = 0.3, seconds = 2) {
   const g = ctx.createGain();
   src.buffer = s.buf;
   src.playbackRate.value = s.tune;
+  if (glide) {
+    const rate = semis => s.tune * 2 ** (semis / 12);
+    src.playbackRate.setValueAtTime(rate(glide.from), t);
+    src.playbackRate.setValueAtTime(rate(glide.from), t + glide.start);
+    src.playbackRate.exponentialRampToValueAtTime(rate(glide.to), t + glide.end);
+  }
   g.gain.setValueAtTime(vol, t);
   g.gain.setValueAtTime(vol, t + Math.max(0.02, seconds - 0.06));
   g.gain.linearRampToValueAtTime(0, t + seconds);

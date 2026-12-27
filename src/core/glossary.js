@@ -155,6 +155,7 @@ const WORDS = {
   'solo-targets': ['target', 'scale', 'pentatonic', 'progression', 'roman', 'position'],
   'pentatonic-shapes': ['pentatonic', 'shape', 'root', 'position', 'majmin', 'relminor', 'fingers', 'bpm', 'clean'],
   'solo-lessons': ['tab', 'position', 'fingers', 'pentatonic', 'picking', 'perclick', 'rest', 'bpm'],
+  'solo-lessons-2': ['tab', 'fingers', 'hammer', 'pulloff', 'slide', 'bend', 'legato', 'perclick', 'rest'],
   tuner: ['strings', 'sharp'],
   song: ['tab', 'bar', 'bpm', 'clean'],
   tune: ['key', 'majorscale', 'chord', 'bar', 'beat', 'perclick', 'bpm', 'clean'],
@@ -162,4 +163,6 @@ const WORDS = {
 
 const family = id => (id && id.startsWith('song:') ? 'song' : id && id.startsWith('tune-') ? 'tune' : id && id.startsWith('ex-') ? 'exercise' : id && id.startsWith('pent-') ? 'pentatonic-shapes' : id && id.startsWith('lick-') ? 'solo-lessons' : id);
 export const whatFor = id => WHAT[family(id)] || '';
-export const wordsFor = id => (WORDS[family(id)] || []).map(w => TERMS.find(t => t.id === w)).filter(Boolean);
+// The solo phrases that use hammer-ons and the like explain those words.
+const LEAD = new Set(['lick-hammer-ons', 'lick-pull-offs', 'lick-slides', 'lick-bends', 'lick-second-solo']);
+export const wordsFor = id => (WORDS[LEAD.has(id) ? 'solo-lessons-2' : family(id)] || []).map(w => TERMS.find(t => t.id === w)).filter(Boolean);

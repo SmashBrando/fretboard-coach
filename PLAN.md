@@ -6,7 +6,7 @@ Keep up with the owner's guitar lessons: add and adjust tools as his instructor 
 Current focus: warm-up exercises, pentatonic shapes, CAGED and chords, and soloing.
 
 ## In progress (at most 3)
-- Solo Lessons: five phrases, scrolling while playing. Waiting for the owner to try them. His instructor has not checked the fingering yet, and may offer a phrase.
+- Solo Lessons: ten phrases, five beginner and five with hammer-ons, pull-offs, slides and bends. Waiting for the owner to try them before they go live. His instructor has not checked the fingering yet, and may offer a phrase.
 
 ## Inbox
 Ideas only. Do not start any of these until the owner picks one.
@@ -24,6 +24,7 @@ Ideas only. Do not start any of these until the owner picks one.
 ## Decisions
 Newest first.
 
+- **27 Dec 2026, Solo Lessons 6 to 10 teach techniques.** The owner asked for hammer-ons, pull-offs, bends and so on. One technique each, then all together, in the same places on the neck as 1 to 5 so only the technique is new. The only bend is fret 7 on the G string, because its target can be checked against fret 5 on the B string. Vibrato is left out for now.
 - **27 Dec 2026, Solo Lessons grew to five phrases and scrolls while playing.** He said the first one felt right. The whole phrase is on the page before Start, and scrolls while playing, with no setting to choose. Each finger has its own color, and a drawn hand lights up the finger to use. The look follows what he likes in the Gibson app: ringed circles on bare strings, words above the strings, and no boxes behind anything. Order: finger choice, gaps, repeating an idea, string skips, then all of it together.
 - **27 Dec 2026, Solo Lessons starts with one phrase.** He can play scales and drills but not turn them into solos. Finger choice only matters when the hand moves, so the first phrase plays the same fret with two different fingers. Phrases are our own, in a familiar slow rock style, never a copy or imitation of a real solo. Notes on the "&" are allowed here because the count is on screen.
 - **27 Dec 2026, made-up solos removed from Backing Tracks.** They did not work the way the owner hoped. The trouble is turning scales and drills into solos: fingers, timing and picking. Solo Lessons is for that. The old code is in git before this date.
