@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { whatFor, wordsFor } from '../src/core/glossary.js';
-import { BEND, LICKS, SLOTS, handFrets, inShape, linked, moveAt, noteAt, noteBefore, stroke } from '../src/core/licks.js';
+import { BEND, LICKS, SLOTS, handFrets, inShape, linked, moveAt, noteAt, noteBefore } from '../src/core/licks.js';
 import { OPEN, mod, pentShape } from '../src/core/theory.js';
 import { GROUPS, stepOf, toolById } from '../src/tools/index.js';
 import { scrollHtml, scrollLayout } from '../src/ui/scroll.js';
@@ -30,16 +30,17 @@ describe.each(PLAYED)('solo phrase: $title, shape $shape', ({ lick, shape }) => 
     for (let i = 0; i < total; i++) if (moveAt(lick, i)) expect(noteAt(lick, i)).toBe(null);
   });
 
-  it('draws every slot, and the words match the picture', () => {
+  it('draws every slot, and the hand lights the finger in the picture', () => {
     const rt = tool.build({ ...tool.defaults, shape }, {});
     expect(rt.length).toBe(total);
+    expect(rt.legend).toHaveLength(new Set(lick.notes.map(n => n.how).filter(Boolean)).size);
     for (let i = 0; i < total; i++) {
       const svg = lickTab(lick, i, 620, 400), now = rt.now(i), n = noteAt(lick, i);
       expect(svg + JSON.stringify(now)).not.toMatch(/NaN|undefined|—/);
       expect((svg.match(/data-step/g) || []).length).toBe(lick.notes.length);
       expect((svg.match(/class="cur"/g) || []).length).toBe(n ? 1 : 0);
-      if (n && !linked(n)) expect(now.sub).toContain(`Pick ${stroke(n.at)}`);
-      if (n && linked(n)) expect(now.sub).toContain('no pick');
+      expect(Object.keys(now)).toEqual(['aside']); // no words that change with every note
+      expect([...now.aside.matchAll(/class="finger on" data-finger="(\d)"/g)].map(m => +m[1])).toEqual(n ? [n.g] : []);
     }
   });
 

@@ -26,6 +26,7 @@ Ideas only. Do not start any of these until the owner picks one.
 ## Decisions
 Newest first.
 
+- **27 Dec 2026, no changing words above a Solo Lesson.** The note name, finger and pick line changed too fast to read, so the hand has that place, at the left. The hand is the key to the fingers, and the key under the strings has only signs such as b for bend.
 - **27 Dec 2026, Solo Lessons 1 to 8 can be played in shape 1 or shape 3.** One switch, shared by all eight. Shape 3 is the same tune one string thicker. Its fingers follow the Pentatonic Shapes screen (hand over frets 9 to 12), except in lessons 1 and 8, where no fret 9 is needed and the first finger sits at fret 10. Lessons 9 and 10 stay in shape 1 because the bends would land on thicker strings. He is happy to have things to work on slightly ahead of his lessons, and will adjust as he goes.
 - **27 Dec 2026, the tempo number can be typed**, in the metronome and on every timed screen, for big jumps such as 60 to 120.
 - **27 Dec 2026, Solo Lessons 6 to 10 teach techniques.** The owner asked for hammer-ons, pull-offs, bends and so on. One technique each, then all together, in the same places on the neck as 1 to 5 so only the technique is new. The only bend is fret 7 on the G string, because its target can be checked against fret 5 on the B string. Vibrato is left out for now.

@@ -4,16 +4,14 @@
 .lick-scroll .moving { will-change: transform; }
 .lick-scroll.first .before { display: none; } /* nothing has been played yet */
 .lick-scroll .past:not(.note), .lick-scroll .before:not(.note) { opacity: 0.3; }
-/* The key to the finger colors. */
-.finger-key { display: inline-flex; align-items: center; gap: 14px; white-space: nowrap; color: var(--ink); font-size: 16px; font-weight: 600; }
-.finger-key > span { display: inline-flex; align-items: center; gap: 8px; }
-.legend .finger-key i { width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 15px/1 var(--body); font-style: normal; color: #14211d; margin: 0; }
 .lick-scroll .on .num { fill: var(--accent); }
-/* The hand that lights up the finger to use, at the right of the line that names the note. */
+/* The hand that lights up the finger to use, at the left. The count-in shows beside it. */
+.now:has(.hand) .now-aside { order: -1; margin-left: 0; }
 .now-aside .hand { display: block; height: 96px; width: auto; }
 .stage[data-mode="live"] .now-aside .hand { height: 146px; }
 .hand .palm { fill: #47695e; }
 .hand .crease { fill: #2c443c; }
 .hand .finger { opacity: 0.22; }
 .hand .finger.on { opacity: 1; }
+.legend .sign { display: inline-flex; align-items: baseline; gap: 8px; color: var(--ink); font-size: 16px; font-weight: 600; }
 .legend .sign b { color: var(--accent); font-size: 18px; }

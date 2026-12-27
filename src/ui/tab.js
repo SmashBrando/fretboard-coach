@@ -101,11 +101,9 @@ export function bendMark(cx, cy, r, tail, lift, color) {
   return `<path d="M${x1} ${cy}Q${x2} ${cy} ${x2} ${y2}L${tail} ${y2}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="${x2 + 5}" y="${cy + 5}" font-size="${Math.max(14, r * 0.95)}" font-weight="700" fill="${color}">b</text>`;
 }
 
-// The key to the finger colors, then the signs this phrase uses.
-export function fingerKey(lick) {
-  const used = Object.keys(TECHNIQUES).filter(k => lick.notes.some(n => n.how === k));
-  return `<span class="finger-key">${['First', 'Middle', 'Ring', 'Little'].map((name, k) => `<span><i style="background:${FINGER_COLORS[k + 1]}">${k + 1}</i>${name}</span>`).join('')}${used.map(k => `<span class="sign"><b>${k === 's' ? '/' : k}</b>${TECHNIQUES[k].split('-')[0]}</span>`).join('')}</span>`;
-}
+// The key under a phrase: only the signs it uses. The hand (ui/hand.js) is the key to the fingers.
+export const signKey = lick => Object.keys(TECHNIQUES).filter(k => lick.notes.some(n => n.how === k))
+  .map(k => [null, `<span class="sign"><b>${k === 's' ? '/' : k}</b>${TECHNIQUES[k]}</span>`]);
 
 // lick: see core/licks.js. slot: where the music is now. Two bars to a row, spaced by time: a
 // slot is half a click wide, so a long note takes more room. Under the strings are the finger,

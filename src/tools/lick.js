@@ -4,20 +4,11 @@
 
 import './lick.css';
 import { string } from '../core/audio.js';
-import { BEND, SLOTS, countName, inShape, linked, moveAt, noteAt, noteBefore, stroke } from '../core/licks.js';
-import { OPEN, STR_NAME, STR_SHORT } from '../core/theory.js';
+import { BEND, SLOTS, inShape, linked, noteAt, noteBefore } from '../core/licks.js';
+import { OPEN } from '../core/theory.js';
 import { handSvg } from '../ui/hand.js';
 import { playNow, scrollHtml, scrollLayout } from '../ui/scroll.js';
-import { FINGER_COLORS, fingerKey, lickTab } from '../ui/tab.js';
-
-// What to do for a note that is not a plain pick.
-const HOW = {
-  h: () => 'Hammer on, no pick',
-  p: () => 'Pull off, no pick',
-  s: (n, before) => `Slide ${n.f > before.f ? 'up' : 'back'} from fret ${before.f}, no pick`,
-  b: n => `Pick ${stroke(n.at)}, then bend up to the sound of fret ${n.f + BEND}`,
-};
-const FINGER = ['', 'First finger', 'Middle finger', 'Ring finger', 'Little finger'];
+import { lickTab, signKey } from '../ui/tab.js';
 
 export const lickTool = base => ({
   id: `lick-${base.id}`,
@@ -66,7 +57,7 @@ export const lickTool = base => ({
     return {
       length,
       stepOn: 'tick',
-      legend: [[null, fingerKey(lick)]],
+      legend: signKey(lick),
       sound(i, ev) {
         const n = noteAt(lick, i);
         if (!s.sound || !n || n.at !== i) return;
@@ -101,12 +92,8 @@ export const lickTool = base => ({
         if (ev.tick >= length) box.classList.remove('first');
       },
       destroy: still,
-      now(i) {
-        const n = noteAt(lick, i), sub = `Bar ${Math.floor(i / SLOTS) + 1} of ${lick.bars}`;
-        if (n) return { big: `${STR_SHORT[n.s]} ${n.f}`, color: FINGER_COLORS[n.g], aside: handSvg(n.g), line: `${FINGER[n.g]}, ${STR_NAME[n.s]} string, fret ${n.f}`, sub: `${sub}. ${n.how ? HOW[n.how](n, noteBefore(lick, n)) : `Pick ${stroke(n.at)}${n.len > 1 ? ' and let it ring' : ''}`}` };
-        const m = moveAt(lick, i);
-        return { big: countName(i), aside: handSvg(0), line: m ? `Move your hand ${m.by > 0 ? 'up' : 'back'}: first finger over fret ${m.low}` : 'Play nothing here', sub };
-      },
+      // Only the hand: words here change too fast to read while playing.
+      now(i) { return { aside: handSvg(noteAt(lick, i)?.g ?? 0) }; },
     };
   },
 });
