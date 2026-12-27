@@ -499,9 +499,9 @@ describe('exercises', () => {
     }
   });
 
-  it('the two handwritten exercises are tab only, whatever the others are set to', () => {
+  it('the handwritten exercises and the Bumblebees are tab only, whatever the others are set to', () => {
     for (const ex of EXERCISES) {
-      const only = ['pentatonic-threes', 'string-skipping'].includes(ex.id);
+      const only = ['pentatonic-threes', 'string-skipping', 'bumblebee-up', 'bumblebee-down'].includes(ex.id);
       const tool = exerciseTool(ex);
       const { rt } = run(tool, { view: 'neck' });
       const el = fakeEl();

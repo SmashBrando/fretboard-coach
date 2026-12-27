@@ -87,9 +87,9 @@ G|---------------------------------|${SILENT}` },
 E|---4---1---2---3---4---1---2---3-|
 B|---------------------------------|
 G|-1---2---3---4---1---2---3---4---|${SILENT}` },
-  { id: 'bumblebee-up', title: 'Bumblebee Ascending', blurb: 'A pattern that climbs the D string', notes: beeUp,
+  { id: 'bumblebee-up', title: 'Bumblebee Ascending', blurb: 'A pattern that climbs the D string', notes: beeUp, tabOnly: true,
     about: 'A winding four-fret pattern on the D string. Each time round it starts one fret higher, from fret 1 up to fret 12.' },
-  { id: 'bumblebee-down', title: 'Bumblebee Descending', blurb: 'The same pattern coming down', notes: beeDown,
+  { id: 'bumblebee-down', title: 'Bumblebee Descending', blurb: 'The same pattern coming down', notes: beeDown, tabOnly: true,
     about: 'The Bumblebee pattern backwards, starting at fret 12 on the D string and moving one fret lower each time round.' },
   { id: 'three-per-string', title: '3 Notes per String Major Scale', blurb: 'Three notes on every string', about: 'A major scale played three notes on each string, up and back down. It stretches the hand wider than one position.', tab: `
 E|-------------------------------5-7-8-7-5------------------------------|
