@@ -136,7 +136,9 @@ function stringBuffer(midi) {
 // One guitar string. seconds cuts the note short (a muted or quick strum).
 // glide: { from, to, start, end } moves the pitch from one number of semitones off the note to
 // another, between those two moments in seconds after it starts (a slide or a bend).
-export function string(midi, time, vol = 0.3, seconds = 2, glide = null) {
+// glide.back: { start, end } then brings it back (a release).
+// wobble: { start, depth } rocks the pitch up by depth semitones and back, five times a second.
+export function string(midi, time, vol = 0.3, seconds = 2, glide = null, wobble = null) {
   if (!ctx) return;
   const t = time ?? ctx.currentTime;
   const s = stringBuffer(midi);
@@ -144,11 +146,20 @@ export function string(midi, time, vol = 0.3, seconds = 2, glide = null) {
   const g = ctx.createGain();
   src.buffer = s.buf;
   src.playbackRate.value = s.tune;
+  const rate = semis => s.tune * 2 ** (semis / 12);
+  if (wobble) {
+    src.playbackRate.setValueAtTime(rate(0), t);
+    src.playbackRate.setValueAtTime(rate(0), t + wobble.start);
+    for (let k = 1; wobble.start + k * 0.1 < seconds; k++) src.playbackRate.linearRampToValueAtTime(rate(k % 2 ? wobble.depth : 0), t + wobble.start + k * 0.1);
+  }
   if (glide) {
-    const rate = semis => s.tune * 2 ** (semis / 12);
     src.playbackRate.setValueAtTime(rate(glide.from), t);
     src.playbackRate.setValueAtTime(rate(glide.from), t + glide.start);
     src.playbackRate.exponentialRampToValueAtTime(rate(glide.to), t + glide.end);
+    if (glide.back) {
+      src.playbackRate.setValueAtTime(rate(glide.to), t + glide.back.start);
+      src.playbackRate.exponentialRampToValueAtTime(rate(glide.from), t + glide.back.end);
+    }
   }
   g.gain.setValueAtTime(vol, t);
   g.gain.setValueAtTime(vol, t + Math.max(0.02, seconds - 0.06));

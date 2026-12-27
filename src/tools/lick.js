@@ -4,7 +4,7 @@
 
 import './lick.css';
 import { string } from '../core/audio.js';
-import { BEND, SLOTS, inShape, linked, noteAt, noteBefore } from '../core/licks.js';
+import { BEND, SLOTS, inPart, inShape, linked, noteAt, noteBefore, together } from '../core/licks.js';
 import { OPEN } from '../core/theory.js';
 import { handSvg } from '../ui/hand.js';
 import { playNow, scrollHtml, scrollLayout } from '../ui/scroll.js';
@@ -17,10 +17,11 @@ export const lickTool = base => ({
   blurb: base.blurb,
   // The shape picked in one phrase is still picked in the next.
   ...(base.shape3 ? { shared: { id: 'solo-lessons', keys: ['shape'] } } : {}),
-  defaults: { bpm: 50, sound: true, shape: 1 },
+  defaults: { bpm: 50, sound: true, shape: 1, part: 0 },
   subdiv: () => 2, // real notes fall between the clicks here, on the "&"
   controls: s => [
     ...(base.shape3 ? [{ key: 'shape', label: 'Where to play it', type: 'seg', options: [[1, 'Shape 1'], [3, 'Shape 3']] }] : []),
+    ...(base.bars === 8 ? [{ key: 'part', label: 'Bars to play', type: 'seg', options: [[0, 'All 8'], [1, '1 to 4'], [2, '5 to 8']] }] : []),
     { key: 'sound', label: 'Play the notes', type: 'toggle' },
     { type: 'note', text: inShape(base, s.shape).why },
     { type: 'note', text: 'Learn the fingers first, with no click. Then start slow, around 40 to 50.' },
@@ -35,7 +36,7 @@ export const lickTool = base => ({
     'A tail after a note means let it ring. The phrase repeats until you stop. When it feels easy, turn Play the notes off and play it alone.',
   ],
   build(s) {
-    const lick = inShape(base, s.shape), length = lick.bars * SLOTS;
+    const lick = inPart(inShape(base, s.shape), s.part), length = lick.bars * SLOTS;
     // The scroll. The clock says where the music is on every tick; between ticks the picture
     // glides on from there at the same speed. It never keeps time of its own.
     let box = null, moving = null, lay = null, frame = 0;
@@ -64,8 +65,11 @@ export const lickTool = base => ({
         const slot = 30 / (ev.bpm || s.bpm), seconds = Math.max(0.35, n.len * slot);
         // A slide starts on the fret it came from. A bend starts plain and is up by the next &.
         const glide = n.how === 's' ? { from: noteBefore(lick, n).f - n.f, to: 0, start: 0, end: Math.min(0.12, slot / 2) }
-          : n.how === 'b' ? { from: 0, to: BEND, start: 0.08, end: Math.max(0.2, Math.min(0.5, slot * 0.8)) } : null;
-        string(OPEN[n.s] + n.f, ev.time, linked(n) ? 0.3 : 0.4, seconds, glide);
+          : n.how === 'b' || n.how === 'r' ? { from: 0, to: BEND, start: 0.08, end: Math.max(0.2, Math.min(0.5, slot * 0.8)) } : null;
+        // A release starts two slots in. The string has nearly faded by 1.6 seconds, so no later.
+        if (n.how === 'r') { const start = Math.min(1.6, slot * 2); glide.back = { start, end: start + Math.min(0.4, slot * 0.9) }; }
+        const wobble = n.how === 'v' ? { start: Math.min(0.35, slot), depth: 0.4 } : null;
+        together(n).forEach(x => string(OPEN[x.s] + x.f, ev.time, n.and ? 0.28 : linked(n) ? 0.3 : 0.4, seconds, glide, wobble));
       },
       draw(el, i, live) {
         const w = el.clientWidth || 800, h = el.clientHeight || 400, size = `${w}x${h}`;

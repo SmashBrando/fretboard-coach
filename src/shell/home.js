@@ -11,8 +11,8 @@ const unitOf = id => GROUPS.find(g => g.id === id)?.unit;
 // An area has at most four steps. A list (Exercises) shows everything in it.
 const stepsOf = id => tools.filter(t => t.group === id).slice(0, unitOf(id) ? undefined : 4);
 // More than 8 tiles: four smaller rows. More than 16: the tiles scroll inside their own box.
-// Five (Pentatonic Shapes) or ten (Solo Lessons): rows of five, read left to right.
-const rowsClass = n => `steps-row${n === 5 || n === 10 ? ' five' : ''}${n > 8 && n !== 10 ? ' many' : ''}${n > 16 ? ' more' : ''}`;
+// Five (Pentatonic Shapes) or fourteen (Solo Lessons): rows of five, read left to right.
+const rowsClass = n => `steps-row${n === 5 || n === 10 || n === 14 ? ' five' : ''}${n === 14 ? ' three' : ''}${n > 8 && n !== 10 && n !== 14 ? ' many' : ''}${n > 16 ? ' more' : ''}`;
 export const areaHref = id => `#/area/${encodeURIComponent(id)}`;
 
 const EXTRAS = [

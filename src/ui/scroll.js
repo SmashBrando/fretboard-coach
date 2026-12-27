@@ -5,8 +5,8 @@
 // scrollHtml builds the picture once. The tool then only slides the moving layer, and
 // playNow fills the circle of the string being played.
 
-import { SLOTS, countName, handFrets, linked, noteAt, noteBefore, pickLabel, rests } from '../core/licks.js';
-import { ACCENT, BG, FINGER_COLORS, INK, LINE, MUTED, NAMES, ON_COLOR, bendMark, linkMark, moveText, noteMark } from './tab.js';
+import { SLOTS, countName, handFrets, linked, noteAt, noteBefore, pickLabel, rests, together } from '../core/licks.js';
+import { ACCENT, BG, FINGER_COLORS, INK, LINE, MUTED, NAMES, ON_COLOR, linkMark, moveText, noteMark, tailMark } from './tab.js';
 
 const LEFT = 62;   // room for the row names
 const BEFORE = 4;  // slots drawn before the start and after the end, so the loop has no seam
@@ -50,8 +50,8 @@ export function scrollHtml(lick, width, height) {
       if (!seen(n.at, n.at + n.len)) continue;
       const cx = x(at(n.at)), color = FINGER_COLORS[n.g], end = cx + (n.len - 0.5) * colW;
       if (linked(n)) under += g(linkMark(n.how, x(at(noteBefore(lick, n).at)), cx, y(n.s), r, color), n.at, n.at + n.len);
-      if (n.how === 'b') under += g(bendMark(cx, y(n.s), r, end, sp * 0.6, color), n.at, n.at + n.len);
-      notes += g(noteMark(cx, y(n.s), r, n.f, color, { tail: n.len > 1 && n.how !== 'b' ? end : 0 }), n.at, n.at + n.len, 'note');
+      if (n.len > 1) for (const { s } of together(n)) under += g(tailMark(n.how, cx, y(s), r, end, colW, sp * 0.6, color), n.at, n.at + n.len);
+      notes += g(together(n).map(({ s, f }) => noteMark(cx, y(s), r, f, color)).join(''), n.at, n.at + n.len, 'note');
       under += g(text(pickLabel(lick, n), cx, row(0), linked(n) ? 22 : 18, linked(n) ? ACCENT : INK), n.at, n.at + 1);
     }
     for (let i = 0; i < total; i++) if (seen(i, i + 1)) under += g(text(i % 2 ? '&amp;' : countName(i), x(at(i)), row(1), i % 2 ? 18 : 23, i % 2 ? MUTED : INK, 'class="num"'), i, i + 1);
@@ -72,11 +72,11 @@ export function scrollHtml(lick, width, height) {
 export function playNow(box, lick, i) {
   const now = noteAt(lick, i);
   box.querySelectorAll('.target').forEach(g => {
-    const on = now && +g.dataset.s === now.s;
+    const on = now && together(now).find(n => +g.dataset.s === n.s);
     const [ring, name] = g.children;
     ring.setAttribute('fill', on ? FINGER_COLORS[now.g] : BG);
     ring.setAttribute('stroke', on ? FINGER_COLORS[now.g] : LINE);
-    name.textContent = on ? now.f : g.dataset.name;
+    name.textContent = on ? on.f : g.dataset.name;
     name.setAttribute('fill', on ? ON_COLOR : MUTED);
   });
   const hand = lick.hands.find(h => i < h.to) || lick.hands[0];

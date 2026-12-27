@@ -6,7 +6,7 @@ Keep up with the owner's guitar lessons: add and adjust tools as his instructor 
 Current focus: warm-up exercises, pentatonic shapes, CAGED and chords, and soloing.
 
 ## In progress (at most 3)
-- Solo Lessons: ten phrases, five beginner and five with hammer-ons, pull-offs, slides and bends. All live; he tried them and likes them. Lessons 1 to 8 now come in two shapes, for him to try. His instructor has not checked the fingering yet, and may offer a phrase.
+- Solo Lessons: fourteen phrases. 1 to 5 beginner, 6 to 10 one technique each, 11 to 14 vibrato, release, two notes at once and an 8 bar solo. Lessons 1 to 8 and 11 come in two shapes. For him to try. His instructor has not checked the fingering yet, and may offer a phrase.
 
 ## Inbox
 Ideas only. Do not start any of these until the owner picks one.
@@ -20,12 +20,14 @@ Ideas only. Do not start any of these until the owner picks one.
 - Scale positions with three notes per string
 - Find any note from one you know, using octave shapes, with arrows between the matching notes (`arrows` in `src/ui/fretboard.js`). The put-away tools `neck-notes.js` and `intervals.js` cover part of it
 - Solo Lessons in shape 5 (an octave lower), if two shapes turn out not to be enough
-- Solo Lessons 11 to 15: vibrato, bend and release, two notes at once, a longer solo across two shapes, and playing over a backing track
+- Solo Lessons 15: playing the phrases over a backing track. It works differently from the others, so it needs a short brief first
 - The scrolling view from Solo Lessons (`src/ui/scroll.js`) on other screens where timing matters most. Shapes stay on the neck and patterns stay as tab
 
 ## Decisions
 Newest first.
 
+- **27 Dec 2026, Solo Lessons 11 to 14.** Vibrato, bend and release, two notes with one flat finger, then all of it in Your Third Solo: bars 1 to 4 in shape 1, bars 5 to 8 in shape 3. Eight bars do not fit before Start with fingers, picks and counts, so all 8 show as an overview and each half can be picked, shown in full and repeated on its own. Only Vibrato has the shape switch: 12 and 14 bend, and one flat finger does not reach the same pairs in shape 3.
+- **27 Dec 2026, tests may take up to a minute each.** Long ones ran out of time and stopped a push when other work was using the computer. What they check did not change.
 - **27 Dec 2026, no changing words above a Solo Lesson.** The note name, finger and pick line changed too fast to read, so the hand has that place, at the left. The hand is the key to the fingers, and the key under the strings has only signs such as b for bend.
 - **27 Dec 2026, Solo Lessons 1 to 8 can be played in shape 1 or shape 3.** One switch, shared by all eight. Shape 3 is the same tune one string thicker. Its fingers follow the Pentatonic Shapes screen (hand over frets 9 to 12), except in lessons 1 and 8, where no fret 9 is needed and the first finger sits at fret 10. Lessons 9 and 10 stay in shape 1 because the bends would land on thicker strings. He is happy to have things to work on slightly ahead of his lessons, and will adjust as he goes.
 - **27 Dec 2026, the tempo number can be typed**, in the metronome and on every timed screen, for big jumps such as 60 to 120.

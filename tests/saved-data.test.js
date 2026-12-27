@@ -18,6 +18,7 @@ const TOOL_IDS = [
   'tune-oh-susanna', 'c-major-scale', 'a-major-scale', 'lick-same-fret', 'lick-leave-a-gap',
   'lick-call-and-answer', 'lick-skip-a-string', 'lick-first-solo',
   'lick-hammer-ons', 'lick-pull-offs', 'lick-slides', 'lick-bends', 'lick-second-solo',
+  'lick-vibrato', 'lick-bend-release', 'lick-two-notes', 'lick-third-solo',
 ];
 const SHARED_IDS = ['caged', 'exercises', 'pent', 'scales', 'solo-lessons'];
 

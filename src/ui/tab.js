@@ -1,7 +1,7 @@
 // Guitar tab as SVG: six lines, the thinnest string on top. runTab draws an exercise, one
 // note per click. lickTab draws a phrase with long notes and gaps (Solo Lessons).
 
-import { SLOTS, TECHNIQUES, countName, handFrets, linked, moveAt, noteAt, noteBefore, pickLabel } from '../core/licks.js';
+import { SLOTS, TECHNIQUES, countName, handFrets, linked, moveAt, noteAt, noteBefore, pickLabel, together } from '../core/licks.js';
 
 export const INK = '#f2ecdc', MUTED = '#9db3a8', LINE = '#47695e', ACCENT = '#f0b44c', PANEL = '#162a25', BG = '#0f1f1b';
 export const NAMES = ['e', 'B', 'G', 'D', 'A', 'E'];
@@ -79,12 +79,11 @@ export const ON_COLOR = '#14211d';
 
 export const moveText = (lick, slot) => { const { by } = moveAt(lick, slot); return `Move ${by > 0 ? 'up' : 'back'} ${Math.abs(by)} ${Math.abs(by) === 1 ? 'fret' : 'frets'}`; };
 
-// A note: a ring in its finger's color with a number inside, and a tail as long as it rings.
+// A note: a ring in its finger's color with a number inside.
 // full: filled in, for the note to play now.
-export function noteMark(cx, cy, r, text, color, { tail = 0, full = false } = {}) {
+export function noteMark(cx, cy, r, text, color, { full = false } = {}) {
   const size = r * 1.18;
-  return (tail ? `<line x1="${cx}" y1="${cy}" x2="${tail}" y2="${cy}" stroke="${color}" stroke-width="4" stroke-linecap="round"/>` : '')
-    + `<circle cx="${cx}" cy="${cy}" r="${r - 1.5}" fill="${full ? color : BG}" stroke="${color}" stroke-width="3"/>`
+  return `<circle cx="${cx}" cy="${cy}" r="${r - 1.5}" fill="${full ? color : BG}" stroke="${color}" stroke-width="3"/>`
     + `<text x="${cx}" y="${cy + size * 0.355}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${full ? ON_COLOR : INK}">${text}</text>`;
 }
 
@@ -95,25 +94,38 @@ export function linkMark(how, x1, x2, cy, r, color) {
   const up = cy - r * 0.8;
   return `<path d="M${x1} ${up}Q${(x1 + x2) / 2} ${up - r * 1.3} ${x2} ${up}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
 }
-// A bend: the tail curves up and stays there, with a b on it.
-export function bendMark(cx, cy, r, tail, lift, color) {
-  const x1 = cx + r, x2 = Math.min(tail, x1 + r * 1.3), y2 = cy - lift;
-  return `<path d="M${x1} ${cy}Q${x2} ${cy} ${x2} ${y2}L${tail} ${y2}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="${x2 + 5}" y="${cy + 5}" font-size="${Math.max(14, r * 0.95)}" font-weight="700" fill="${color}">b</text>`;
+// How a note rings on, from its edge to x2: a straight tail, or for a bend one that curves up
+// and stays there (b), for a release one that comes back down (b, then r), and for vibrato a wave.
+export function tailMark(how, cx, cy, r, x2, colW, lift, color) {
+  const x1 = cx + r, line = `fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`;
+  if (how === 'v') {
+    const n = Math.max(2, Math.round((x2 - x1) / 12)), step = (x2 - x1) / n, up = Math.min(7, r * 0.45);
+    return `<path class="wave" d="M${x1} ${cy}${Array.from({ length: n }, (_, k) => `Q${x1 + (k + 0.5) * step} ${cy + (k % 2 ? up : -up) * 1.6} ${x1 + (k + 1) * step} ${cy}`).join('')}" ${line}/>`;
+  }
+  const y2 = cy - lift, x3 = Math.min(x2, x1 + r * 1.3);
+  const sign = (t, x) => `<text x="${x}" y="${cy + 5}" font-size="${Math.max(14, r * 0.95)}" font-weight="700" fill="${color}">${t}</text>`;
+  if (how === 'b') return `<path class="bend" d="M${x1} ${cy}Q${x3} ${cy} ${x3} ${y2}L${x2} ${y2}" ${line}/>${sign('b', x3 + 5)}`;
+  if (how === 'r') {
+    const x4 = cx + 2 * colW, x5 = Math.min(x2, x4 + r * 1.3);
+    return `<path class="bend" d="M${x1} ${cy}Q${x3} ${cy} ${x3} ${y2}L${x4} ${y2}Q${x4} ${cy} ${x5} ${cy}L${x2} ${cy}" ${line}/>${sign('b', x3 + 5)}<text x="${x4 + 8}" y="${Math.min(y2 + 7, cy - 6)}" font-size="${Math.max(14, r * 0.95)}" font-weight="700" fill="${color}">r</text>`;
+  }
+  return `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${cy}" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`;
 }
 
 // The key under a phrase: only the signs it uses. The hand (ui/hand.js) is the key to the fingers.
-export const signKey = lick => Object.keys(TECHNIQUES).filter(k => lick.notes.some(n => n.how === k))
-  .map(k => [null, `<span class="sign"><b>${k === 's' ? '/' : k}</b>${TECHNIQUES[k]}</span>`]);
+export const signKey = lick => Object.keys(TECHNIQUES).filter(k => lick.notes.some(n => n.how === k || (k === 'b' && n.how === 'r')))
+  .map(k => [null, `<span class="sign"><b>${{ s: '/', v: '~' }[k] || k}</b>${TECHNIQUES[k]}</span>`]);
 
 // lick: see core/licks.js. slot: where the music is now. Two bars to a row, spaced by time: a
 // slot is half a click wide, so a long note takes more room. Under the strings are the finger,
 // the pick stroke and the count. Tapping a note goes to it. While playing, ui/scroll.js
-// draws the phrase instead.
+// draws the phrase instead. Eight bars only fit as an overview: the strings, with nothing under
+// them. Each half on its own has the rest.
 export function lickTab(lick, slot, width, height) {
   const W = Math.max(400, Math.round(width)), H = Math.max(240, Math.round(height));
-  const PER = 2 * SLOTS, rows = Math.ceil(lick.bars / 2), tight = rows > 1;
+  const PER = 2 * SLOTS, rows = Math.ceil(lick.bars / 2), tight = rows > 1, over = rows > 2;
   const left = 58, colW = (W - left - 6) / PER;
-  const rowH = tight ? 25 : 36, head = tight ? 38 : 40, foot = tight ? 10 : 14;
+  const rowH = over ? 0 : tight ? 25 : 36, head = over ? 30 : tight ? 38 : 40, foot = over ? 4 : tight ? 10 : 14;
   const sp = Math.max(14, Math.min(42, (H / rows - head - foot - rowH * 3 - (tight ? 6 : 28)) / 5));
   const small = Math.max(13, Math.min(tight ? 16 : 20, colW * 0.36)); // "down" has to fit in one slot
   const noteR = Math.min(sp * 0.62, colW * 0.42, 20);
@@ -137,7 +149,7 @@ export function lickTab(lick, slot, width, height) {
     });
     for (let s = 0; s < 6; s++) o += `<line x1="${left}" y1="${y(s)}" x2="${x(z)}" y2="${y(s)}" stroke="${LINE}" stroke-width="1.5"/>${label(NAMES[5 - s], y(s))}`;
     for (let b = 0; b <= 2; b++) o += `<line x1="${x(a + b * SLOTS)}" y1="${y(5)}" x2="${x(a + b * SLOTS)}" y2="${y(0)}" stroke="${MUTED}" stroke-width="2"/>`;
-    o += label('Finger', row(0)) + label('Pick', row(1)) + label('Count', row(2));
+    if (!over) o += label('Finger', row(0)) + label('Pick', row(1)) + label('Count', row(2));
     // The links go in first, so both of their notes sit on top of them.
     for (const n of lick.notes) {
       const p = linked(n) && noteBefore(lick, n);
@@ -145,15 +157,17 @@ export function lickTab(lick, slot, width, height) {
     }
     for (const n of lick.notes) {
       if (n.at < a || n.at >= z) continue;
-      const cur = n === now, color = FINGER_COLORS[n.g], cx = x(n.at + 0.5), yy = y(n.s);
+      const cur = n === now, color = FINGER_COLORS[n.g], cx = x(n.at + 0.5);
       o += `<g data-step="${n.at}"${cur ? ' class="cur"' : ''} style="cursor:pointer"><rect x="${x(n.at)}" y="${top - 10}" width="${n.len * colW}" height="${row(1) + rowH / 2 - top + 10}" fill="transparent"/>`;
-      const bent = n.how === 'b';
-      if (bent) o += bendMark(cx, yy, noteR, x(n.at + n.len) - 8, sp * 0.6, color);
-      o += noteMark(cx, yy, noteR, n.f, color, { tail: n.len > 1 && !bent ? x(n.at + n.len) - 8 : 0, full: cur });
+      for (const { s, f } of together(n)) {
+        if (n.len > 1) o += tailMark(n.how, cx, y(s), noteR, x(n.at + n.len) - 8, colW, sp * 0.6, color);
+        o += noteMark(cx, y(s), noteR, f, color, { full: cur });
+      }
+      if (over) { o += '</g>'; continue; }
       o += noteMark(cx, row(0), tight ? 11 : 14, n.g, color, { full: cur });
       o += `<text x="${cx}" y="${row(1) + 5}" text-anchor="middle" font-size="${small}" font-weight="600" fill="${cur || linked(n) ? ACCENT : INK}">${pickLabel(lick, n)}</text></g>`;
     }
-    for (let i = a; i < z; i++) {
+    for (let i = a; i < z && !over; i++) {
       const cur = i === slot, cx = x(i + 0.5);
       if (cur) o += `<rect x="${cx - colW * 0.42}" y="${row(2) - rowH * 0.42}" width="${colW * 0.84}" height="${rowH * 0.84}" rx="8" fill="${ACCENT}"/>`;
       o += `<text x="${cx}" y="${row(2) + 6}" text-anchor="middle" font-size="${tight ? 16 : 18}" font-weight="${i % 2 ? 500 : 700}" fill="${cur ? '#2a2118' : i % 2 ? MUTED : INK}">${i % 2 ? '&amp;' : countName(i)}</text>`;
