@@ -18,6 +18,8 @@ Ideas only. Do not start any of these until the owner picks one.
 - A more realistic guitar sound
 - A left-handed neck
 - Scale positions with three notes per string
+- Show how a chord is built from stacked 3rds, on the Chords screen: root, then the 3rd, then the 5th (then the 7th), first along one string and then as the shape you play. `CHORD_TYPES` in `src/core/chords.js` already has the notes
+- Find any note from one you know, using octave shapes. The put-away tools `neck-notes.js` and `intervals.js` cover part of it
 
 ## Decisions
 Newest first.
