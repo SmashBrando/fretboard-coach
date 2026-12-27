@@ -1,7 +1,8 @@
 // The practice phrases for Solo Lessons. All of them are written for this app: never copy or
 // imitate a melody from a real song here (CLAUDE.md, Never). Each one teaches one thing, and
-// they get harder in order. 2, 4, 8 or 12 bars. The long ones
-// can be learned four bars at a time (inPart).
+// they get harder in order. 2 to 16 bars. The long ones can be
+// learned four bars at a time (inPart). A fast solo goes from held notes to one a click to two a
+// click: the click itself never changes speed.
 //
 // bars: how many bars of four beats. A bar has 8 slots, counted 1 & 2 & 3 & 4 &.
 // notes: { at, len, s, f, g }: the slot it starts on, how many slots it rings, the string
@@ -24,14 +25,16 @@
 // Pentatonic Shapes screen, except where no fret 9 is needed and the first finger can sit
 // at fret 10.
 
-import { OPEN } from './theory.js';
+// In the words, a fret is written {7} and a note {D}, as they are in A minor. inKey fills them in.
+
+import { OPEN, mod, noteName } from './theory.js';
 
 export const SLOTS = 8;
 
 export const LICKS = [
   {
     id: 'same-fret', title: 'Same Fret, Two Fingers', blurb: 'Pick the finger by what comes next', bars: 2,
-    why: 'You play fret 7 on the G string twice. The first time use your ring finger, because the next note is lower, at fret 5. The second time use your first finger, because the next notes climb to fret 10.',
+    why: 'You play fret {7} on the G string twice. The first time use your ring finger, because the next note is lower, at fret {5}. The second time use your first finger, because the next notes climb to fret {10}.',
     notes: [
       { at: 0, len: 2, s: 3, f: 7, g: 3 },
       { at: 2, len: 1, s: 3, f: 5, g: 1 },
@@ -43,13 +46,13 @@ export const LICKS = [
     ],
     hands: [{ at: 0, to: 6, low: 5 }, { at: 8, to: 14, low: 7 }],
     shape3: {
-      why: 'You play fret 12 on the D string twice. The first time use your ring finger, because the next note is lower, at fret 10. The second time use your first finger, because the next notes climb to fret 14.',
+      why: 'You play fret {12} on the D string twice. The first time use your ring finger, because the next note is lower, at fret {10}. The second time use your first finger, because the next notes climb to fret {14}.',
       hands: [{ at: 0, to: 6, low: 10 }, { at: 8, to: 14, low: 12 }],
     },
   },
   {
     id: 'leave-a-gap', title: 'Leave a Gap', blurb: 'Silence is part of the solo', bars: 2,
-    why: 'Both halves start on beat 2, not beat 1. Count the 1 out loud and wait for it. Your hand stays over frets 5 to 8 the whole time, so all you have to think about is when to play.',
+    why: 'Both halves start on beat 2, not beat 1. Count the 1 out loud and wait for it. Your hand stays over frets {5} to {8} the whole time, so all you have to think about is when to play.',
     notes: [
       { at: 2, len: 1, s: 4, f: 5, g: 1 },
       { at: 3, len: 1, s: 3, f: 7, g: 3 },
@@ -60,13 +63,13 @@ export const LICKS = [
     ],
     hands: [{ at: 0, to: 16, low: 5 }],
     shape3: {
-      why: 'Both halves start on beat 2, not beat 1. Count the 1 out loud and wait for it. Your hand stays over frets 9 to 12 the whole time, so all you have to think about is when to play.',
+      why: 'Both halves start on beat 2, not beat 1. Count the 1 out loud and wait for it. Your hand stays over frets {9} to {12} the whole time, so all you have to think about is when to play.',
       hands: [{ at: 0, to: 16, low: 9 }],
     },
   },
   {
     id: 'call-and-answer', title: 'Call and Answer', blurb: 'The same start, two endings', bars: 4,
-    why: 'Bars 1 and 3 are the same. Bar 2 ends on D and sounds unfinished, like a question. Bar 4 ends on A, the home note, and sounds like the answer. Many solos are built this way.',
+    why: 'Bars 1 and 3 are the same. Bar 2 ends on {D} and sounds unfinished, like a question. Bar 4 ends on {A}, the home note, and sounds like the answer. Many solos are built this way.',
     notes: [
       { at: 0, len: 1, s: 2, f: 7, g: 3 },
       { at: 1, len: 1, s: 3, f: 5, g: 1 },
@@ -115,13 +118,13 @@ export const LICKS = [
     ],
     hands: [{ at: 0, to: 32, low: 5 }],
     shape3: {
-      why: 'The pick jumps over a string five times, such as from the A string to the G string at the start. Look at the string you are going to, not the one you are on. In bar 3 your little finger reaches one fret further, to fret 13.',
+      why: 'The pick jumps over a string five times, such as from the A string to the G string at the start. Look at the string you are going to, not the one you are on. In bar 3 your little finger reaches one fret further, to fret {13}.',
       hands: [{ at: 0, to: 32, low: 9, high: 13 }],
     },
   },
   {
     id: 'first-solo', title: 'Your First Solo', blurb: 'Everything so far, in four bars', bars: 4,
-    why: 'Fret 7 on the G string changes finger again, bar 2 waits for beat 2, and bar 3 skips a string on the way down. It climbs to its highest note in bar 3, then comes home to A.',
+    why: 'Fret {7} on the G string changes finger again, bar 2 waits for beat 2, and bar 3 skips a string on the way down. It climbs to its highest note in bar 3, then comes home to {A}.',
     notes: [
       { at: 0, len: 1, s: 3, f: 7, g: 3 },
       { at: 1, len: 1, s: 3, f: 5, g: 1 },
@@ -141,7 +144,7 @@ export const LICKS = [
     ],
     hands: [{ at: 0, to: 6, low: 5 }, { at: 8, to: 22, low: 7 }, { at: 24, to: 32, low: 5 }],
     shape3: {
-      why: 'Fret 12 on the D string changes finger again, bar 2 waits for beat 2, and bar 3 skips a string on the way down. It climbs to its highest note in bar 3, then comes home to A.',
+      why: 'Fret {12} on the D string changes finger again, bar 2 waits for beat 2, and bar 3 skips a string on the way down. It climbs to its highest note in bar 3, then comes home to {A}.',
       hands: [{ at: 0, to: 6, low: 9 }, { at: 8, to: 22, low: 12 }, { at: 24, to: 32, low: 9 }],
     },
   },
@@ -178,7 +181,7 @@ export const LICKS = [
   },
   {
     id: 'pull-offs', title: 'Pull-Offs', blurb: 'The way back down', bars: 4,
-    why: 'Before you pick fret 7, have your first finger already down on fret 5. Then flick your ring finger off, slightly toward the floor, so it plucks the string as it leaves.',
+    why: 'Before you pick fret {7}, have your first finger already down on fret {5}. Then flick your ring finger off, slightly toward the floor, so it plucks the string as it leaves.',
     notes: [
       { at: 0, len: 2, s: 4, f: 5, g: 1 },
       { at: 2, len: 1, s: 3, f: 7, g: 3 },
@@ -202,13 +205,13 @@ export const LICKS = [
     ],
     hands: [{ at: 0, to: 32, low: 5 }],
     shape3: {
-      why: 'Before you pick fret 12, have your middle finger already down on fret 10. Then flick your little finger off, slightly toward the floor, so it plucks the string as it leaves.',
+      why: 'Before you pick fret {12}, have your middle finger already down on fret {10}. Then flick your little finger off, slightly toward the floor, so it plucks the string as it leaves.',
       hands: [{ at: 0, to: 32, low: 9 }],
     },
   },
   {
     id: 'slides', title: 'Slides', blurb: 'Let the slide move your hand', bars: 4,
-    why: 'Here the hand moves with no gap at all, because the slide carries it. Pick fret 7 with your ring finger, keep pressing, and slide to fret 9. Your whole hand goes with it.',
+    why: 'Here the hand moves with no gap at all, because the slide carries it. Pick fret {7} with your ring finger, keep pressing, and slide to fret {9}. Your whole hand goes with it.',
     notes: [
       { at: 0, len: 2, s: 3, f: 5, g: 1 },
       { at: 2, len: 1, s: 3, f: 7, g: 3 },
@@ -230,13 +233,13 @@ export const LICKS = [
     ],
     hands: [{ at: 0, to: 3, low: 5 }, { at: 3, to: 12, low: 7 }, { at: 12, to: 22, low: 5 }, { at: 22, to: 26, low: 7 }, { at: 26, to: 32, low: 5 }],
     shape3: {
-      why: 'Here the hand moves with no gap at all, because the slide carries it. Pick fret 12 with your ring finger, keep pressing, and slide to fret 14. Your whole hand goes with it.',
+      why: 'Here the hand moves with no gap at all, because the slide carries it. Pick fret {12} with your ring finger, keep pressing, and slide to fret {14}. Your whole hand goes with it.',
       hands: [{ at: 0, to: 3, low: 10 }, { at: 3, to: 12, low: 12 }, { at: 12, to: 22, low: 10 }, { at: 22, to: 26, low: 12 }, { at: 26, to: 32, low: 10 }],
     },
   },
   {
     id: 'bends', title: 'Bends', blurb: 'Push the string up to the note', bars: 4,
-    why: 'The first note, fret 5 on the B string, is the note you are bending to. Listen to it, then push fret 7 on the G string up until it sounds the same. Put your first and middle fingers behind the ring finger to help push.',
+    why: 'The first note, fret {5} on the B string, is the note you are bending to. Listen to it, then push fret {7} on the G string up until it sounds the same. Put your first and middle fingers behind the ring finger to help push.',
     notes: [
       { at: 0, len: 3, s: 4, f: 5, g: 1 },
       { at: 4, len: 4, s: 3, f: 7, g: 3, how: 'b' },
@@ -256,7 +259,7 @@ export const LICKS = [
   },
   {
     id: 'second-solo', title: 'Your Second Solo', blurb: 'All four techniques together', bars: 8,
-    why: 'Bar 1 hammers on, bar 2 bends and pulls off, bar 3 slides up to the high part, and bar 4 slides home to A. Bars 5 to 8 answer with the same moves on higher strings. Learn four bars at a time, then join them.',
+    why: 'Bar 1 hammers on, bar 2 bends and pulls off, bar 3 slides up to the high part, and bar 4 slides home to {A}. Bars 5 to 8 answer with the same moves on higher strings. Learn four bars at a time, then join them.',
     notes: [
       { at: 0, len: 1, s: 2, f: 5, g: 1 },
       { at: 1, len: 1, s: 2, f: 7, g: 3, how: 'h' },
@@ -326,7 +329,7 @@ export const LICKS = [
   },
   {
     id: 'bend-release', title: 'Bend and Release', blurb: 'Up to the note, then back down', bars: 4,
-    why: 'Bend fret 7 up as in lesson 9, until it sounds like fret 5 on the B string. Hold it there, then let the string come back down slowly without letting go. You pick once and hear three sounds.',
+    why: 'Bend fret {7} up as in lesson 9, until it sounds like fret {5} on the B string. Hold it there, then let the string come back down slowly without letting go. You pick once and hear three sounds.',
     notes: [
       { at: 0, len: 4, s: 3, f: 7, g: 3, how: 'r' },
       { at: 4, len: 1, s: 3, f: 5, g: 1 },
@@ -367,7 +370,7 @@ export const LICKS = [
   },
   {
     id: 'third-solo', title: 'Your Third Solo', blurb: 'Eight bars, two shapes', bars: 8,
-    why: 'Bars 1 to 4 stay in shape 1. Then your hand moves up to shape 3 for bars 5 to 8, where the solo climbs higher and comes home to A. Learn each half on its own, then play all 8.',
+    why: 'Bars 1 to 4 stay in shape 1. Then your hand moves up to shape 3 for bars 5 to 8, where the solo climbs higher and comes home to {A}. Learn each half on its own, then play all 8.',
     notes: [
       { at: 0, len: 1, s: 2, f: 5, g: 1 },
       { at: 1, len: 1, s: 2, f: 7, g: 3, how: 'h' },
@@ -407,7 +410,7 @@ export const LICKS = [
   },
   {
     id: 'slow-blues', title: 'Slow Blues', blurb: 'Twelve bars of call and answer', bars: 12,
-    why: 'Your hand stays in one place. Bars 5 and 6 repeat bars 1 and 2, so there is less to remember. The new sound is the blue note, fret 8 on the G string and fret 6 on the A string. It is sour on purpose, so pass through it and move on.',
+    why: 'Your hand stays in one place. Bars 5 and 6 repeat bars 1 and 2, so there is less to remember. The new sound is the blue note, fret {8} on the G string and fret {6} on the A string. It is sour on purpose, so pass through it and move on.',
     notes: [
       { at: 0, len: 2, s: 3, f: 7, g: 3, how: 'b' },
       { at: 2, len: 1, s: 4, f: 5, g: 1 },
@@ -594,6 +597,90 @@ export const LICKS = [
     ],
     hands: [{ at: 0, to: 64, low: 5 }],
   },
+  {
+    id: 'face-melter', title: 'Face Melter', blurb: 'Slow, quick, then flat out', bars: 16,
+    why: 'Three speeds over one steady click. Bars 1 to 4 are long bends. Bars 5 to 8 go round and round, one note on each click. Bars 9 and 10 are those same notes twice as fast, and bars 13 to 16 climb the neck to one last big bend.',
+    notes: [
+      { at: 0, len: 4, s: 3, f: 7, g: 3, how: 'b' },
+      { at: 4, len: 4, s: 4, f: 5, g: 1 },
+      { at: 8, len: 2, s: 4, f: 8, g: 4 },
+      { at: 10, len: 2, s: 4, f: 5, g: 1 },
+      { at: 12, len: 4, s: 3, f: 7, g: 3, how: 'v' },
+      { at: 16, len: 4, s: 3, f: 7, g: 3, how: 'r' },
+      { at: 20, len: 2, s: 3, f: 5, g: 1 },
+      { at: 22, len: 2, s: 2, f: 5, g: 1 },
+      { at: 24, len: 6, s: 2, f: 7, g: 3, how: 'v' },
+      { at: 32, len: 2, s: 4, f: 8, g: 4 },
+      { at: 34, len: 2, s: 4, f: 5, g: 1 },
+      { at: 36, len: 2, s: 3, f: 7, g: 3 },
+      { at: 38, len: 2, s: 4, f: 5, g: 1 },
+      { at: 40, len: 2, s: 4, f: 8, g: 4 },
+      { at: 42, len: 2, s: 4, f: 5, g: 1 },
+      { at: 44, len: 2, s: 3, f: 7, g: 3 },
+      { at: 46, len: 2, s: 4, f: 5, g: 1 },
+      { at: 48, len: 2, s: 5, f: 8, g: 4 },
+      { at: 50, len: 2, s: 5, f: 5, g: 1 },
+      { at: 52, len: 2, s: 4, f: 8, g: 4 },
+      { at: 54, len: 2, s: 5, f: 5, g: 1 },
+      { at: 56, len: 2, s: 5, f: 8, g: 4 },
+      { at: 58, len: 2, s: 5, f: 5, g: 1 },
+      { at: 60, len: 2, s: 4, f: 8, g: 4 },
+      { at: 62, len: 2, s: 5, f: 5, g: 1 },
+      { at: 64, len: 1, s: 4, f: 8, g: 4 },
+      { at: 65, len: 1, s: 4, f: 5, g: 1 },
+      { at: 66, len: 1, s: 3, f: 7, g: 3 },
+      { at: 67, len: 1, s: 4, f: 5, g: 1 },
+      { at: 68, len: 1, s: 4, f: 8, g: 4 },
+      { at: 69, len: 1, s: 4, f: 5, g: 1 },
+      { at: 70, len: 1, s: 3, f: 7, g: 3 },
+      { at: 71, len: 1, s: 4, f: 5, g: 1 },
+      { at: 72, len: 1, s: 5, f: 8, g: 4 },
+      { at: 73, len: 1, s: 5, f: 5, g: 1 },
+      { at: 74, len: 1, s: 4, f: 8, g: 4 },
+      { at: 75, len: 1, s: 5, f: 5, g: 1 },
+      { at: 76, len: 1, s: 5, f: 8, g: 4 },
+      { at: 77, len: 1, s: 5, f: 5, g: 1 },
+      { at: 78, len: 1, s: 4, f: 8, g: 4 },
+      { at: 79, len: 1, s: 5, f: 5, g: 1 },
+      { at: 80, len: 1, s: 5, f: 8, g: 4 },
+      { at: 81, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 82, len: 1, s: 4, f: 8, g: 4 },
+      { at: 83, len: 1, s: 4, f: 5, g: 1, how: 'p' },
+      { at: 84, len: 1, s: 5, f: 8, g: 4 },
+      { at: 85, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 86, len: 1, s: 4, f: 8, g: 4 },
+      { at: 87, len: 1, s: 4, f: 5, g: 1, how: 'p' },
+      { at: 88, len: 1, s: 5, f: 8, g: 4 },
+      { at: 89, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 90, len: 1, s: 4, f: 8, g: 4 },
+      { at: 91, len: 1, s: 4, f: 5, g: 1, how: 'p' },
+      { at: 92, len: 1, s: 3, f: 7, g: 3 },
+      { at: 93, len: 1, s: 3, f: 5, g: 1, how: 'p' },
+      { at: 94, len: 2, s: 2, f: 7, g: 3 },
+      { at: 96, len: 1, s: 3, f: 5, g: 1 },
+      { at: 97, len: 1, s: 3, f: 7, g: 3, how: 'h' },
+      { at: 98, len: 1, s: 3, f: 9, g: 3, how: 's' },
+      { at: 99, len: 1, s: 4, f: 8, g: 2 },
+      { at: 100, len: 1, s: 4, f: 10, g: 4 },
+      { at: 101, len: 1, s: 4, f: 8, g: 2 },
+      { at: 102, len: 1, s: 4, f: 10, g: 4 },
+      { at: 103, len: 1, s: 4, f: 8, g: 2 },
+      { at: 104, len: 1, s: 3, f: 7, g: 1 },
+      { at: 105, len: 1, s: 3, f: 9, g: 1, how: 's' },
+      { at: 106, len: 1, s: 4, f: 10, g: 2 },
+      { at: 107, len: 1, s: 4, f: 10, g: 2 },
+      { at: 108, len: 1, s: 4, f: 13, g: 2, how: 's' },
+      { at: 109, len: 1, s: 4, f: 15, g: 4 },
+      { at: 110, len: 1, s: 4, f: 13, g: 2 },
+      { at: 111, len: 1, s: 4, f: 15, g: 4 },
+      { at: 112, len: 1, s: 5, f: 12, g: 1 },
+      { at: 113, len: 1, s: 5, f: 15, g: 4, how: 'h' },
+      { at: 114, len: 1, s: 5, f: 12, g: 1, how: 'p' },
+      { at: 116, len: 4, s: 5, f: 15, g: 3, how: 'b' },
+      { at: 120, len: 5, s: 3, f: 14, g: 2, how: 'v' },
+    ],
+    hands: [{ at: 0, to: 98, low: 5 }, { at: 98, to: 105, low: 7 }, { at: 105, to: 108, low: 9 }, { at: 108, to: 115, low: 12 }, { at: 116, to: 125, low: 13 }],
+  },
 ];
 
 // The phrase as it is played in a shape, 1 or 3. Anything else is shape 1.
@@ -606,6 +693,24 @@ export function inShape(lick, shape) {
   });
   return { ...lick, why, notes, hands };
 }
+
+// The keys to choose from: the note, and how many frets it is from A. Lower than G runs into open
+// strings, and higher than C runs out of neck.
+export const KEYS = [[9, 0], [7, -2], [11, 2], [0, 3]];
+const keyName = pc => noteName(mod(pc), mod(pc + 3)); // spelled as in its major key
+export const minorKey = pc => `${keyName(KEYS.some(k => k[0] === +pc) ? +pc : 9)} minor`;
+// The pentatonic shape a hand is in, from the fret under the first finger in A minor.
+const shapeAt = low => (low < 7 ? 1 : low < 9 ? 2 : low < 12 ? 3 : 4);
+// The phrase in a key: the same shapes and fingers, all moved along the neck together.
+export function inKey(lick, pc) {
+  const by = KEYS.find(k => k[0] === +pc)?.[1] ?? 0, key = mod(9 + by);
+  const move = n => ({ ...n, f: n.f + by, ...(n.and ? { and: { ...n.and, f: n.and.f + by } } : {}) });
+  const why = lick.why.replace(/\{(\d+)\}/g, (_, f) => +f + by)
+    .replace(/\{([A-G])\}/g, (_, n) => noteName(mod({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n] + by), mod(key + 3)));
+  const hands = lick.hands.map(h => ({ ...h, low: h.low + by, ...(h.high ? { high: h.high + by } : {}), shape: shapeAt(h.low) }));
+  return { ...lick, why, notes: lick.notes.map(move), hands };
+}
+
 // Four bars of a longer phrase, as a phrase of its own: part 1 is bars 1 to 4, 2 is 5 to 8 and so
 // on. Part 0 is all of it. Each part has to start on a picked note.
 export const GROUP = 4 * SLOTS;
@@ -620,7 +725,8 @@ export function inPart(lick, part) {
   last.to = last.low === hands[0].low ? GROUP : end.at + end.len;
   return { ...lick, bars: 4, notes, hands };
 }
-export const handFrets = h => `Frets ${h.low} to ${h.high ?? h.low + 3}`;
+export const handShape = h => `Shape ${h.shape ?? shapeAt(h.low)}`;
+export const handFrets = h => `${handShape(h)}, frets ${h.low} to ${h.high ?? h.low + 3}`;
 
 // Gaps with nothing to play and no hand move: [first slot, slot after the last],
 // split at the bar line.

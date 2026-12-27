@@ -4,26 +4,31 @@
 
 import './lick.css';
 import { lead, loadLead, warmLead } from '../core/lead-guitar.js';
-import { BEND, SLOTS, inPart, inShape, linked, noteAt, noteBefore, partsOf, together } from '../core/licks.js';
+import { BEND, KEYS, LICKS, SLOTS, inKey, inPart, inShape, linked, minorKey, noteAt, noteBefore, partsOf, together } from '../core/licks.js';
 import { OPEN } from '../core/theory.js';
 import { handSvg } from '../ui/hand.js';
 import { playNow, scrollHtml, scrollLayout } from '../ui/scroll.js';
 import { lickTab, signKey } from '../ui/tab.js';
 
+// The solos that end lessons 5 and 10 close a level.
+const levelOf = i => (i < 5 ? 'Beginner' : i < 10 ? 'Intermediate' : 'Advanced');
+
 export const lickTool = base => ({
   id: `lick-${base.id}`,
   group: 'Solo Lessons',
+  level: levelOf(LICKS.indexOf(base)),
   title: base.title,
   blurb: base.blurb,
-  // The shape picked in one phrase is still picked in the next.
-  ...(base.shape3 ? { shared: { id: 'solo-lessons', keys: ['shape'] } } : {}),
-  defaults: { bpm: 50, sound: true, shape: 1, part: 0 },
+  // The key and shape picked in one phrase are still picked in the next.
+  shared: { id: 'solo-lessons', keys: ['key', ...(base.shape3 ? ['shape'] : [])] },
+  defaults: { key: 9, bpm: 50, sound: true, shape: 1, part: 0 },
   subdiv: () => 2, // real notes fall between the clicks here, on the "&"
   controls: s => [
-    ...(base.shape3 ? [{ key: 'shape', label: 'Where to play it', type: 'seg', options: [[1, 'Shape 1'], [3, 'Shape 3']] }] : []),
-    ...(partsOf(base) > 1 ? [{ key: 'part', label: 'Bars to play', type: 'seg', options: [[0, 'All'], ...Array.from({ length: partsOf(base) }, (_, k) => [k + 1, `${k * 4 + 1} to ${k * 4 + 4}`])] }] : []),
+    { key: 'key', label: 'Key', type: 'select', options: KEYS.map(([pc]) => [pc, minorKey(pc)]) },
+    ...(base.shape3 ? [{ key: 'shape', label: 'Shape to start in', type: 'seg', options: [[1, 'Shape 1'], [3, 'Shape 3']] }] : []),
+    ...(partsOf(base) > 1 ? [{ key: 'part', label: 'Bars to play', type: 'seg', options: [[0, 'All'], ...Array.from({ length: partsOf(base) }, (_, k) => [k + 1, `${k * 4 + 1}${partsOf(base) > 3 ? '-' : ' to '}${k * 4 + 4}`])] }] : []),
     { key: 'sound', label: 'Play the notes', type: 'toggle' },
-    { type: 'note', text: inShape(base, s.shape).why },
+    { type: 'note', text: inKey(inShape(base, s.shape), s.key).why },
     { type: 'note', text: 'Learn the fingers first, with no click. Then start slow, around 40 to 50.' },
   ],
   tips: [
@@ -36,7 +41,7 @@ export const lickTool = base => ({
     'A tail after a note means let it ring. The phrase repeats until you stop. When it feels easy, turn Play the notes off and play it alone.',
   ],
   build(s) {
-    const lick = inPart(inShape(base, s.shape), s.part), length = lick.bars * SLOTS;
+    const lick = inPart(inKey(inShape(base, s.shape), s.key), s.part), length = lick.bars * SLOTS;
     // The scroll. The clock says where the music is on every tick; between ticks the picture
     // glides on from there at the same speed. It never keeps time of its own.
     let box = null, moving = null, lay = null, frame = 0;
@@ -55,6 +60,7 @@ export const lickTool = base => ({
       playNow(box, lick, i);
     };
     const still = () => { cancelAnimationFrame(frame); box = null; from = -2 * SLOTS; since = 0; };
+    const scale = base.id === 'slow-blues' ? `${minorKey(s.key).replace(' minor', '')} blues scale` : `${minorKey(s.key)} pentatonic`;
     if (s.sound) loadLead();
     return {
       length,
@@ -97,8 +103,8 @@ export const lickTool = base => ({
         if (ev.tick >= length) box.classList.remove('first');
       },
       destroy: still,
-      // Only the hand: words here change too fast to read while playing.
-      now(i) { return { aside: handSvg(noteAt(lick, i)?.g ?? 0) }; },
+      // The hand, and the scale, which stays the same: words that change are too fast to read here.
+      now(i) { return { line: scale, aside: handSvg(noteAt(lick, i)?.g ?? 0) }; },
     };
   },
 });

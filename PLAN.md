@@ -6,7 +6,7 @@ Keep up with the owner's guitar lessons: add and adjust tools as his instructor 
 Current focus: warm-up exercises, pentatonic shapes, CAGED and chords, and soloing.
 
 ## In progress (at most 3)
-- Solo Lessons: seventeen phrases. 1 to 5 beginner, 6 to 10 one technique each, 11 to 14 vibrato, release, two notes at once and an 8 bar solo, 15 to 17 a 12 bar blues, a 12 bar walk up and down the neck, and fast patterns. Lessons 1 to 8 and 11 come in two shapes. For him to try. His instructor has not checked the fingering yet, and may offer a phrase.
+- Solo Lessons: eighteen phrases. 1 to 5 beginner, 6 to 10 one technique each, 11 to 14 vibrato, release, two notes at once and an 8 bar solo, 15 to 18 a 12 bar blues, a 12 bar walk up and down the neck, fast patterns, and a 16 bar solo with three speeds. Lessons 1 to 8 and 11 come in two shapes. For him to try. His instructor has not checked the fingering yet, and may offer a phrase.
 
 ## Inbox
 Ideas only. Do not start any of these until the owner picks one.
@@ -26,6 +26,9 @@ Ideas only. Do not start any of these until the owner picks one.
 ## Decisions
 Newest first.
 
+- **27 Dec 2026, Face Melter (18).** He asked for a long, fast rock solo with quick repeats and big changes of speed. The notes are our own. The click stays steady: notes are held for two clicks or more, then one a click, then two a click, so the count and the picking rule stay the ones he knows. Four notes a click was left out, because it needs a new way to count and would show half as much on the page.
+- **27 Dec 2026, Solo Lessons name the key and the shape, and the key can be changed.** The scale is beside the hand, and the shape above the strings comes from where the hand is, so it changes when the hand moves. The keys are A, G, B and C minor: lower runs into open strings, higher runs out of neck. In the words of a phrase, frets and notes are written `{7}` and `{D}` so they move with the key.
+- **27 Dec 2026, a level filter on the Solo Lessons list.** Beginner is 1 to 5, Intermediate 6 to 10, Advanced the rest. The numbers do not change, and the choice is remembered.
 - **27 Dec 2026, longer solos, 15 to 17.** He wanted to get better at remembering longer solos, and missed blues, moving along the neck, and speed. Your Second Solo grew from 4 bars to 8, then Slow Blues (12 bars), Up and Down the Neck (12, shapes 1 to 3) and Shred Starter (8). Any four bars can be played alone. He did not need to see a whole solo at once, so with All chosen the page before Start shows the first four bars and playing scrolls through the rest.
 - **27 Dec 2026, Solo Lessons sound like a rock guitar.** He compared six samples and picked real strings with heavy drive. The strings are single notes from FreePats, in the public domain, and the amp is made in the app (`src/core/lead-guitar.js`). He allowed recordings of single notes, never song audio, so the push check lets only `public/guitar/` through. Other tools keep the plain sound.
 - **27 Dec 2026, Solo Lessons 11 to 14.** Vibrato, bend and release, two notes with one flat finger, then all of it in Your Third Solo: bars 1 to 4 in shape 1, bars 5 to 8 in shape 3. Eight bars do not fit before Start with fingers, picks and counts, so all 8 show as an overview and each half can be picked, shown in full and repeated on its own. Only Vibrato has the shape switch: 12 and 14 bend, and one flat finger does not reach the same pairs in shape 3.

@@ -7,6 +7,7 @@
 .lick-scroll .on .num { fill: var(--accent); }
 /* The hand that lights up the finger to use, at the left. The count-in shows beside it. */
 .now:has(.hand) .now-aside { order: -1; margin-left: 0; }
+.now:has(.hand) .now-big:empty { display: none; } /* so the scale name sits beside the hand */
 .now-aside .hand { display: block; height: 96px; width: auto; }
 .stage[data-mode="live"] .now-aside .hand { height: 146px; }
 .hand .palm { fill: #47695e; }

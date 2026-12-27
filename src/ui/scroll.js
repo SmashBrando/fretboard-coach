@@ -58,7 +58,7 @@ export function scrollHtml(lick, width, height) {
   }
   const cover = (y1, y2, w) => `<rect x="0" y="${y1}" width="${w}" height="${y2 - y1}" fill="${BG}"/>`;
   const label = (t, yy) => `<text x="${LEFT - 14}" y="${yy + 5}" text-anchor="end" font-size="15" font-weight="600" fill="${MUTED}">${t}</text>`;
-  const fixed = cover(0, top - r - 4, 132) + cover(top - r - 4, y(0) + r + 4, line) + cover(y(0) + r + 4, H, LEFT - 8)
+  const fixed = cover(0, top - r - 4, 200) + cover(top - r - 4, y(0) + r + 4, line) + cover(y(0) + r + 4, H, LEFT - 8)
     // Words fade out as they reach the row names, so none is cut in half.
     + `<defs><linearGradient id="lickFade"><stop offset="0" stop-color="${BG}"/><stop offset="1" stop-color="${BG}" stop-opacity="0"/></linearGradient></defs><rect x="${LEFT - 9}" y="${y(0) + r + 4}" width="${colW * 0.5}" height="${H}" fill="url(#lickFade)"/>`
     + `<text class="where" x="8" y="${above}" font-size="17" font-weight="700" fill="${INK}"></text>`

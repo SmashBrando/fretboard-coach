@@ -160,6 +160,7 @@ const WORDS = {
   'solo-lessons-2': ['tab', 'fingers', 'hammer', 'pulloff', 'slide', 'bend', 'legato', 'perclick', 'rest'],
   'solo-lessons-3': ['tab', 'fingers', 'hammer', 'pulloff', 'bend', 'release', 'vibrato', 'doublestop', 'rest'],
   'solo-lessons-4': ['tab', 'fingers', 'blues', 'hammer', 'pulloff', 'bend', 'release', 'vibrato', 'rest'],
+  'solo-lessons-5': ['tab', 'fingers', 'hammer', 'pulloff', 'slide', 'bend', 'release', 'vibrato', 'rest'],
   tuner: ['strings', 'sharp'],
   song: ['tab', 'bar', 'bpm', 'clean'],
   tune: ['key', 'majorscale', 'chord', 'bar', 'beat', 'perclick', 'bpm', 'clean'],
@@ -170,4 +171,4 @@ export const whatFor = id => WHAT[family(id)] || '';
 // The solo phrases that use hammer-ons and the like explain those words.
 const LEAD = new Set(['lick-hammer-ons', 'lick-pull-offs', 'lick-slides', 'lick-bends', 'lick-second-solo', 'lick-up-the-neck', 'lick-shred-starter']);
 const LEAD_2 = new Set(['lick-vibrato', 'lick-bend-release', 'lick-two-notes', 'lick-third-solo']);
-export const wordsFor = id => (WORDS[id === 'lick-slow-blues' ? 'solo-lessons-4' : LEAD_2.has(id) ? 'solo-lessons-3' : LEAD.has(id) ? 'solo-lessons-2' : family(id)] || []).map(w => TERMS.find(t => t.id === w)).filter(Boolean);
+export const wordsFor = id => (WORDS[id === 'lick-face-melter' ? 'solo-lessons-5' : id === 'lick-slow-blues' ? 'solo-lessons-4' : LEAD_2.has(id) ? 'solo-lessons-3' : LEAD.has(id) ? 'solo-lessons-2' : family(id)] || []).map(w => TERMS.find(t => t.id === w)).filter(Boolean);

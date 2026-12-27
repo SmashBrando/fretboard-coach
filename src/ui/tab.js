@@ -1,7 +1,7 @@
 // Guitar tab as SVG: six lines, the thinnest string on top. runTab draws an exercise, one
 // note per click. lickTab draws a phrase with long notes and gaps (Solo Lessons).
 
-import { GROUP, SLOTS, TECHNIQUES, countName, handFrets, inPart, linked, moveAt, noteAt, noteBefore, partsOf, pickLabel, together } from '../core/licks.js';
+import { GROUP, SLOTS, TECHNIQUES, countName, handFrets, handShape, inPart, linked, moveAt, noteAt, noteBefore, partsOf, pickLabel, together } from '../core/licks.js';
 
 export const INK = '#f2ecdc', MUTED = '#9db3a8', LINE = '#47695e', ACCENT = '#f0b44c', PANEL = '#162a25', BG = '#0f1f1b';
 export const NAMES = ['e', 'B', 'G', 'D', 'A', 'E'];
@@ -143,12 +143,16 @@ export function lickTab(whole, at, width, height) {
     const row = k => y(0) + foot + rowH * (k + 0.5);
     // Everything about the hand goes above the strings: where it is, and when it moves.
     const say = (s, cx, anchor, fill) => `<text x="${cx}" y="${top - Math.max(14, noteR + 9)}" text-anchor="${anchor}" font-size="${tight ? 15 : 16}" font-weight="700" fill="${fill}">${s}</text>`;
+    const wide = s => s.length * 7.6; // about how much room words take
     lick.hands.forEach((h, k) => {
-      const from = Math.max(a, h.at), to = Math.min(z, h.to);
-      if (from < to) o += say(handFrets(h), x(from) + 4, 'start', slot >= from && slot < to ? INK : MUTED);
-      const end = lick.hands[k + 1]?.at ?? lick.bars * SLOTS;
+      const from = Math.max(a, h.at), to = Math.min(z, h.to), next = lick.hands[k + 1]?.at, end = next ?? lick.bars * SLOTS;
       // In a longer phrase the next bars follow, so the hand only moves where the whole one says so.
-      if (end > h.to && h.to >= a && h.to < z && moveAt(whole, h.to + skip)) o += say(moveText(whole, h.to + skip), x(end) - 8, 'end', ACCENT);
+      const move = end > h.to && h.to >= a && h.to < z && moveAt(whole, h.to + skip) ? moveText(whole, h.to + skip) : '';
+      if (move) o += say(move, x(end) - 8, 'end', ACCENT);
+      // Where the hand moves again soon there is room for the shape and not the frets, or for neither.
+      const room = (move ? x(end) - 8 - wide(move) : x(Math.min(z, next ?? z))) - x(from) - 12;
+      const words = [handFrets(h), handShape(h)].find(s => wide(s) <= room);
+      if (from < to && words) o += say(words, x(from) + 4, 'start', slot >= from && slot < to ? INK : MUTED);
     });
     for (let s = 0; s < 6; s++) o += `<line x1="${left}" y1="${y(s)}" x2="${x(z)}" y2="${y(s)}" stroke="${LINE}" stroke-width="1.5"/>${label(NAMES[5 - s], y(s))}`;
     for (let b = 0; b <= 2; b++) o += `<line x1="${x(a + b * SLOTS)}" y1="${y(5)}" x2="${x(a + b * SLOTS)}" y2="${y(0)}" stroke="${MUTED}" stroke-width="2"/>`;
