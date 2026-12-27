@@ -69,7 +69,7 @@ export function exerciseTool(ex) {
         sound(i, ev) { if (s.sound) pluck(OPEN[steps[i].s] + steps[i].f, ev.time); },
         tap: midi => pluck(midi),
         draw(el, i, live) {
-          if (asTab) { el.innerHTML = runTab(steps, i, el.clientWidth || 800, el.clientHeight || 300, { group: ex.group, order: s.order }); return; }
+          if (asTab) { el.innerHTML = runTab(steps, i, el.clientWidth || 800, el.clientHeight || 300, { group: ex.group, order: s.order, perRow: ex.perRow }); return; }
           const dots = [...turnsAhead(steps, i).values()].sort((a, b) => (a[0] === i) - (b[0] === i)).map(ks => { // the note to play now is drawn last, on top
             const n = steps[ks[0]], nums = s.order ? ks.map(k => k + 1) : null;
             if (ks[0] === i) return { s: n.s, f: n.f, text: n.f, nums: nums && (live ? nums.slice(0, 1) : nums), color: COL.ring, big: live };
@@ -81,7 +81,8 @@ export function exerciseTool(ex) {
         },
         now(i) {
           const n = steps[i];
-          const shift = n.shift ? 'Shift your hand to reach this note' : steps[(i + 1) % steps.length].shift ? 'Hand shift on the next note' : '';
+          const next = steps[(i + 1) % steps.length];
+          const shift = n.slide ? `Slide your hand ${n.slide} one fret` : next.slide ? `Slide ${next.slide} one fret on the next note` : n.shift ? 'Shift your hand to reach this note' : next.shift ? 'Hand shift on the next note' : '';
           return { big: `${STR_SHORT[n.s]} ${n.f}`, line: `${STR_NAME[n.s]} string, fret ${n.f}`, sub: `Note ${i + 1} of ${steps.length}${shift ? `. ${shift}` : ''}` };
         },
         strip(i) {

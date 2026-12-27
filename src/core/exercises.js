@@ -5,6 +5,8 @@
 //
 // exerciseSteps(ex) gives [{ s, f, shift }]: s is the string (0 = low E, 5 = high e), f the fret.
 // shift is true where the sheet has a star: the hand moves along the neck to reach that note.
+// In the Bumblebees every note also has hand: [lowest fret, highest fret], the four frets the
+// hand is over, and slide ('up' or 'down') marks the first note after the hand slides one fret.
 
 import { parseTab } from './texttab.js';
 
@@ -21,8 +23,12 @@ const vertical = () => [
 const horizontal = () => [0, 1, 2, 3, 4, 5].flatMap(s => run(s, s % 2 ? range(12, 1) : range(1, 12)));
 // A four-fret pattern on the D string that moves one fret along the neck each time round.
 const BEE = [0, 1, 0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3];
-const beeUp = () => range(1, 9).flatMap(p => run(2, BEE.map(o => p + o)));
-const beeDown = () => range(12, 4).flatMap(p => run(2, BEE.map(o => p - o)));
+const beeSet = (frets, slide) => {
+  const hand = [Math.min(...frets), Math.max(...frets)];
+  return run(2, frets).map((n, i) => ({ ...n, hand, ...(slide && i === 0 ? { slide } : {}) }));
+};
+const beeUp = () => range(1, 9).flatMap((p, k) => beeSet(BEE.map(o => p + o), k > 0 && 'up'));
+const beeDown = () => range(12, 4).flatMap((p, k) => beeSet(BEE.map(o => p - o), k > 0 && 'down'));
 // One arpeggio up and down a single string, then the same frets on each string below it.
 // The sheet stars the 12 on the way up and the 9 on the way down.
 const arpeggios = () => [5, 4, 3, 2, 1, 0].flatMap(s => run(s, [5, 9, 12, 17, 12, 9, 5, 9, 12, 17, 12, 9, 5]).map((n, i) => ({ ...n, shift: [2, 5, 8, 11].includes(i) })));
@@ -87,10 +93,10 @@ G|---------------------------------|${SILENT}` },
 E|---4---1---2---3---4---1---2---3-|
 B|---------------------------------|
 G|-1---2---3---4---1---2---3---4---|${SILENT}` },
-  { id: 'bumblebee-up', title: 'Bumblebee Ascending', blurb: 'A pattern that climbs the D string', notes: beeUp, tabOnly: true,
-    about: 'A winding four-fret pattern on the D string. Each time round it starts one fret higher, from fret 1 up to fret 12.' },
-  { id: 'bumblebee-down', title: 'Bumblebee Descending', blurb: 'The same pattern coming down', notes: beeDown, tabOnly: true,
-    about: 'The Bumblebee pattern backwards, starting at fret 12 on the D string and moving one fret lower each time round.' },
+  { id: 'bumblebee-up', title: 'Bumblebee Ascending', blurb: 'A pattern that climbs the D string', notes: beeUp, tabOnly: true, perRow: BEE.length,
+    about: 'A winding four-fret pattern on the D string, one finger per fret. Each row is one hand position. At the end of a row, slide your hand up one fret.' },
+  { id: 'bumblebee-down', title: 'Bumblebee Descending', blurb: 'The same pattern coming down', notes: beeDown, tabOnly: true, perRow: BEE.length,
+    about: 'The Bumblebee pattern backwards from fret 12, one finger per fret. Each row is one hand position. At the end of a row, slide your hand down one fret.' },
   { id: 'three-per-string', title: '3 Notes per String Major Scale', blurb: 'Three notes on every string', about: 'A major scale played three notes on each string, up and back down. It stretches the hand wider than one position.', tab: `
 E|-------------------------------5-7-8-7-5------------------------------|
 B|-------------------------5-7-8-----------8-7-5------------------------|

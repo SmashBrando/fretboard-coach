@@ -16,6 +16,8 @@ A change is done when `npm run build` passes. If it changes anything on screen, 
 
 Then commit and push to `main` without asking. That is the deploy: Cloudflare builds `main` and publishes it to fretboard-coach.brandonkidd.io within a minute or so. Push finished batches, not half-done work. Do not use `npm run deploy`.
 
+`main` is production. If work happens on a branch, delete the branch here and on GitHub as soon as it is merged. Cloudflare's build fails on every branch except `main`; the owner is fine with that.
+
 ## When the owner asks for a change
 Restate it in four lines first:
 1. What he wants, and where in the app.

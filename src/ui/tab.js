@@ -79,9 +79,10 @@ export function tabText(solo) {
 
 // How many notes fit across and how many rows fit down, and which note the first row starts
 // on. The row being played is on top, so what comes next is always in view below it.
-export function tabLayout(count, i, width, height, { group = 4, minRow = 150 } = {}) {
+// perRow sets the notes in a row outright, for an exercise where a row means something.
+export function tabLayout(count, i, width, height, { group = 4, minRow = 150, perRow: fixed } = {}) {
   const fit = Math.floor((width - 30) / 44 / group) * group;
-  const perRow = Math.max(group, Math.min(Math.floor(16 / group) * group, fit));
+  const perRow = fixed || Math.max(group, Math.min(Math.floor(16 / group) * group, fit));
   const total = Math.ceil(count / perRow);
   const rows = Math.min(total, Math.max(1, Math.floor(height / minRow)));
   const first = Math.max(0, Math.min(Math.floor(i / perRow), total - rows));
@@ -90,15 +91,18 @@ export function tabLayout(count, i, width, height, { group = 4, minRow = 150 } =
 
 // steps: [{ s, f, shift }], i: the note to play now (gold). group: notes between the thin
 // divider lines. order: number the notes above the strings. Each note carries data-step, so
-// tapping it goes there.
-export function runTab(steps, i, width, height, { group = 4, order = false } = {}) {
+// tapping it goes there. When the notes say where the hand is (hand: [low, high]), each row is
+// headed with those frets, and with the slide that gets there.
+export function runTab(steps, i, width, height, { group = 4, order = false, perRow: fixed } = {}) {
   const W = Math.max(280, Math.round(width)), H = Math.max(110, Math.round(height));
-  const { perRow, rows, start } = tabLayout(steps.length, i, W, H, { group });
+  const hands = !!steps[0].hand;
+  const { perRow, rows, start } = tabLayout(steps.length, i, W, H, { group, perRow: fixed, minRow: hands ? (order ? 180 : 155) : 150 });
   const left = 26, colW = (W - left - 4) / perRow;
   const rowH = Math.min(H / rows, 230);
-  const head = order ? 32 : 16, foot = order ? 28 : 14; // keeps the order numbers clear of the row above
+  const title = hands ? 24 : 0; // room for the row's heading
+  const head = (order ? 32 : 16) + title, foot = order ? 28 : 14; // keeps the order numbers clear of the row above
   const sp = Math.min(34, (rowH - head - foot) / 5);
-  const fs = Math.max(13, Math.min(27, sp * 1.05));
+  const fs = Math.max(13, Math.min(27, sp * 1.05, (colW - 10) / 1.2)); // two digits fit in a column
   const padTop = (H - rowH * rows) / 2;
   let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Guitar tab of the exercise">`;
   for (let r = 0; r < rows; r++) {
@@ -107,6 +111,11 @@ export function runTab(steps, i, width, height, { group = 4, order = false } = {
     const top = padTop + r * rowH + head;
     const y = line => top + line * sp; // line 0 is the high e string
     const x2 = left + row.length * colW;
+    if (hands) {
+      const { hand: [lo, hi], slide } = row[0];
+      const now = i >= from && i < from + row.length;
+      o += `<text x="${left}" y="${top - (order ? 39 : 13)}" font-size="16" font-weight="700" fill="${now ? ACCENT : INK}">${slide ? `Slide ${slide} to frets` : 'Frets'} ${lo} to ${hi}</text>`;
+    }
     for (let line = 0; line < 6; line++) {
       o += `<line x1="${left}" y1="${y(line)}" x2="${x2}" y2="${y(line)}" stroke="${LINE}" stroke-width="1.5"/>`;
       o += `<text x="${left - 9}" y="${y(line) + 4.5}" text-anchor="end" font-size="13" font-weight="600" fill="${MUTED}">${NAMES[line]}</text>`;

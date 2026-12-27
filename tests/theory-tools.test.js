@@ -512,6 +512,35 @@ describe('exercises', () => {
     }
   });
 
+  it('Bumblebee: each tab row is one hand position, and the slide to the next one is called out', () => {
+    for (const [id, dir, first, second] of [['bumblebee-up', 'up', [1, 4], [2, 5]], ['bumblebee-down', 'down', [9, 12], [8, 11]]]) {
+      const ex = EXERCISES.find(e => e.id === id);
+      const steps = exerciseSteps(ex);
+      expect(steps[0].hand).toEqual(first);
+      expect(steps[16].hand).toEqual(second);
+      steps.forEach((n, i) => {
+        expect(n.f).toBeGreaterThanOrEqual(n.hand[0]);
+        expect(n.f).toBeLessThanOrEqual(n.hand[1]);
+        expect(n.slide).toBe(i > 0 && i % 16 === 0 ? dir : undefined);
+      });
+      for (const [w, h] of [[640, 500], [780, 560], [1140, 560]]) for (const order of [false, true]) for (const i of [0, 15, 16, 143]) {
+        const svg = tab.runTab(steps, i, w, h, { perRow: ex.perRow, order });
+        const starts = [...svg.matchAll(/data-step="(\d+)"/g)].map(m => +m[1]);
+        expect(starts[0] % 16).toBe(0); // rows never split a position
+        expect(starts.length % 16).toBe(0);
+        expect(starts).toContain(i);
+      }
+      const { rt } = run(exerciseTool(ex));
+      const el = fakeEl();
+      rt.draw(el, 0, false);
+      expect(el.innerHTML).toContain(`Frets ${first.join(' to ')}<`);
+      expect(el.innerHTML).toContain(`Slide ${dir} to frets ${second.join(' to ')}<`);
+      expect(rt.now(15).sub).toContain(`Slide ${dir} one fret on the next note`);
+      expect(rt.now(16).sub).toContain(`Slide your hand ${dir} one fret`);
+      expect(rt.now(143).sub).toBe('Note 144 of 144'); // back to the start, not a slide
+    }
+  });
+
   it('lays the tab out in rows that keep the note to play and the next row in view', () => {
     const { tabLayout } = tab;
     for (const n of [23, 27, 60, 144]) for (const group of [3, 4]) for (const [w, h] of [[648, 360], [984, 410], [300, 120]]) {
