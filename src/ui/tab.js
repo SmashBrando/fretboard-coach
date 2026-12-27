@@ -1,7 +1,7 @@
 // Guitar tab as SVG: six lines, the thinnest string on top. runTab draws an exercise, one
 // note per click. lickTab draws a phrase with long notes and gaps (Solo Lessons).
 
-import { GROUP, SLOTS, TECHNIQUES, countName, handFrets, handShape, inPart, linked, moveAt, noteAt, noteBefore, partsOf, pickLabel, together } from '../core/licks.js';
+import { TECHNIQUES, countName, groupOf, handFrets, handShape, inPart, linked, moveAt, noteAt, noteBefore, onClick, partsOf, perOf, pickLabel, slotsOf, together, unpicked } from '../core/licks.js';
 
 export const INK = '#f2ecdc', MUTED = '#9db3a8', LINE = '#47695e', ACCENT = '#f0b44c', PANEL = '#162a25', BG = '#0f1f1b';
 export const NAMES = ['e', 'B', 'G', 'D', 'A', 'E'];
@@ -74,7 +74,8 @@ export function runTab(steps, i, width, height, { group = 4, order = false, perR
 /* ---------- a phrase with a rhythm (Solo Lessons) ---------- */
 
 // One color for each finger, 1 to 4, wherever a phrase is drawn.
-export const FINGER_COLORS = [null, '#74bbff', '#7fd8a4', '#ff9f8c', '#cbaaff'];
+// The fifth is a tap by the other hand.
+export const FINGER_COLORS = [null, '#74bbff', '#7fd8a4', '#ff9f8c', '#cbaaff', '#f2ecdc'];
 export const ON_COLOR = '#14211d';
 
 export const moveText = (lick, slot) => { const { by } = moveAt(lick, slot); return `Move ${by > 0 ? 'up' : 'back'} ${Math.abs(by)} ${Math.abs(by) === 1 ? 'fret' : 'frets'}`; };
@@ -114,9 +115,11 @@ export function tailMark(how, cx, cy, r, x2, colW, lift, color) {
   return `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${cy}" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`;
 }
 
+export const ARROW = { down: '↓', up: '↑' };
 // The key under a phrase: only the signs it uses. The hand (ui/hand.js) is the key to the fingers.
 export const signKey = lick => Object.keys(TECHNIQUES).filter(k => lick.notes.some(n => n.how === k || (k === 'b' && n.how === 'r') || ('bv'.includes(k) && n.how === 'w')))
-  .map(k => [null, `<span class="sign"><b>${{ s: '/', v: '~' }[k] || k}</b>${TECHNIQUES[k]}</span>`]);
+  .map(k => [null, `<span class="sign"><b>${{ s: '/', v: '~' }[k] || k}</b>${TECHNIQUES[k]}</span>`])
+  .concat(perOf(lick) > 2 ? Object.entries(ARROW).map(([k, v]) => [null, `<span class="sign"><b>${v}</b>${k}</span>`]) : []);
 
 // lick: see core/licks.js. slot: where the music is now. Two bars to a row, spaced by time: a
 // slot is half a click wide, so a long note takes more room. Under the strings are the finger,
@@ -124,6 +127,7 @@ export const signKey = lick => Object.keys(TECHNIQUES).filter(k => lick.notes.so
 // draws the phrase instead. Four bars fit, so a longer phrase shows the
 // four that slot is in.
 export function lickTab(whole, at, width, height) {
+  const SLOTS = slotsOf(whole), GROUP = groupOf(whole);
   const skip = partsOf(whole) > 1 ? Math.floor(at / GROUP) * GROUP : 0;
   const lick = inPart(whole, skip / GROUP + 1), slot = at - skip;
   const W = Math.max(400, Math.round(width)), H = Math.max(240, Math.round(height));
@@ -134,6 +138,7 @@ export function lickTab(whole, at, width, height) {
   const rowH = tight ? 25 : 36, head = (tight ? 38 : 40) + rise, foot = tight ? 17 : 14;
   const sp = Math.max(14, Math.min(42, (H / rows - head - foot - rowH * 3 - (tight ? 6 : 28)) / 5));
   const small = Math.max(13, Math.min(tight ? 16 : 20, colW * 0.36)); // "down" has to fit in one slot
+  const arrows = perOf(lick) > 2; // columns too narrow for "down"
   const noteR = Math.min(sp * 0.62, colW * 0.42, 20);
   const used = head + sp * 5 + foot + rowH * 3;
   const now = noteAt(lick, slot);
@@ -174,13 +179,13 @@ export function lickTab(whole, at, width, height) {
         if (n.len > 1) o += tailMark(n.how, cx, y(s), noteR, x(n.at + n.len) - 8, colW, sp * 0.6, color);
         o += noteMark(cx, y(s), noteR, f, color, { full: cur });
       }
-      o += noteMark(cx, row(0), tight ? 11 : 14, n.g, color, { full: cur });
-      o += `<text x="${cx}" y="${row(1) + 5}" text-anchor="middle" font-size="${small}" font-weight="600" fill="${cur || linked(n) ? ACCENT : INK}">${pickLabel(lick, n)}</text></g>`;
+      o += noteMark(cx, row(0), tight ? 11 : 14, n.g === 5 ? 'T' : n.g, color, { full: cur });
+      o += `<text x="${cx}" y="${row(1) + 5}" text-anchor="middle" font-size="${small}" font-weight="600" fill="${cur || unpicked(n) ? ACCENT : INK}">${arrows ? ARROW[pickLabel(lick, n)] || pickLabel(lick, n) : pickLabel(lick, n)}</text></g>`;
     }
     for (let i = a; i < z; i++) {
       const cur = i === slot, cx = x(i + 0.5);
       if (cur) o += `<rect x="${cx - colW * 0.42}" y="${row(2) - rowH * 0.42}" width="${colW * 0.84}" height="${rowH * 0.84}" rx="8" fill="${ACCENT}"/>`;
-      o += `<text x="${cx}" y="${row(2) + 6}" text-anchor="middle" font-size="${tight ? 16 : 18}" font-weight="${i % 2 ? 500 : 700}" fill="${cur ? '#2a2118' : i % 2 ? MUTED : INK}">${i % 2 ? '&amp;' : countName(i)}</text>`;
+      o += `<text x="${cx}" y="${row(2) + 6}" text-anchor="middle" font-size="${tight ? 16 : 18}" font-weight="${onClick(lick, i) ? 700 : 500}" fill="${cur ? '#2a2118' : onClick(lick, i) ? INK : MUTED}">${countName(lick, i).replace('&', '&amp;')}</text>`;
     }
   }
   return o + '</svg>';

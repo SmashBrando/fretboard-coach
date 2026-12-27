@@ -98,6 +98,7 @@ export const TERMS = [
   { id: 'bend', term: 'Bend', area: 6, text: 'Pushing a string sideways across the fret to raise its note. A full bend goes up two frets worth. Written "b".' },
   { id: 'release', term: 'Release', area: 6, text: 'Letting a bent string come back down to its own note while it still rings. Written "r", after the "b".' },
   { id: 'doublestop', term: 'Double stop', area: 6, text: 'Two notes played at the same time, often with one finger flat across two strings.' },
+  { id: 'tapping', term: 'Tapping', area: 6, text: 'Hammering a fret with a finger of your picking hand, then flicking it off so the string keeps sounding. Written "t".' },
   { id: 'vibrato', term: 'Vibrato', area: 6, text: 'A small, repeated wobble of a held note, made by rocking the string. It makes long notes sing.' },
   { id: 'palmmute', term: 'Palm mute', area: 6, text: 'Resting the side of the picking hand on the strings right at the bridge, for a short, chunky sound. Written "P.M.".' },
   { id: 'legato', term: 'Legato', area: 6, text: 'Smooth playing where notes run into each other, mostly with hammer-ons, pull-offs and slides and very little picking.' },
@@ -163,6 +164,7 @@ const WORDS = {
   'solo-lessons-5': ['tab', 'fingers', 'hammer', 'pulloff', 'slide', 'bend', 'release', 'vibrato', 'rest'],
   'solo-lessons-6': ['tab', 'fingers', 'blues', 'hammer', 'pulloff', 'slide', 'bend', 'vibrato', 'doublestop'],
   'solo-lessons-7': ['tab', 'fingers', 'target', 'scale', 'progression', 'bend', 'vibrato', 'pulloff', 'rest'],
+  'solo-lessons-8': ['tab', 'fingers', 'triplet', 'tapping', 'hammer', 'pulloff', 'vibrato', 'scale', 'rest'],
   tuner: ['strings', 'sharp'],
   song: ['tab', 'bar', 'bpm', 'clean'],
   tune: ['key', 'majorscale', 'chord', 'bar', 'beat', 'perclick', 'bpm', 'clean'],
@@ -173,4 +175,4 @@ export const whatFor = id => WHAT[family(id)] || '';
 // The solo phrases that use hammer-ons and the like explain those words.
 const LEAD = new Set(['lick-hammer-ons', 'lick-pull-offs', 'lick-slides', 'lick-bends', 'lick-second-solo', 'lick-up-the-neck', 'lick-shred-starter']);
 const LEAD_2 = new Set(['lick-vibrato', 'lick-bend-release', 'lick-two-notes', 'lick-third-solo']);
-export const wordsFor = id => (WORDS[id === 'lick-power-ballad' ? 'solo-lessons-7' : id === 'lick-top-of-the-neck' ? 'solo-lessons-6' : id === 'lick-face-melter' ? 'solo-lessons-5' : id === 'lick-slow-blues' ? 'solo-lessons-4' : LEAD_2.has(id) ? 'solo-lessons-3' : LEAD.has(id) ? 'solo-lessons-2' : family(id)] || []).map(w => TERMS.find(t => t.id === w)).filter(Boolean);
+export const wordsFor = id => (WORDS[id === 'lick-metal-storm' ? 'solo-lessons-8' : id === 'lick-power-ballad' ? 'solo-lessons-7' : id === 'lick-top-of-the-neck' ? 'solo-lessons-6' : id === 'lick-face-melter' ? 'solo-lessons-5' : id === 'lick-slow-blues' ? 'solo-lessons-4' : LEAD_2.has(id) ? 'solo-lessons-3' : LEAD.has(id) ? 'solo-lessons-2' : family(id)] || []).map(w => TERMS.find(t => t.id === w)).filter(Boolean);

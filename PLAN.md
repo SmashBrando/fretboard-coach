@@ -6,7 +6,7 @@ Keep up with the owner's guitar lessons: add and adjust tools as his instructor 
 Current focus: warm-up exercises, pentatonic shapes, CAGED and chords, and soloing.
 
 ## In progress (at most 3)
-- Solo Lessons: twenty phrases. 1 to 5 beginner, 6 to 10 one technique each, 11 to 14 vibrato, release, two notes at once and an 8 bar solo, 15 to 20 a 12 bar blues, a 12 bar walk up and down the neck, fast patterns, a 16 bar solo with three speeds, one that goes up to fret 22, and a ballad over chords. Lessons 1 to 8 and 11 come in two shapes. For him to try. His instructor has not checked the fingering yet, and may offer a phrase. Next, agreed on 27 Dec 2026: a metal solo (21) with triplets and tapping.
+- Solo Lessons: twenty-one phrases. 1 to 5 beginner, 6 to 10 one technique each, 11 to 14 vibrato, release, two notes at once and an 8 bar solo, 15 to 21 a 12 bar blues, a 12 bar walk up and down the neck, fast patterns, a 16 bar solo with three speeds, one that goes up to fret 22, a ballad over chords, and a metal solo in triplets that ends in tapping. Lessons 1 to 8 and 11 come in two shapes. For him to try. His instructor has not checked the fingering yet, and may offer a phrase.
 
 ## Inbox
 Ideas only. Do not start any of these until the owner picks one.
@@ -25,6 +25,7 @@ Ideas only. Do not start any of these until the owner picks one.
 ## Decisions
 Newest first.
 
+- **27 Dec 2026, Metal Storm (21).** The fast half of what he asked for. Each click is split into three (`per: 3`), counted 1 & a, with low chords struck on every click. The fretting hand stays at one place on the neck. Tapping is only in bars 13 to 16, so it can be practised alone; a tap is finger 5 in the code and T on screen, and no finger lights on the hand. Columns are too narrow for the words, so picking is shown with arrows. The full list of 21 is five rows of five, with no scrolling, and has room for four more. The notes are our own.
 - **27 Dec 2026, Power Ballad (20).** The slow, singing half of what he asked for. The first note of every bar is in the chord behind it. It uses the full minor scale, and G# over the E chord. Bends stay on the notes he already bends. The notes are our own.
 - **27 Dec 2026, chords behind the long solos.** He said Face Melter and Top of the Neck felt like something was missing. They were single notes over a click, so each bar now has a chord, struck on 1 and 3, made from the same guitar notes through a second amp with less drive. One switch, Play the chords. With the notes off he can solo over them. The chord name moves above the strings while playing, one a bar. A tapped note is heard alone.
 - **27 Dec 2026, Top of the Neck (19).** He asked for one step above Face Melter that reaches fret 22: slow singing bends, blue notes, then a run up the neck. The notes are our own. It adds a bend held with vibrato. Only A and G minor fit under fret 22, so it keeps its own key. Two higher recordings were added from the same public domain set.

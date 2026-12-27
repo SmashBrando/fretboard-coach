@@ -19,7 +19,7 @@ const TOOL_IDS = [
   'lick-call-and-answer', 'lick-skip-a-string', 'lick-first-solo',
   'lick-hammer-ons', 'lick-pull-offs', 'lick-slides', 'lick-bends', 'lick-second-solo',
   'lick-vibrato', 'lick-bend-release', 'lick-two-notes', 'lick-third-solo',
-  'lick-slow-blues', 'lick-up-the-neck', 'lick-shred-starter', 'lick-face-melter', 'lick-top-of-the-neck', 'lick-power-ballad',
+  'lick-slow-blues', 'lick-up-the-neck', 'lick-shred-starter', 'lick-face-melter', 'lick-top-of-the-neck', 'lick-power-ballad', 'lick-metal-storm',
 ];
 const SHARED_IDS = ['caged', 'exercises', 'pent', 'scales', 'solo-lessons'];
 

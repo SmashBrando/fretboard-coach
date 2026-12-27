@@ -95,7 +95,8 @@ export function lead(midi, time, seconds, { glide = null, wobble = null, soft = 
 }
 
 // A chord behind the solo, low note first. The one before it stops as this one starts.
-export function chord(midis, time, seconds) {
+// It fades after `seconds`. hit: how hard it is struck, which adds drive.
+export function chord(midis, time, seconds, hit = 0.5) {
   const a = ready();
   if (!a?.buffers) return; // the first moment of a first visit goes without
   hushChords(time);
@@ -103,7 +104,8 @@ export function chord(midis, time, seconds) {
     const k = nearest(midi), t = time + i * 0.012, src = a.ctx.createBufferSource(), g = a.ctx.createGain();
     src.buffer = a.buffers.get(k);
     src.playbackRate.value = 2 ** ((midi - k - (SHARP[k] || 0)) / 12);
-    g.gain.setValueAtTime(0.5, t);
+    g.gain.setValueAtTime(hit, t);
+    g.gain.setTargetAtTime(0, Math.max(t, time + seconds), 0.02);
     src.connect(g).connect(a.chords);
     src.start(t);
     src.stop(t + seconds + 0.1);

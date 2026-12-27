@@ -4,7 +4,7 @@
 
 import './lick.css';
 import { chord, hushChords, lead, loadLead, warmLead } from '../core/lead-guitar.js';
-import { BEND, GROUP, LICKS, SLOTS, inKey, inPart, inShape, keysOf, linked, minorKey, noteAt, noteBefore, partsOf, together } from '../core/licks.js';
+import { BEND, LICKS, groupOf, inKey, inPart, inShape, keysOf, linked, minorKey, noteAt, noteBefore, partsOf, perOf, slotsOf, together, unpicked } from '../core/licks.js';
 import { OPEN, mod } from '../core/theory.js';
 import { handSvg } from '../ui/hand.js';
 import { playNow, scrollHtml, scrollLayout } from '../ui/scroll.js';
@@ -23,7 +23,7 @@ export const lickTool = base => ({
   // some keys keeps its own, so opening it does not change the rest.
   shared: { id: 'solo-lessons', keys: [...(base.keys ? [] : ['key']), ...(base.shape3 ? ['shape'] : [])] },
   defaults: { key: 9, bpm: 50, sound: true, chords: true, shape: 1, part: 0 },
-  subdiv: () => 2, // real notes fall between the clicks here, on the "&"
+  subdiv: () => perOf(base), // real notes fall between the clicks here
   controls: s => [
     { key: 'key', label: 'Key', type: 'select', options: keysOf(base).map(([pc]) => [pc, minorKey(pc)]) },
     ...(base.shape3 ? [{ key: 'shape', label: 'Shape to start in', type: 'seg', options: [[1, 'Shape 1'], [3, 'Shape 3']] }] : []),
@@ -36,14 +36,16 @@ export const lickTool = base => ({
   tips: [
     'Tap the notes one at a time first and put the right finger on each. Do not worry about timing yet.',
     'Press Start and the notes slide toward the string names. Play each one as it lands in its circle. The number is the fret. The color is the finger, and the hand lights it up.',
-    'The click is on 1, 2, 3 and 4. An & is halfway between two clicks. Say the count out loud as you play.',
-    base.notes.some(linked)
+    perOf(base) === 3 ? 'The click is on 1, 2, 3 and 4. The & and the a split the time between two clicks into three even parts. Say "1 & a 2 & a" out loud as you play.'
+      : 'The click is on 1, 2, 3 and 4. An & is halfway between two clicks. Say the count out loud as you play.',
+    perOf(base) === 3 ? 'Picking goes down, up, down, up with no break, so every other click starts with an up. Where the Pick row has a gold letter, the pick does nothing: h, p and t are played by a finger alone.'
+      : base.notes.some(linked)
       ? 'Pick down on a number and up on an &. Where the Pick row has a gold sign, your fretting hand makes the note and the pick does nothing.'
       : 'Pick down on a number and up on an &. Your hand keeps moving the same way all the time, even when it plays nothing.',
     'A tail after a note means let it ring. The phrase repeats until you stop. When it feels easy, turn Play the notes off and play it alone.',
   ],
   build(s) {
-    const lick = { ...inPart(inKey(inShape(base, s.shape), s.key), s.part) }, length = lick.bars * SLOTS;
+    const lick = { ...inPart(inKey(inShape(base, s.shape), s.key), s.part) }, SLOTS = slotsOf(lick), length = lick.bars * SLOTS;
     if (!s.chords) delete lick.chords;
     const heard = s.sound || !!lick.chords;
     // The scroll. The clock says where the music is on every tick; between ticks the picture
@@ -55,7 +57,7 @@ export const lickTool = base => ({
       moving.style.transform = `translate3d(${lay.shift(on)}px,0,0)`;
     };
     const glide = () => { if (!box) return; place(); frame = requestAnimationFrame(glide); };
-    const at = (pos, bpm) => { from = pos; since = performance.now(); dur = 30000 / bpm; };
+    const at = (pos, bpm) => { from = pos; since = performance.now(); dur = 60000 / bpm / perOf(lick); };
     const mark = i => {
       box.querySelectorAll('[data-from]').forEach(g => {
         g.classList.toggle('on', i >= +g.dataset.from && i < +g.dataset.to);
@@ -73,10 +75,13 @@ export const lickTool = base => ({
       legend: signKey(lick),
       sound(i, ev) {
         // A tapped note has no time, and is heard alone.
-        if (lick.chords && ev.time !== undefined && i % 4 === 0) chord(lick.chords[Math.floor(i / SLOTS)].notes, ev.time, 120 / (ev.bpm || s.bpm));
+        if (lick.chords && ev.time !== undefined && i % (lick.chug ? perOf(lick) : SLOTS / 2) === 0) {
+          const { notes } = lick.chords[Math.floor(i / SLOTS)], click = 60 / (ev.bpm || s.bpm);
+          if (lick.chug) chord(notes.slice(0, 3), ev.time, Math.min(0.4, click * 0.6), 1.3); else chord(notes, ev.time, click * 2);
+        }
         const n = noteAt(lick, i);
         if (!s.sound || !n || n.at !== i) return;
-        const slot = 30 / (ev.bpm || s.bpm), seconds = Math.max(0.35, n.len * slot);
+        const slot = 60 / (ev.bpm || s.bpm) / perOf(lick), seconds = Math.max(0.35, n.len * slot);
         // A slide starts on the fret it came from. A bend starts plain and is up by the next &.
         const glide = n.how === 's' ? { from: noteBefore(lick, n).f - n.f, to: 0, start: 0, end: Math.min(0.12, slot / 2) }
           : ['b', 'r', 'w'].includes(n.how) ? { from: 0, to: BEND, start: 0.08, end: Math.max(0.2, Math.min(0.5, slot * 0.8)) } : null;
@@ -84,7 +89,7 @@ export const lickTool = base => ({
         if (n.how === 'r') { const start = Math.min(2.4, slot * 2); glide.back = { start, end: start + Math.min(0.4, slot * 0.9) }; }
         // On a bend the string can only be let down and pushed back, so there it dips.
         const wobble = n.how === 'v' ? { start: Math.min(0.35, slot), depth: 0.4 } : n.how === 'w' ? { start: glide.end + 0.25, depth: -0.5 } : null;
-        together(n).forEach(x => lead(OPEN[x.s] + x.f, ev.time, seconds, { glide, wobble, soft: linked(n), hold: n.how === 'w' }));
+        together(n).forEach(x => lead(OPEN[x.s] + x.f, ev.time, seconds, { glide, wobble, soft: unpicked(n), hold: n.how === 'w' }));
       },
       draw(el, i, live) {
         const w = el.clientWidth || 800, h = el.clientHeight || 400, size = `${w}x${h}`;
@@ -112,7 +117,7 @@ export const lickTool = base => ({
       },
       destroy: still,
       // The hand, and the scale, which stays the same: words that change are too fast to read here.
-      now(i) { return { line: scale, ...(lick.chords ? { sub: `Chords: ${lick.chords.slice(Math.floor(i / GROUP) * 4).slice(0, 4).map(c => c.name).join(', ')}` } : {}), aside: handSvg(noteAt(lick, i)?.g ?? 0) }; },
+      now(i) { return { line: scale, ...(lick.chords ? { sub: `Chords: ${lick.chords.slice(Math.floor(i / groupOf(lick)) * 4).slice(0, 4).map(c => c.name).join(', ')}` } : {}), aside: handSvg(noteAt(lick, i)?.g ?? 0) }; },
     };
   },
 });

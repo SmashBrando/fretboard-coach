@@ -5,8 +5,8 @@
 // scrollHtml builds the picture once. The tool then only slides the moving layer, and
 // playNow fills the circle of the string being played.
 
-import { SLOTS, countName, handFrets, linked, noteAt, noteBefore, pickLabel, rests, together } from '../core/licks.js';
-import { ACCENT, BG, FINGER_COLORS, INK, LINE, MUTED, NAMES, ON_COLOR, linkMark, moveText, noteMark, tailMark } from './tab.js';
+import { countName, handFrets, linked, noteAt, noteBefore, onClick, perOf, pickLabel, rests, slotsOf, together, unpicked } from '../core/licks.js';
+import { ARROW, ACCENT, BG, FINGER_COLORS, INK, LINE, MUTED, NAMES, ON_COLOR, linkMark, moveText, noteMark, tailMark } from './tab.js';
 
 const LEFT = 62;   // room for the row names
 const BEFORE = 4;  // slots drawn before the start and after the end, so the loop has no seam
@@ -20,7 +20,8 @@ export function scrollLayout(width) {
 
 export function scrollHtml(lick, width, height) {
   const W = Math.max(400, Math.round(width)), H = Math.max(240, Math.round(height));
-  const total = lick.bars * SLOTS, { colW, line } = scrollLayout(W);
+  const sign = s => (perOf(lick) > 2 && ARROW[s]) || s; // the same arrows as the still picture
+  const SLOTS = slotsOf(lick), total = lick.bars * SLOTS, { colW, line } = scrollLayout(W);
   const rowH = 38, band = lick.chords ? 84 : 54, sp = Math.max(18, Math.min(58, (H - band - rowH * 2 - 60) / 5));
   const top = (H - (band + sp * 5 + 40 + rowH * 2)) / 2 + band;
   const y = s => top + (5 - s) * sp;
@@ -53,9 +54,9 @@ export function scrollHtml(lick, width, height) {
       if (linked(n)) under += g(linkMark(n.how, x(at(noteBefore(lick, n).at)), cx, y(n.s), r, color), n.at, n.at + n.len);
       if (n.len > 1) for (const { s } of together(n)) under += g(tailMark(n.how, cx, y(s), r, end, colW, sp * 0.6, color), n.at, n.at + n.len);
       notes += g(together(n).map(({ s, f }) => noteMark(cx, y(s), r, f, color)).join(''), n.at, n.at + n.len, 'note');
-      under += g(text(pickLabel(lick, n), cx, row(0), linked(n) ? 22 : 18, linked(n) ? ACCENT : INK), n.at, n.at + 1);
+      under += g(text(sign(pickLabel(lick, n)), cx, row(0), unpicked(n) ? 22 : 18, unpicked(n) ? ACCENT : INK), n.at, n.at + 1);
     }
-    for (let i = 0; i < total; i++) if (seen(i, i + 1)) under += g(text(i % 2 ? '&amp;' : countName(i), x(at(i)), row(1), i % 2 ? 18 : 23, i % 2 ? MUTED : INK, 'class="num"'), i, i + 1);
+    for (let i = 0; i < total; i++) if (seen(i, i + 1)) under += g(text(countName(lick, i).replace('&', '&amp;'), x(at(i)), row(1), onClick(lick, i) ? 23 : 18, onClick(lick, i) ? INK : MUTED, 'class="num"'), i, i + 1);
   }
   const cover = (y1, y2, w) => `<rect x="0" y="${y1}" width="${w}" height="${y2 - y1}" fill="${BG}"/>`;
   const label = (t, yy) => `<text x="${LEFT - 14}" y="${yy + 5}" text-anchor="end" font-size="15" font-weight="600" fill="${MUTED}">${t}</text>`;
@@ -81,7 +82,7 @@ export function playNow(box, lick, i) {
     name.textContent = on ? on.f : g.dataset.name;
     name.setAttribute('fill', on ? ON_COLOR : MUTED);
   });
-  if (lick.chords) box.querySelector('.chord').textContent = lick.chords[Math.max(0, Math.floor(i / SLOTS))].name;
+  if (lick.chords) box.querySelector('.chord').textContent = lick.chords[Math.max(0, Math.floor(i / slotsOf(lick)))].name;
   const hand = lick.hands.find(h => i < h.to) || lick.hands[0];
   const where = box.querySelector('.where');
   where.textContent = handFrets(hand);

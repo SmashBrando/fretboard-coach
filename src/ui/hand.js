@@ -20,11 +20,11 @@ const FINGERS = [null,
 // Where each finger's number sits, inside the tip, after the mirroring.
 const TIPS = [null, [11, 5.6], [17.45, 2.8], [24.75, 5], [30.2, 10.2]];
 
-// finger: 1 to 4, or 0 for none.
+// finger: 1 to 4, or 0 for none. 5 is a tap by the other hand, so none here.
 export function handSvg(finger) {
   const lit = [1, 2, 3, 4].map(k => `<polygon class="finger${k === finger ? ' on' : ''}" data-finger="${k}" points="${FINGERS[k]}" fill="${FINGER_COLORS[k]}"/>`).join('');
   const tips = [1, 2, 3, 4].map(k => `<text x="${TIPS[k][0]}" y="${TIPS[k][1] + 1.35}" text-anchor="middle" font-size="3.8" font-weight="700" fill="${k === finger ? ON_COLOR : INK}">${k}</text>`).join('');
-  return `<svg class="hand" viewBox="2 0 33 36" role="img" aria-label="${finger ? `Finger ${finger}` : 'No finger'}">
+  return `<svg class="hand" viewBox="2 0 33 36" role="img" aria-label="${finger === 5 ? 'Tap with the other hand' : finger ? `Finger ${finger}` : 'No finger'}">
     <clipPath id="handShape"><path d="${HAND}"/></clipPath>
     <g transform="matrix(-1 0 0 1 36 0)"><path class="palm" d="${HAND}"/><g clip-path="url(#handShape)">${lit}</g><path class="crease" d="${CREASE}"/></g>${tips}</svg>`;
 }

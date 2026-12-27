@@ -6,6 +6,8 @@
 //
 // bars: how many bars of four beats. A bar has 8 slots, counted 1 & 2 & 3 & 4 &.
 // chords: the chord behind each bar, as in A minor, struck on 1 and 3.
+// chug: the chords are short and struck on every click.
+// per: slots in a click, when it is not 2. With 3 a bar has 12 slots, counted 1 & a 2 & a.
 // keys: only on a phrase that goes too high for some of KEYS.
 // notes: { at, len, s, f, g }: the slot it starts on, how many slots it rings, the string
 // (0 = low E, 5 = high e), the fret and the finger (1 index to 4 little).
@@ -14,7 +16,8 @@
 // how: the way a note is played, when it is not a plain pick. 'h' hammer-on, 'p' pull-off and
 // 's' slide come from the note just before it on the same string, with no pick. 'b' is picked,
 // then bent up two frets' worth. 'r' is a bend that comes back down, from the second slot after
-// it starts. 'v' is vibrato. 'w' is a bend held up, with vibrato on it.
+// it starts. 'v' is vibrato. 'w' is a bend held up, with vibrato on it. 't' is
+// tapped by a finger of the picking hand, which is finger 5 here and T on screen.
 // and: { s, f }, a second note played with the first, by the same finger laid flat. A slide may carry the hand to its next place with no gap.
 // The pick goes down on a number and up on an "&", so it is worked out, not written.
 
@@ -31,7 +34,9 @@
 
 import { OPEN, mod, noteName } from './theory.js';
 
-export const SLOTS = 8;
+export const SLOTS = 8; // in a bar of most phrases
+export const perOf = lick => lick.per || 2;
+export const slotsOf = lick => 4 * perOf(lick);
 
 export const LICKS = [
   {
@@ -824,6 +829,128 @@ export const LICKS = [
     ],
     hands: [{ at: 0, to: 92, low: 5 }, { at: 96, to: 125, low: 13 }],
   },
+  {
+    id: 'metal-storm', title: 'Metal Storm', blurb: 'Triplets, then tapping', bars: 16, per: 3, chug: true,
+    chords: ['Am', 'Am', 'F', 'G', 'Am', 'Am', 'F', 'E', 'Am', 'G', 'F', 'E', 'Am', 'F', 'E', 'Am'],
+    why: 'Here each click is split into three even notes, called triplets. Your hand never leaves frets {5} to {8}. In bars 13 to 16 a finger of your picking hand taps fret {12}, {13} or {16}, hard, and flicks off. Learn those four bars on their own first.',
+    notes: [
+      { at: 0, len: 6, s: 2, f: 7, g: 3, how: 'v' },
+      { at: 6, len: 3, s: 3, f: 5, g: 1 },
+      { at: 9, len: 3, s: 3, f: 7, g: 3 },
+      { at: 12, len: 6, s: 4, f: 5, g: 1, how: 'v' },
+      { at: 18, len: 3, s: 4, f: 6, g: 2 },
+      { at: 21, len: 3, s: 4, f: 5, g: 1 },
+      { at: 24, len: 6, s: 3, f: 5, g: 1, how: 'v' },
+      { at: 30, len: 3, s: 2, f: 7, g: 3 },
+      { at: 33, len: 3, s: 3, f: 5, g: 1 },
+      { at: 36, len: 9, s: 3, f: 7, g: 3, how: 'v' },
+      { at: 48, len: 1, s: 4, f: 8, g: 4 },
+      { at: 49, len: 1, s: 4, f: 5, g: 1, how: 'p' },
+      { at: 50, len: 1, s: 3, f: 7, g: 3 },
+      { at: 51, len: 1, s: 4, f: 8, g: 4 },
+      { at: 52, len: 1, s: 4, f: 5, g: 1, how: 'p' },
+      { at: 53, len: 1, s: 3, f: 7, g: 3 },
+      { at: 54, len: 1, s: 4, f: 8, g: 4 },
+      { at: 55, len: 1, s: 4, f: 5, g: 1, how: 'p' },
+      { at: 56, len: 1, s: 3, f: 7, g: 3 },
+      { at: 57, len: 3, s: 3, f: 5, g: 1 },
+      { at: 60, len: 1, s: 5, f: 8, g: 4 },
+      { at: 61, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 62, len: 1, s: 4, f: 8, g: 4 },
+      { at: 63, len: 1, s: 5, f: 8, g: 4 },
+      { at: 64, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 65, len: 1, s: 4, f: 8, g: 4 },
+      { at: 66, len: 1, s: 5, f: 8, g: 4 },
+      { at: 67, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 68, len: 1, s: 4, f: 8, g: 4 },
+      { at: 69, len: 3, s: 5, f: 5, g: 1 },
+      { at: 72, len: 1, s: 5, f: 5, g: 1 },
+      { at: 73, len: 1, s: 4, f: 6, g: 2 },
+      { at: 74, len: 1, s: 3, f: 5, g: 1 },
+      { at: 75, len: 1, s: 5, f: 5, g: 1 },
+      { at: 76, len: 1, s: 4, f: 6, g: 2 },
+      { at: 77, len: 1, s: 3, f: 5, g: 1 },
+      { at: 78, len: 1, s: 5, f: 5, g: 1 },
+      { at: 79, len: 1, s: 4, f: 6, g: 2 },
+      { at: 80, len: 1, s: 3, f: 5, g: 1 },
+      { at: 81, len: 3, s: 4, f: 6, g: 2 },
+      { at: 84, len: 3, s: 2, f: 6, g: 2 },
+      { at: 87, len: 3, s: 4, f: 5, g: 1 },
+      { at: 90, len: 5, s: 5, f: 7, g: 3, how: 'v' },
+      { at: 96, len: 1, s: 1, f: 7, g: 3 },
+      { at: 97, len: 1, s: 2, f: 5, g: 1 },
+      { at: 98, len: 1, s: 2, f: 7, g: 3, how: 'h' },
+      { at: 99, len: 1, s: 3, f: 5, g: 1 },
+      { at: 100, len: 1, s: 3, f: 7, g: 3, how: 'h' },
+      { at: 101, len: 1, s: 4, f: 5, g: 1 },
+      { at: 102, len: 1, s: 4, f: 8, g: 4 },
+      { at: 103, len: 1, s: 5, f: 5, g: 1 },
+      { at: 104, len: 1, s: 5, f: 8, g: 4, how: 'h' },
+      { at: 105, len: 3, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 108, len: 1, s: 5, f: 7, g: 3 },
+      { at: 109, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 110, len: 1, s: 4, f: 8, g: 4 },
+      { at: 111, len: 1, s: 4, f: 6, g: 2, how: 'p' },
+      { at: 112, len: 1, s: 4, f: 5, g: 1, how: 'p' },
+      { at: 113, len: 1, s: 3, f: 7, g: 3 },
+      { at: 114, len: 3, s: 4, f: 8, g: 4 },
+      { at: 117, len: 3, s: 3, f: 7, g: 3 },
+      { at: 120, len: 1, s: 5, f: 8, g: 4 },
+      { at: 121, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 122, len: 1, s: 4, f: 6, g: 2 },
+      { at: 123, len: 1, s: 5, f: 8, g: 4 },
+      { at: 124, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 125, len: 1, s: 4, f: 6, g: 2 },
+      { at: 126, len: 1, s: 5, f: 8, g: 4 },
+      { at: 127, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 128, len: 1, s: 4, f: 6, g: 2 },
+      { at: 129, len: 3, s: 3, f: 5, g: 1 },
+      { at: 132, len: 6, s: 2, f: 6, g: 2, how: 'v' },
+      { at: 138, len: 3, s: 4, f: 5, g: 1 },
+      { at: 141, len: 3, s: 5, f: 7, g: 3 },
+      { at: 144, len: 1, s: 5, f: 12, g: 5, how: 't' },
+      { at: 145, len: 1, s: 5, f: 8, g: 4, how: 'p' },
+      { at: 146, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 147, len: 1, s: 5, f: 12, g: 5, how: 't' },
+      { at: 148, len: 1, s: 5, f: 8, g: 4, how: 'p' },
+      { at: 149, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 150, len: 1, s: 5, f: 12, g: 5, how: 't' },
+      { at: 151, len: 1, s: 5, f: 8, g: 4, how: 'p' },
+      { at: 152, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 153, len: 1, s: 5, f: 12, g: 5, how: 't' },
+      { at: 154, len: 1, s: 5, f: 8, g: 4, how: 'p' },
+      { at: 155, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 156, len: 1, s: 5, f: 13, g: 5, how: 't' },
+      { at: 157, len: 1, s: 5, f: 8, g: 4, how: 'p' },
+      { at: 158, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 159, len: 1, s: 5, f: 13, g: 5, how: 't' },
+      { at: 160, len: 1, s: 5, f: 8, g: 4, how: 'p' },
+      { at: 161, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 162, len: 1, s: 5, f: 13, g: 5, how: 't' },
+      { at: 163, len: 1, s: 5, f: 8, g: 4, how: 'p' },
+      { at: 164, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 165, len: 1, s: 5, f: 13, g: 5, how: 't' },
+      { at: 166, len: 1, s: 5, f: 8, g: 4, how: 'p' },
+      { at: 167, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 168, len: 1, s: 5, f: 16, g: 5, how: 't' },
+      { at: 169, len: 1, s: 5, f: 7, g: 3, how: 'p' },
+      { at: 170, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 171, len: 1, s: 5, f: 16, g: 5, how: 't' },
+      { at: 172, len: 1, s: 5, f: 7, g: 3, how: 'p' },
+      { at: 173, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 174, len: 1, s: 5, f: 16, g: 5, how: 't' },
+      { at: 175, len: 1, s: 5, f: 7, g: 3, how: 'p' },
+      { at: 176, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 177, len: 1, s: 5, f: 16, g: 5, how: 't' },
+      { at: 178, len: 1, s: 5, f: 7, g: 3, how: 'p' },
+      { at: 179, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 180, len: 1, s: 5, f: 12, g: 5, how: 't' },
+      { at: 181, len: 1, s: 5, f: 8, g: 4, how: 'p' },
+      { at: 182, len: 1, s: 5, f: 5, g: 1, how: 'p' },
+      { at: 183, len: 6, s: 2, f: 7, g: 3, how: 'v' },
+    ],
+    hands: [{ at: 0, to: 192, low: 5 }],
+  },
 ];
 
 // The phrase as it is played in a shape, 1 or 3. Anything else is shape 1.
@@ -869,11 +996,11 @@ function chordIn(c, by, key) {
 
 // Four bars of a longer phrase, as a phrase of its own: part 1 is bars 1 to 4, 2 is 5 to 8 and so
 // on. Part 0 is all of it. Each part has to start on a picked note.
-export const GROUP = 4 * SLOTS;
+export const groupOf = lick => 4 * slotsOf(lick);
 export const partsOf = lick => Math.ceil(lick.bars / 4);
 export function inPart(lick, part) {
   if (partsOf(lick) === 1 || !(+part >= 1 && +part <= partsOf(lick))) return lick;
-  const a = (part - 1) * GROUP, z = a + GROUP;
+  const GROUP = groupOf(lick), a = (part - 1) * GROUP, z = a + GROUP;
   const notes = lick.notes.filter(n => n.at >= a && n.at < z).map(n => ({ ...n, at: n.at - a }));
   const hands = lick.hands.filter(h => h.at < z && h.to > a).map(h => ({ ...h, at: Math.max(0, h.at - a), to: Math.min(GROUP, h.to - a) }));
   // As the part repeats, the hand stays where it is, or goes back after the last note.
@@ -888,28 +1015,30 @@ export const handFrets = h => `${handShape(h)}, frets ${h.low} to ${h.high ?? h.
 // split at the bar line.
 export function rests(lick) {
   const out = [];
-  for (let i = 0; i < lick.bars * SLOTS; i++) {
+  for (let i = 0; i < lick.bars * slotsOf(lick); i++) {
     if (noteAt(lick, i) || moveAt(lick, i)) continue;
-    if (i % SLOTS && out.at(-1)?.[1] === i) out.at(-1)[1]++; else out.push([i, i + 1]);
+    if (i % slotsOf(lick) && out.at(-1)?.[1] === i) out.at(-1)[1]++; else out.push([i, i + 1]);
   }
   return out;
 }
 export const BEND = 2; // frets' worth
-export const TECHNIQUES = { h: 'hammer-on', p: 'pull-off', s: 'slide', b: 'bend', r: 'release', v: 'vibrato' };
+export const TECHNIQUES = { h: 'hammer-on', p: 'pull-off', s: 'slide', b: 'bend', r: 'release', v: 'vibrato', t: 'tap' };
 export const linked = n => ['h', 'p', 's'].includes(n.how); // sounded by the fretting hand alone
+export const unpicked = n => linked(n) || n.how === 't';
 // The note a linked one comes from.
 export const noteBefore = (lick, n) => lick.notes[lick.notes.indexOf(n) - 1];
 // The one or two notes played at once.
 export const together = n => (n.and ? [n, n.and] : [n]);
 // What the Pick row says under a note: the stroke, or the tab sign for a note with no pick.
-export const pickLabel = (lick, n) => (n.how === 's' ? (n.f > noteBefore(lick, n).f ? '/' : '\\') : linked(n) ? n.how : stroke(n.at));
+export const pickLabel = (lick, n) => (n.how === 's' ? (n.f > noteBefore(lick, n).f ? '/' : '\\') : unpicked(n) ? n.how : stroke(n.at));
 export const stroke = slot => (slot % 2 ? 'up' : 'down');
-export const countName = slot => (slot % 2 ? '&' : String((slot % SLOTS) / 2 + 1));
+export const onClick = (lick, slot) => slot % perOf(lick) === 0;
+export const countName = (lick, slot) => ['', '&', 'a'][slot % perOf(lick)] || String((slot % slotsOf(lick)) / perOf(lick) + 1);
 export const noteAt = (lick, slot) => lick.notes.find(n => slot >= n.at && slot < n.at + n.len) || null;
 // The hand after this slot's rest, and how far it moves: { low, by }. The last one goes back
 // to the start, because the phrase loops. Null when the hand is not moving.
 export function moveAt(lick, slot) {
-  const i = lick.hands.findIndex((h, k) => slot >= h.to && slot < (lick.hands[k + 1]?.at ?? lick.bars * SLOTS));
+  const i = lick.hands.findIndex((h, k) => slot >= h.to && slot < (lick.hands[k + 1]?.at ?? lick.bars * slotsOf(lick)));
   if (i < 0) return null;
   const { low } = lick.hands[(i + 1) % lick.hands.length];
   return { low, by: low - lick.hands[i].low };
