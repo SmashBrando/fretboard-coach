@@ -24,7 +24,7 @@ Newest first.
 
 - **27 Dec 2026, open source under GPL v3.** Anyone can use and change the code, and versions they distribute must stay open. The instructor agreed to his exercises being public. Most of the app is the owner's own way of practicing the lessons.
 - **27 Dec 2026, tests are part of the build.** Cloudflare runs `npm run build`, so a failing test stops the deploy.
-- **27 Dec 2026, no staged tests, lint or typecheck.** The whole suite takes about 6 seconds and the project is small.
+- **27 Dec 2026, no staged tests, lint or typecheck.** The whole suite takes a few seconds and the project is small.
 - **Dec 2026, Bumblebee and the two handwritten exercises are tab only.** The neck view was messy for them.
 - **Dec 2026, Pentatonic Shapes has its own home card.** He wanted a shape two taps away with nothing to pick through. The boxes come from `pentShape`, because the CAGED positions give a messy shape in some open positions. They do not end on a chord. Design: `docs/superpowers/specs/2026-12-18-pentatonic-shapes-design.md`.
 - **Dec 2026, backing tracks are real recordings on Bandcamp.** They replaced the synthesised band. They have their own home card because they go with chords and scales alike.

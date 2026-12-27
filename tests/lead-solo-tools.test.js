@@ -136,27 +136,33 @@ describe('technique exercises', () => {
 });
 
 describe('solo targets', () => {
+  // Hundreds of thousands of notes: mismatches are collected and asserted once per setup,
+  // because an expect() per note took 30 seconds on a slow build machine.
   it('every target is a chord tone, every chord tone in range is a target, and the rest are scale notes', () => {
     for (const key of ALL_KEYS) for (let prog = 0; prog < PROGS.length; prog++) for (const scale of SCALE_IDS) for (const pos of [...SHAPES5, 'all']) {
+      const wrong = [];
+      const check = (ok, what) => { if (!ok) wrong.push(what); };
       const ctx = soloContext({ key, prog, scale, pos });
-      expect(ctx.chords).toHaveLength(PROGS[prog].degs.length);
+      check(ctx.chords.length === PROGS[prog].degs.length, 'number of chords');
       for (const chord of ctx.chords) {
-        expect(chord.tones).toHaveLength(3);
-        expect(chord.midis.length).toBeGreaterThanOrEqual(3);
-        for (const m of chord.midis) expect(chord.tones).toContain(mod(m));
+        check(chord.tones.length === 3, 'three chord tones');
+        check(chord.midis.length >= 3, 'at least three notes in the chord');
+        for (const m of chord.midis) check(chord.tones.includes(mod(m)), `chord note ${m}`);
         for (const show of ['all', 'targets']) {
           const dots = soloDots(ctx, chord, show);
-          expect(dots.some(d => d.target)).toBe(true);
+          check(dots.some(d => d.target), 'a target is shown');
           for (const d of dots) {
-            expect(pcAt(d.s, d.f)).toBe(d.pc);
-            expect(d.target).toBe(chord.tones.includes(d.pc));
-            expect(!!d.ring).toBe(d.target);
-            if (!d.target) { expect(show).toBe('all'); expect(ctx.sc.ints).toContain(mod(d.pc - ctx.sroot)); }
+            const at = `${show} ${d.s}:${d.f}`;
+            check(pcAt(d.s, d.f) === d.pc, `${at} note`);
+            check(d.target === chord.tones.includes(d.pc), `${at} target`);
+            check(!!d.ring === d.target, `${at} ring`);
+            if (!d.target) { check(show === 'all', `${at} shown`); check(ctx.sc.ints.includes(mod(d.pc - ctx.sroot)), `${at} in the scale`); }
           }
           const shown = new Set(dots.map(d => `${d.s}:${d.f}`));
-          for (let s = 0; s < 6; s++) for (let f = ctx.g.from; f <= ctx.g.to; f++) if (chord.tones.includes(pcAt(s, f))) expect(shown.has(`${s}:${f}`)).toBe(true);
+          for (let s = 0; s < 6; s++) for (let f = ctx.g.from; f <= ctx.g.to; f++) if (chord.tones.includes(pcAt(s, f))) check(shown.has(`${s}:${f}`), `${show} ${s}:${f} missing`);
         }
       }
+      expect(wrong, `key ${key}, progression ${prog}, ${scale}, ${pos}`).toEqual([]);
     }
   }, 20000);
   it('names the chords and their notes', () => {

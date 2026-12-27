@@ -53,6 +53,11 @@ describe('saved data', () => {
     }
   });
 
+  it('only the put-away song screen can delete a single record, when its Delete button is tapped', () => {
+    const users = srcFiles.filter(([f, text]) => !f.endsWith('store.js') && /\bdelete(Run|Note|Song)\b/.test(text)).map(([f]) => f);
+    expect(users).toEqual(['shell/song.js']);
+  });
+
   it('every tool, on the home screen or put away, keeps its id', () => {
     for (const id of TOOL_IDS) expect(toolById(id)?.id, id).toBe(id);
   });

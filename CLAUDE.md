@@ -7,7 +7,7 @@ A guitar practice app built for one player, its owner, a beginner taking lessons
 ## Commands
 - `npm ci` installs, and turns on the push check in `.githooks/`.
 - `npm run dev` runs it. `npm run ipad` also serves it over home Wi-Fi.
-- `npx vitest run tests/pentatonic.test.js` runs one test file. `npm test` runs them all in about 6 seconds.
+- `npx vitest run tests/pentatonic.test.js` runs one test file. `npm test` runs them all in a few seconds.
 - `npm run build` runs every test, then builds. This is the check for done.
 - There is no typecheck or lint.
 
