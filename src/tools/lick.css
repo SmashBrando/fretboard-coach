@@ -1,0 +1,9 @@
+/* The scrolling phrase (ui/scroll.js). */
+.lick-scroll { position: relative; overflow: hidden; }
+.lick-scroll svg { position: absolute; left: 0; top: 0; display: block; max-width: none; }
+.lick-scroll .moving { will-change: transform; }
+.lick-scroll .past { opacity: 0.3; }
+.lick-scroll .on .hit { stroke: var(--accent); stroke-width: 5; }
+.lick-scroll .on .num { fill: var(--accent); }
+.lick-scroll.first .before { display: none; } /* nothing has been played yet */
+.lick-scroll .before { opacity: 0.3; }

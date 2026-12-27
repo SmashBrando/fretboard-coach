@@ -3,6 +3,7 @@ import { whatFor, wordsFor } from '../src/core/glossary.js';
 import { LICKS, SLOTS, moveAt, noteAt, stroke } from '../src/core/licks.js';
 import { OPEN, mod } from '../src/core/theory.js';
 import { GROUPS, stepOf, toolById } from '../src/tools/index.js';
+import { scrollHtml, scrollLayout } from '../src/ui/scroll.js';
 import { lickTab } from '../src/ui/tab.js';
 
 describe.each(LICKS)('solo phrase: $title', lick => {
@@ -38,6 +39,20 @@ describe.each(LICKS)('solo phrase: $title', lick => {
     }
   });
 
+  it('scrolls with every note in it, and each note reaches the gold line on its own slot', () => {
+    const html = scrollHtml(lick, 1140, 520), { colW, line, shift } = scrollLayout(1140);
+    expect(html).not.toMatch(/NaN|undefined|—/);
+    const now = [...html.matchAll(/<g class="note" data-from="(\d+)" data-to="(\d+)"><rect class="hit" x="([\d.]+)"/g)];
+    expect(now.map(m => +m[1])).toEqual(lick.notes.map(n => n.at));
+    for (const [, from, , x] of now) expect(+x + shift(+from)).toBeCloseTo(line);
+    expect(colW).toBeGreaterThanOrEqual(46);
+  });
+
+  it('fits the page before Start, in at most four bars', () => {
+    expect([2, 4]).toContain(lick.bars);
+    expect(lick.hands.at(-1).low === lick.hands[0].low || lick.hands.at(-1).to < total).toBe(true); // time to move back
+  });
+
   it('is on the home screen with help', () => {
     expect(GROUPS.find(g => g.id === tool.group)).toMatchObject({ unit: 'phrase' });
     expect(stepOf(tool)).toBeTruthy();
@@ -45,6 +60,20 @@ describe.each(LICKS)('solo phrase: $title', lick => {
     expect(wordsFor(tool.id)).toHaveLength(8);
     expect(JSON.stringify([tool.title, tool.blurb, tool.tips, tool.controls({})])).not.toMatch(/—/);
   });
+});
+
+it('there are five, and each does what its text says', () => {
+  expect(LICKS.map(l => l.id)).toEqual(['same-fret', 'leave-a-gap', 'call-and-answer', 'skip-a-string', 'first-solo']);
+  const by = id => LICKS.find(l => l.id === id);
+  const skips = l => l.notes.filter((n, k) => k && Math.abs(n.s - l.notes[k - 1].s) === 2).length;
+  const bar = (l, b) => l.notes.filter(n => Math.floor(n.at / SLOTS) === b).map(n => [n.at % SLOTS, n.len, n.s, n.f]);
+  const lasts = l => mod(OPEN[l.notes.at(-1).s] + l.notes.at(-1).f);
+  expect(bar(by('leave-a-gap'), 0)[0][0]).toBe(2);
+  expect(bar(by('leave-a-gap'), 1)[0][0]).toBe(2);
+  expect(bar(by('call-and-answer'), 0)).toEqual(bar(by('call-and-answer'), 2));
+  expect(skips(by('skip-a-string'))).toBe(5);
+  expect(skips(by('first-solo'))).toBe(1);
+  for (const id of ['leave-a-gap', 'call-and-answer', 'skip-a-string', 'first-solo']) expect(lasts(by(id))).toBe(9);
 });
 
 it('the first phrase plays the same fret with two different fingers', () => {

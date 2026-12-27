@@ -6,7 +6,7 @@ Keep up with the owner's guitar lessons: add and adjust tools as his instructor 
 Current focus: warm-up exercises, pentatonic shapes, CAGED and chords, and soloing.
 
 ## In progress (at most 3)
-- Solo Lessons: the first phrase is live. Waiting for the owner to say if it helps. If so, add one at a time: starting on the ring finger in other places, leaving gaps, string skipping. He may bring a phrase from his instructor.
+- Solo Lessons: five phrases, scrolling while playing. Waiting for the owner to try them. His instructor has not checked the fingering yet, and may offer a phrase.
 
 ## Inbox
 Ideas only. Do not start any of these until the owner picks one.
@@ -19,11 +19,12 @@ Ideas only. Do not start any of these until the owner picks one.
 - A left-handed neck
 - Scale positions with three notes per string
 - Find any note from one you know, using octave shapes, with arrows between the matching notes (`arrows` in `src/ui/fretboard.js`). The put-away tools `neck-notes.js` and `intervals.js` cover part of it
-- A scrolling view, where notes move toward a line and are played as they reach it. For material where timing matters most; shapes stay on the neck and patterns stay as tab
+- The scrolling view from Solo Lessons (`src/ui/scroll.js`) on other screens where timing matters most. Shapes stay on the neck and patterns stay as tab
 
 ## Decisions
 Newest first.
 
+- **27 Dec 2026, Solo Lessons grew to five phrases and scrolls while playing.** He said the first one felt right. The whole phrase is on the page before Start, and slides to a gold line while playing, with no setting to choose. Each finger has its own color. Order: finger choice, gaps, repeating an idea, string skips, then all of it together.
 - **27 Dec 2026, Solo Lessons starts with one phrase.** He can play scales and drills but not turn them into solos. Finger choice only matters when the hand moves, so the first phrase plays the same fret with two different fingers. Phrases are our own, in a familiar slow rock style, never a copy or imitation of a real solo. Notes on the "&" are allowed here because the count is on screen.
 - **27 Dec 2026, made-up solos removed from Backing Tracks.** They did not work the way the owner hoped. The trouble is turning scales and drills into solos: fingers, timing and picking. Solo Lessons is for that. The old code is in git before this date.
 - **27 Dec 2026, "How it's built" on the Chords screen.** It adds a chord's notes one at a time up one string, then shows the shape. It counts frets and does not name the jumps "major 3rd" and "minor 3rd", because the jump from the 3 to the 5 is also a 3rd and two meanings would confuse. Idea from videos the owner found; the wording and design are our own.

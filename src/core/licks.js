@@ -1,5 +1,6 @@
 // The practice phrases for Solo Lessons. All of them are written for this app: never copy or
-// imitate a melody from a real song here (CLAUDE.md, Never). Each one teaches one thing.
+// imitate a melody from a real song here (CLAUDE.md, Never). Each one teaches one thing, and
+// they get harder in order. At most 4 bars, so the whole phrase fits on the page before Start.
 //
 // bars: how many bars of four beats. A bar has 8 slots, counted 1 & 2 & 3 & 4 &.
 // notes: { at, len, s, f, g }: the slot it starts on, how many slots it rings, the string
@@ -25,8 +26,101 @@ export const LICKS = [
     ],
     hands: [{ at: 0, to: 6, low: 5 }, { at: 8, to: 14, low: 7 }],
   },
+  {
+    id: 'leave-a-gap', title: 'Leave a Gap', blurb: 'Silence is part of the solo', bars: 2,
+    why: 'Both halves start on beat 2, not beat 1. Count the 1 out loud and wait for it. Your hand stays over frets 5 to 8 the whole time, so all you have to think about is when to play.',
+    notes: [
+      { at: 2, len: 1, s: 4, f: 5, g: 1 },
+      { at: 3, len: 1, s: 3, f: 7, g: 3 },
+      { at: 4, len: 2, s: 3, f: 5, g: 1 },
+      { at: 10, len: 1, s: 3, f: 7, g: 3 },
+      { at: 11, len: 1, s: 3, f: 5, g: 1 },
+      { at: 12, len: 3, s: 2, f: 7, g: 3 },
+    ],
+    hands: [{ at: 0, to: 16, low: 5 }],
+  },
+  {
+    id: 'call-and-answer', title: 'Call and Answer', blurb: 'The same start, two endings', bars: 4,
+    why: 'Bars 1 and 3 are the same. Bar 2 ends on D and sounds unfinished, like a question. Bar 4 ends on A, the home note, and sounds like the answer. Many solos are built this way.',
+    notes: [
+      { at: 0, len: 1, s: 2, f: 7, g: 3 },
+      { at: 1, len: 1, s: 3, f: 5, g: 1 },
+      { at: 2, len: 2, s: 3, f: 7, g: 3 },
+      { at: 4, len: 3, s: 4, f: 5, g: 1 },
+      { at: 8, len: 1, s: 4, f: 8, g: 4 },
+      { at: 9, len: 1, s: 4, f: 5, g: 1 },
+      { at: 10, len: 4, s: 3, f: 7, g: 3 },
+      { at: 16, len: 1, s: 2, f: 7, g: 3 },
+      { at: 17, len: 1, s: 3, f: 5, g: 1 },
+      { at: 18, len: 2, s: 3, f: 7, g: 3 },
+      { at: 20, len: 3, s: 4, f: 5, g: 1 },
+      { at: 24, len: 1, s: 3, f: 7, g: 3 },
+      { at: 25, len: 1, s: 3, f: 5, g: 1 },
+      { at: 26, len: 4, s: 2, f: 7, g: 3 },
+    ],
+    hands: [{ at: 0, to: 32, low: 5 }],
+  },
+  {
+    id: 'skip-a-string', title: 'Skip a String', blurb: 'Jump over one on purpose', bars: 4,
+    why: 'The pick jumps over a string five times, such as from the D string to the B string at the start. Look at the string you are going to, not the one you are on. The jumps are slow at first and quicker in bar 3.',
+    notes: [
+      { at: 0, len: 2, s: 2, f: 7, g: 3 },
+      { at: 2, len: 2, s: 4, f: 5, g: 1 },
+      { at: 4, len: 1, s: 3, f: 7, g: 3 },
+      { at: 5, len: 1, s: 3, f: 5, g: 1 },
+      { at: 6, len: 2, s: 2, f: 7, g: 3 },
+      { at: 8, len: 2, s: 3, f: 7, g: 3 },
+      { at: 10, len: 2, s: 5, f: 5, g: 1 },
+      { at: 12, len: 1, s: 4, f: 8, g: 4 },
+      { at: 13, len: 1, s: 4, f: 5, g: 1 },
+      { at: 14, len: 2, s: 3, f: 7, g: 3 },
+      { at: 16, len: 1, s: 2, f: 7, g: 3 },
+      { at: 17, len: 1, s: 4, f: 5, g: 1 },
+      { at: 18, len: 2, s: 4, f: 8, g: 4 },
+      { at: 20, len: 1, s: 3, f: 7, g: 3 },
+      { at: 21, len: 1, s: 5, f: 5, g: 1 },
+      { at: 22, len: 2, s: 5, f: 8, g: 4 },
+      { at: 24, len: 2, s: 5, f: 5, g: 1 },
+      { at: 26, len: 1, s: 3, f: 7, g: 3 },
+      { at: 27, len: 1, s: 3, f: 5, g: 1 },
+      { at: 28, len: 3, s: 2, f: 7, g: 3 },
+    ],
+    hands: [{ at: 0, to: 32, low: 5 }],
+  },
+  {
+    id: 'first-solo', title: 'Your First Solo', blurb: 'Everything so far, in four bars', bars: 4,
+    why: 'Fret 7 on the G string changes finger again, bar 2 waits for beat 2, and bar 3 skips a string on the way down. It climbs to its highest note in bar 3, then comes home to A.',
+    notes: [
+      { at: 0, len: 1, s: 3, f: 7, g: 3 },
+      { at: 1, len: 1, s: 3, f: 5, g: 1 },
+      { at: 2, len: 4, s: 2, f: 7, g: 3 },
+      { at: 10, len: 1, s: 3, f: 7, g: 1 },
+      { at: 11, len: 1, s: 3, f: 9, g: 3 },
+      { at: 12, len: 1, s: 4, f: 8, g: 2 },
+      { at: 13, len: 3, s: 4, f: 10, g: 4 },
+      { at: 16, len: 1, s: 5, f: 8, g: 2 },
+      { at: 17, len: 3, s: 5, f: 10, g: 4 },
+      { at: 20, len: 1, s: 5, f: 8, g: 2 },
+      { at: 21, len: 1, s: 3, f: 9, g: 3 },
+      { at: 24, len: 1, s: 4, f: 5, g: 1 },
+      { at: 25, len: 1, s: 3, f: 7, g: 3 },
+      { at: 26, len: 2, s: 3, f: 5, g: 1 },
+      { at: 28, len: 3, s: 2, f: 7, g: 3 },
+    ],
+    hands: [{ at: 0, to: 6, low: 5 }, { at: 8, to: 22, low: 7 }, { at: 24, to: 32, low: 5 }],
+  },
 ];
 
+// Gaps with nothing to play and no hand move: [first slot, slot after the last],
+// split at the bar line.
+export function rests(lick) {
+  const out = [];
+  for (let i = 0; i < lick.bars * SLOTS; i++) {
+    if (noteAt(lick, i) || moveAt(lick, i)) continue;
+    if (i % SLOTS && out.at(-1)?.[1] === i) out.at(-1)[1]++; else out.push([i, i + 1]);
+  }
+  return out;
+}
 export const stroke = slot => (slot % 2 ? 'up' : 'down');
 export const countName = slot => (slot % 2 ? '&' : String((slot % SLOTS) / 2 + 1));
 export const noteAt = (lick, slot) => lick.notes.find(n => slot >= n.at && slot < n.at + n.len) || null;

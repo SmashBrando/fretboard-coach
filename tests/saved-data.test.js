@@ -15,7 +15,8 @@ const TOOL_IDS = [
   'pent-2', 'pent-3', 'pent-4', 'pent-5', 'tuner', 'backing-tracks', 'chord-finder', 'metronome',
   'picking-triplets', 'chord-changes', 'power-chords', 'strumming', 'neck-notes', 'solo-targets',
   'tune-ode-to-joy', 'tune-twinkle', 'tune-amazing-grace', 'tune-saints', 'tune-happy-birthday',
-  'tune-oh-susanna', 'c-major-scale', 'a-major-scale', 'lick-same-fret',
+  'tune-oh-susanna', 'c-major-scale', 'a-major-scale', 'lick-same-fret', 'lick-leave-a-gap',
+  'lick-call-and-answer', 'lick-skip-a-string', 'lick-first-solo',
 ];
 const SHARED_IDS = ['caged', 'exercises', 'pent', 'scales'];
 

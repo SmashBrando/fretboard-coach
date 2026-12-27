@@ -252,6 +252,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
     root.querySelectorAll('#subs i').forEach((b, i) => b.classList.toggle('on', i === ev.sub));
     if (ev.countIn) {
       if (ev.sub === 0) $('nowBig').textContent = ev.beat + 1;
+      if (rt.onCount) rt.onCount(ev);
       return;
     }
     if (free) {
@@ -355,7 +356,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
   root.addEventListener('input', onInput);
   document.addEventListener('keydown', onKey);
   document.addEventListener('visibilitychange', onHide);
-  const ro = new ResizeObserver(() => rt.draw(neck, idx, live()));
+  const ro = new ResizeObserver(() => rt.draw(neck, idx, live() && !free));
   ro.observe(neck);
 
   drawPanel();
