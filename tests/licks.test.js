@@ -44,6 +44,17 @@ describe.each(PLAYED)('solo phrase: $title, shape $shape', ({ lick, shape }) => 
     }
   });
 
+  it('draws hammer-on, pull-off and slide lines behind the notes before Start', () => {
+    const row = svg => svg.split('aria-label')[1];
+    const plain = row(lickTab({ ...lick, notes: lick.notes.map(n => ({ ...n, how: undefined })) }, 0, 620, 400));
+    const svg = row(lickTab(lick, 0, 620, 400));
+    const marks = (s, re) => (s.match(re) || []).length;
+    const link = /<path d="M[\d.]+ [\d.]+Q[^L"]*" fill="none"/g;
+    expect(marks(plain, link)).toBe(0);
+    expect(marks(svg, link)).toBe(lick.notes.filter(n => n.how === 'h' || n.how === 'p').length);
+    for (const g of svg.match(/<g data-step.*?<\/g>/gs)) expect(marks(g, link)).toBe(0); // never inside a note, so never over one
+  });
+
   it('has techniques a hand can play', () => {
     for (const n of lick.notes) {
       if (n.how === 'b') expect([9, 0, 2, 4, 7]).toContain(mod(OPEN[n.s] + n.f + BEND));

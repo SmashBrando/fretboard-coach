@@ -138,15 +138,16 @@ export function lickTab(lick, slot, width, height) {
     for (let s = 0; s < 6; s++) o += `<line x1="${left}" y1="${y(s)}" x2="${x(z)}" y2="${y(s)}" stroke="${LINE}" stroke-width="1.5"/>${label(NAMES[5 - s], y(s))}`;
     for (let b = 0; b <= 2; b++) o += `<line x1="${x(a + b * SLOTS)}" y1="${y(5)}" x2="${x(a + b * SLOTS)}" y2="${y(0)}" stroke="${MUTED}" stroke-width="2"/>`;
     o += label('Finger', row(0)) + label('Pick', row(1)) + label('Count', row(2));
+    // The links go in first, so both of their notes sit on top of them.
+    for (const n of lick.notes) {
+      const p = linked(n) && noteBefore(lick, n);
+      if (p && p.at >= a && n.at < z) o += linkMark(n.how, x(p.at + 0.5), x(n.at + 0.5), y(n.s), noteR, FINGER_COLORS[n.g]);
+    }
     for (const n of lick.notes) {
       if (n.at < a || n.at >= z) continue;
       const cur = n === now, color = FINGER_COLORS[n.g], cx = x(n.at + 0.5), yy = y(n.s);
       o += `<g data-step="${n.at}"${cur ? ' class="cur"' : ''} style="cursor:pointer"><rect x="${x(n.at)}" y="${top - 10}" width="${n.len * colW}" height="${row(1) + rowH / 2 - top + 10}" fill="transparent"/>`;
       const bent = n.how === 'b';
-      if (linked(n)) { // the note before is drawn again on top, so the link starts behind it
-        const p = noteBefore(lick, n);
-        if (p.at >= a) o += linkMark(n.how, x(p.at + 0.5) + (n.how === 's' ? noteR : 0), cx, yy, noteR, color);
-      }
       if (bent) o += bendMark(cx, yy, noteR, x(n.at + n.len) - 8, sp * 0.6, color);
       o += noteMark(cx, yy, noteR, n.f, color, { tail: n.len > 1 && !bent ? x(n.at + n.len) - 8 : 0, full: cur });
       o += noteMark(cx, row(0), tight ? 11 : 14, n.g, color, { full: cur });
