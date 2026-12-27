@@ -6,7 +6,7 @@ Keep up with the owner's guitar lessons: add and adjust tools as his instructor 
 Current focus: warm-up exercises, pentatonic shapes, CAGED and chords, and soloing.
 
 ## In progress (at most 3)
-- Solo Lessons: ten phrases, five beginner and five with hammer-ons, pull-offs, slides and bends. Waiting for the owner to try them before they go live. His instructor has not checked the fingering yet, and may offer a phrase.
+- Solo Lessons: ten phrases, five beginner and five with hammer-ons, pull-offs, slides and bends. All live; he tried them and likes them. His instructor has not checked the fingering yet, and may offer a phrase.
 
 ## Inbox
 Ideas only. Do not start any of these until the owner picks one.
@@ -19,6 +19,8 @@ Ideas only. Do not start any of these until the owner picks one.
 - A left-handed neck
 - Scale positions with three notes per string
 - Find any note from one you know, using octave shapes, with arrows between the matching notes (`arrows` in `src/ui/fretboard.js`). The put-away tools `neck-notes.js` and `intervals.js` cover part of it
+- Solo Lessons in a second shape: shape 3, one string thicker at the same pitch, for lessons 1 to 8. Bends stay in shape 1. Shape 5 (an octave lower) is a later maybe. Brief sent, waiting for his OK
+- Solo Lessons 11 to 15: vibrato, bend and release, two notes at once, a longer solo across two shapes, and playing over a backing track
 - The scrolling view from Solo Lessons (`src/ui/scroll.js`) on other screens where timing matters most. Shapes stay on the neck and patterns stay as tab
 
 ## Decisions
