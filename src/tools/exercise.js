@@ -64,7 +64,7 @@ export function exerciseTool(ex) {
         length: steps.length,
         stepOn: 'tick',
         legend: asTab
-          ? [['ring', 'Play now'], [null, 'Numbers on the lines are frets'], ...(order ? [[null, 'Numbers above are the order']] : []), ...(shifts ? [[null, '* Shift your hand']] : [])]
+          ? [['ring', 'Play now'], [null, 'Numbers on the lines are frets'], ...(order ? [[null, 'Numbers above are the order']] : []), ...(shifts ? [[null, '* Shift your hand']] : []), ...(ex.footnote ? [[null, ex.footnote]] : [])]
           : order ? [['ring', 'Play now'], [COL.other, 'Coming up'], [null, 'Numbers are the order to play. + means more later']]
             : [['ring', 'Play now'], [COL.other, 'The rest of the exercise'], [null, 'Numbers are frets']],
         sound(i, ev) { if (s.sound) pluck(OPEN[steps[i].s] + steps[i].f, ev.time); },

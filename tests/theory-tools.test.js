@@ -537,6 +537,8 @@ describe('exercises', () => {
       const el = fakeEl();
       rt.draw(el, 0, false);
       expect(JSON.stringify(rt.legend)).not.toContain('order');
+      expect(rt.legend.at(-1)[1]).toBe(dir === 'up' ? 'Continue up to the 12th fret' : 'Continue down to the 1st fret');
+      expect(steps.at(-1).f).toBe(dir === 'up' ? 12 : 1); // where the footnote says it ends
       const plain = fakeEl();
       run(tool, { order: false }).rt.draw(plain, 0, false);
       expect(el.innerHTML).toBe(plain.innerHTML);
