@@ -39,10 +39,10 @@ describe.each(LICKS)('solo phrase: $title', lick => {
     }
   });
 
-  it('scrolls with every note in it, and each note reaches the gold line on its own slot', () => {
+  it('scrolls with every note in it, and each note reaches its string circle on its own slot', () => {
     const html = scrollHtml(lick, 1140, 520), { colW, line, shift } = scrollLayout(1140);
     expect(html).not.toMatch(/NaN|undefined|—/);
-    const now = [...html.matchAll(/<g class="note" data-from="(\d+)" data-to="(\d+)"><rect class="hit" x="([\d.]+)"/g)];
+    const now = [...html.matchAll(/<g class="note" data-from="(\d+)" data-to="(\d+)">.*?<circle cx="([\d.]+)"/g)];
     expect(now.map(m => +m[1])).toEqual(lick.notes.map(n => n.at));
     for (const [, from, , x] of now) expect(+x + shift(+from)).toBeCloseTo(line);
     expect(colW).toBeGreaterThanOrEqual(46);

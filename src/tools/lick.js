@@ -1,13 +1,14 @@
 // One practice phrase from Solo Lessons (core/licks.js): tab with the finger, the pick stroke
 // and the count under every note. Before Start the whole phrase is on the page (ui/tab.js).
-// While playing it scrolls to a gold line (ui/scroll.js).
+// While playing it scrolls (ui/scroll.js).
 
 import './lick.css';
 import { string } from '../core/audio.js';
 import { SLOTS, countName, moveAt, noteAt, stroke } from '../core/licks.js';
 import { OPEN, STR_NAME, STR_SHORT } from '../core/theory.js';
-import { scrollHtml, scrollLayout } from '../ui/scroll.js';
-import { FINGER_COLORS, lickTab } from '../ui/tab.js';
+import { handSvg } from '../ui/hand.js';
+import { playNow, scrollHtml, scrollLayout } from '../ui/scroll.js';
+import { FINGER_COLORS, fingerKey, lickTab } from '../ui/tab.js';
 
 const FINGER = ['', 'First finger', 'Middle finger', 'Ring finger', 'Little finger'];
 
@@ -25,10 +26,10 @@ export const lickTool = lick => ({
   ],
   tips: [
     'Tap the notes one at a time first and put the right finger on each. Do not worry about timing yet.',
-    'Press Start and the notes slide toward the gold line. Play each one as it touches the line. The color tells you the finger.',
+    'Press Start and the notes slide toward the string names. Play each one as it lands in its circle. The number is the fret. The color is the finger, and the hand lights it up.',
     'The click is on 1, 2, 3 and 4. An & is halfway between two clicks. Say the count out loud as you play.',
     'Pick down on a number and up on an &. Your hand keeps moving the same way all the time, even when it plays nothing.',
-    'A long note means let it ring. The phrase repeats until you stop. When it feels easy, turn Play the notes off and play it alone.',
+    'A tail after a note means let it ring. The phrase repeats until you stop. When it feels easy, turn Play the notes off and play it alone.',
   ],
   build(s) {
     const length = lick.bars * SLOTS;
@@ -42,16 +43,18 @@ export const lickTool = lick => ({
     };
     const glide = () => { if (!box) return; place(); frame = requestAnimationFrame(glide); };
     const at = (pos, bpm) => { from = pos; since = performance.now(); dur = 30000 / bpm; };
-    const mark = i => box.querySelectorAll('[data-from]').forEach(g => {
-      const a = +g.dataset.from, b = +g.dataset.to;
-      g.classList.toggle('on', i >= a && i < b);
-      g.classList.toggle('past', i >= b);
-    });
+    const mark = i => {
+      box.querySelectorAll('[data-from]').forEach(g => {
+        g.classList.toggle('on', i >= +g.dataset.from && i < +g.dataset.to);
+        g.classList.toggle('past', i >= +g.dataset.to);
+      });
+      playNow(box, lick, i);
+    };
     const still = () => { cancelAnimationFrame(frame); box = null; from = -2 * SLOTS; since = 0; };
     return {
       length,
       stepOn: 'tick',
-      legend: [['ring', 'Play now'], ...['First', 'Middle', 'Ring', 'Little'].map((t, k) => [FINGER_COLORS[k + 1], `${k + 1} ${t}`])],
+      legend: [[null, fingerKey()]],
       sound(i, ev) {
         const n = noteAt(lick, i);
         if (s.sound && n && n.at === i) string(OPEN[n.s] + n.f, ev.time, 0.4, Math.max(0.35, n.len * 30 / (ev.bpm || s.bpm)));
@@ -70,7 +73,7 @@ export const lickTool = lick => ({
           lay = scrollLayout(Math.max(400, w));
           glide();
         }
-        if (from >= 0) mark(i);
+        if (from >= 0) mark(i); else playNow(box, lick, -1);
       },
       onCount(ev) { at(ev.tick, ev.bpm); },
       onTick(ev) {
@@ -83,9 +86,9 @@ export const lickTool = lick => ({
       destroy: still,
       now(i) {
         const n = noteAt(lick, i), sub = `Bar ${Math.floor(i / SLOTS) + 1} of ${lick.bars}`;
-        if (n) return { big: `${STR_SHORT[n.s]} ${n.f}`, color: FINGER_COLORS[n.g], line: `${FINGER[n.g]}, ${STR_NAME[n.s]} string, fret ${n.f}`, sub: `${sub}. Pick ${stroke(n.at)}${n.len > 1 ? ' and let it ring' : ''}` };
+        if (n) return { big: `${STR_SHORT[n.s]} ${n.f}`, color: FINGER_COLORS[n.g], aside: handSvg(n.g), line: `${FINGER[n.g]}, ${STR_NAME[n.s]} string, fret ${n.f}`, sub: `${sub}. Pick ${stroke(n.at)}${n.len > 1 ? ' and let it ring' : ''}` };
         const m = moveAt(lick, i);
-        return { big: countName(i), line: m ? `Move your hand ${m.by > 0 ? 'up' : 'back'}: first finger over fret ${m.low}` : 'Play nothing here', sub };
+        return { big: countName(i), aside: handSvg(0), line: m ? `Move your hand ${m.by > 0 ? 'up' : 'back'}: first finger over fret ${m.low}` : 'Play nothing here', sub };
       },
     };
   },

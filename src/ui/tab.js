@@ -1,7 +1,7 @@
 // Guitar tab as SVG: six lines, the thinnest string on top. runTab draws an exercise, one
 // note per click. lickTab draws a phrase with long notes and gaps (Solo Lessons).
 
-import { SLOTS, countName, moveAt, noteAt, rests, stroke } from '../core/licks.js';
+import { SLOTS, countName, moveAt, noteAt, stroke } from '../core/licks.js';
 
 export const INK = '#f2ecdc', MUTED = '#9db3a8', LINE = '#47695e', ACCENT = '#f0b44c', PANEL = '#162a25', BG = '#0f1f1b';
 export const NAMES = ['e', 'B', 'G', 'D', 'A', 'E'];
@@ -77,6 +77,20 @@ export function runTab(steps, i, width, height, { group = 4, order = false, perR
 export const FINGER_COLORS = [null, '#74bbff', '#7fd8a4', '#ff9f8c', '#cbaaff'];
 export const ON_COLOR = '#14211d';
 
+export const moveText = (lick, slot) => { const { by } = moveAt(lick, slot); return `Move ${by > 0 ? 'up' : 'back'} ${Math.abs(by)} frets`; };
+
+// A note: a ring in its finger's color with a number inside, and a tail as long as it rings.
+// full: filled in, for the note to play now.
+export function noteMark(cx, cy, r, text, color, { tail = 0, full = false } = {}) {
+  const size = r * 1.18;
+  return (tail ? `<line x1="${cx}" y1="${cy}" x2="${tail}" y2="${cy}" stroke="${color}" stroke-width="4" stroke-linecap="round"/>` : '')
+    + `<circle cx="${cx}" cy="${cy}" r="${r - 1.5}" fill="${full ? color : BG}" stroke="${color}" stroke-width="3"/>`
+    + `<text x="${cx}" y="${cy + size * 0.355}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${full ? ON_COLOR : INK}">${text}</text>`;
+}
+
+// The key to the finger colors.
+export const fingerKey = () => `<span class="finger-key">${['First', 'Middle', 'Ring', 'Little'].map((name, k) => `<span><i style="background:${FINGER_COLORS[k + 1]}">${k + 1}</i>${name}</span>`).join('')}</span>`;
+
 // lick: see core/licks.js. slot: where the music is now. Two bars to a row, spaced by time: a
 // slot is half a click wide, so a long note takes more room. Under the strings are the finger,
 // the pick stroke and the count. Tapping a note goes to it. While playing, ui/scroll.js
@@ -87,9 +101,8 @@ export function lickTab(lick, slot, width, height) {
   const left = 58, colW = (W - left - 6) / PER;
   const rowH = tight ? 25 : 36, head = tight ? 38 : 40, foot = tight ? 10 : 14;
   const sp = Math.max(14, Math.min(42, (H / rows - head - foot - rowH * 3 - (tight ? 6 : 28)) / 5));
-  const fs = Math.min(30, sp * 0.95, colW * 0.72);
   const small = Math.max(13, Math.min(tight ? 16 : 20, colW * 0.36)); // "down" has to fit in one slot
-  const noteH = Math.min(fs * 1.16, sp * 1.05);
+  const noteR = Math.min(sp * 0.62, colW * 0.42, 20);
   const used = head + sp * 5 + foot + rowH * 3;
   const now = noteAt(lick, slot);
   const label = (t, yy) => `<text x="${left - 10}" y="${yy + 5}" text-anchor="end" font-size="14" font-weight="600" fill="${MUTED}">${t}</text>`;
@@ -100,35 +113,23 @@ export function lickTab(lick, slot, width, height) {
     const y = s => top + (5 - s) * sp;
     const x = at => left + (at - a) * colW;
     const row = k => y(0) + foot + rowH * (k + 0.5);
-    let words = ''; // go on top of the strings
-    const word = (t, cx, cy, on) => `<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="${Math.min(16, sp * 0.8)}" font-weight="700" fill="${on ? ACCENT : MUTED}" stroke="${BG}" stroke-width="6" paint-order="stroke">${t}</text>`;
+    // Everything about the hand goes above the strings: where it is, and when it moves.
+    const say = (s, cx, anchor, fill) => `<text x="${cx}" y="${top - Math.max(14, noteR + 9)}" text-anchor="${anchor}" font-size="${tight ? 15 : 16}" font-weight="700" fill="${fill}">${s}</text>`;
     lick.hands.forEach((h, k) => {
       const from = Math.max(a, h.at), to = Math.min(z, h.to);
-      if (from < to) {
-        o += `<rect x="${x(from)}" y="${top - 10}" width="${x(to) - x(from)}" height="${sp * 5 + 20}" rx="10" fill="${PANEL}"/>`;
-        words += `<text x="${x(from) + 4}" y="${top - Math.max(17, noteH / 2 + 8)}" font-size="${tight ? 15 : 16}" font-weight="700" fill="${slot >= from && slot < to ? ACCENT : INK}">Hand over frets ${h.low} to ${h.low + 3}</text>`;
-      }
+      if (from < to) o += say(`Frets ${h.low} to ${h.low + 3}`, x(from) + 4, 'start', slot >= from && slot < to ? INK : MUTED);
       const end = lick.hands[k + 1]?.at ?? lick.bars * SLOTS;
-      if (end > h.to && h.to >= a && h.to < z) {
-        const m = moveAt(lick, h.to);
-        ['Move', m.by > 0 ? 'up' : 'back', `${Math.abs(m.by)} frets`].forEach((t, j) => { words += word(t, (x(h.to) + x(end)) / 2, top + sp * (1.5 + j), slot >= h.to && slot < end); });
-      }
+      if (end > h.to && h.to >= a && h.to < z) o += say(moveText(lick, h.to), x(end) - 8, 'end', ACCENT);
     });
-    for (const [f, t] of rests(lick)) if (f < z && t > a) words += word('rest', (x(Math.max(f, a)) + x(Math.min(t, z))) / 2, top + sp * 2.5, slot >= f && slot < t);
     for (let s = 0; s < 6; s++) o += `<line x1="${left}" y1="${y(s)}" x2="${x(z)}" y2="${y(s)}" stroke="${LINE}" stroke-width="1.5"/>${label(NAMES[5 - s], y(s))}`;
     for (let b = 0; b <= 2; b++) o += `<line x1="${x(a + b * SLOTS)}" y1="${y(5)}" x2="${x(a + b * SLOTS)}" y2="${y(0)}" stroke="${MUTED}" stroke-width="2"/>`;
-    o += words + label('Finger', row(0)) + label('Pick', row(1)) + label('Count', row(2));
+    o += label('Finger', row(0)) + label('Pick', row(1)) + label('Count', row(2));
     for (const n of lick.notes) {
       if (n.at < a || n.at >= z) continue;
       const cur = n === now, color = FINGER_COLORS[n.g], cx = x(n.at + 0.5), yy = y(n.s);
-      const w = Math.max(fs * 1.25, String(n.f).length * fs * 0.6 + 8), h = noteH, rad = tight ? 11 : 14;
-      const ring = cur ? ` stroke="${ACCENT}" stroke-width="4"` : '';
       o += `<g data-step="${n.at}"${cur ? ' class="cur"' : ''} style="cursor:pointer"><rect x="${x(n.at)}" y="${top - 10}" width="${n.len * colW}" height="${row(1) + rowH / 2 - top + 10}" fill="transparent"/>`;
-      if (n.len > 1) o += `<line x1="${cx + w / 2}" y1="${yy}" x2="${x(n.at + n.len) - 6}" y2="${yy}" stroke="${color}" stroke-width="5" stroke-linecap="round" opacity="${cur ? 1 : 0.6}"/>`;
-      o += `<rect x="${cx - w / 2}" y="${yy - h / 2}" width="${w}" height="${h}" rx="${h * 0.3}" fill="${color}"${ring}/>`;
-      o += `<text x="${cx}" y="${yy + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${ON_COLOR}">${n.f}</text>`;
-      o += `<circle cx="${cx}" cy="${row(0)}" r="${rad}" fill="${color}"${ring}/>`;
-      o += `<text x="${cx}" y="${row(0) + 5.5}" text-anchor="middle" font-size="${tight ? 15 : 17}" font-weight="700" fill="${ON_COLOR}">${n.g}</text>`;
+      o += noteMark(cx, yy, noteR, n.f, color, { tail: n.len > 1 ? x(n.at + n.len) - 8 : 0, full: cur });
+      o += noteMark(cx, row(0), tight ? 11 : 14, n.g, color, { full: cur });
       o += `<text x="${cx}" y="${row(1) + 5}" text-anchor="middle" font-size="${small}" font-weight="600" fill="${cur ? ACCENT : INK}">${stroke(n.at)}</text></g>`;
     }
     for (let i = a; i < z; i++) {
