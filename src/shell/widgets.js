@@ -16,6 +16,7 @@ import { appSettings, setApp, setTool, toolSettings } from '../core/store.js';
 import metroMeta from '../tools/metronome.js';
 import tuner from '../tools/tuner.js';
 import { parse, seg, select, toast, toggle } from '../ui/dom.js';
+import { showTempo, tempoInput, typedTempo, watchTempo } from '../ui/tempo.js';
 
 const NAMES = { metronome: 'Metronome', tuner: 'Tuner' };
 const clamp = v => Math.max(30, Math.min(240, Math.round(v)));
@@ -50,8 +51,8 @@ function mBeats(on = -1) {
   if (el) el.innerHTML = Array.from({ length: ms.beats }, (_, b) => `<span class="${b === 0 ? 'first' : ''} ${b === on ? 'on' : ''}">${b + 1}</span>`).join('');
 }
 function mTempo() {
-  const b = mEl('.wm-bpm b');
-  if (b) { b.textContent = cur; mEl('.wm-range').value = cur; }
+  const b = mEl('.tempo-in');
+  if (b) { showTempo(b, cur); mEl('.wm-range').value = cur; }
   syncLaunchers();
 }
 function mStatus() {
@@ -146,7 +147,7 @@ const metronome = {
       <div class="wm-tempo">
         <button type="button" class="round" data-act="bpm" data-v="-5" aria-label="5 slower">&minus;5</button>
         <button type="button" class="round" data-act="bpm" data-v="-1" aria-label="1 slower">&minus;1</button>
-        <div class="wm-bpm"><b></b><span>BPM</span></div>
+        <div class="wm-bpm">${tempoInput()}<span>BPM</span></div>
         <button type="button" class="round" data-act="bpm" data-v="1" aria-label="1 faster">+1</button>
         <button type="button" class="round" data-act="bpm" data-v="5" aria-label="5 faster">+5</button>
       </div>
@@ -158,6 +159,7 @@ const metronome = {
       <p class="wm-status" role="status"></p>
       <details class="wm-more" ${moreOpen ? 'open' : ''}><summary>Options</summary><div class="wm-opts"></div></details>`;
     body.querySelector('.wm-more').addEventListener('toggle', e => { moreOpen = e.target.open; fit('metronome'); });
+    watchTempo(body.querySelector('.tempo-in'));
     mOptions();
     mBeats();
     mTempo();
@@ -169,7 +171,10 @@ const metronome = {
     else if (t.dataset.act === 'bpm') mSetBpm(cur + +t.dataset.v);
     else if (t.dataset.act === 'tap') mTap();
   },
-  change(t) { if (t.dataset.set) mChange(t.dataset.set, t.type === 'checkbox' ? t.checked : parse(t.value)); },
+  change(t) {
+    if (t.classList.contains('tempo-in')) return mSetBpm(typedTempo(t.value) ?? cur);
+    if (t.dataset.set) mChange(t.dataset.set, t.type === 'checkbox' ? t.checked : parse(t.value));
+  },
   input(t) { if (t.classList.contains('wm-range')) mSetBpm(+t.value); },
   unmount() { clearTimeout(tapReset); taps = []; }, // it keeps running with the panel closed
 };

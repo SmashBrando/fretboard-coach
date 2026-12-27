@@ -11,6 +11,7 @@
 //
 // The rules for tools are in .claude/rules/screens.md. scale-positions.js is a good one to copy.
 
+import { showTempo, tempoInput, typedTempo, watchTempo } from '../ui/tempo.js';
 import { ensureAudio } from '../core/audio.js';
 import { clock } from '../core/clock.js';
 import { appSettings, savedTool, setApp, setTool, toolSettings } from '../core/store.js';
@@ -90,7 +91,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
       <button type="button" class="ghost tap clickonly" data-act="click" title="Run the metronome and play along. The screen stays still.">Click only</button>
       <div class="tempo">
         <button type="button" class="round" data-act="bpm" data-v="-1" aria-label="Slower">&minus;</button>
-        <div class="bpm"><b id="bpm"></b><span id="bpmNote">BPM</span></div>
+        <div class="bpm">${tempoInput('id="bpm"')}<span id="bpmNote">BPM</span></div>
         <button type="button" class="round" data-act="bpm" data-v="1" aria-label="Faster">+</button>
       </div>
       <button type="button" class="ghost tap" popovertarget="clockPop">Options</button>
@@ -116,6 +117,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
   $('tips')?.addEventListener('toggle', e => { const first = e.target.querySelector('input[name=helptab]'); if (first && e.newState === 'open') first.checked = true; });
   const el = root.firstElementChild;
   const neck = $('neck');
+  if (timed) watchTempo($('bpm'));
 
   /* ---------- drawing ---------- */
 
@@ -167,7 +169,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
   }
 
   function drawTempo(bpm) {
-    $('bpm').textContent = bpm;
+    showTempo($('bpm'), bpm);
     $('bpmRange').value = bpm;
   }
 
@@ -256,7 +258,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
       return;
     }
     if (free) {
-      if (+$('bpm').textContent !== ev.bpm) { drawTempo(ev.bpm); drawStatus(); }
+      if (+$('bpm').value !== ev.bpm) { drawTempo(ev.bpm); drawStatus(); }
       return;
     }
     const first = mode === 'count';
@@ -264,7 +266,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
     const next = stepAt(ev);
     if (first || next !== idx || rt.everyTick) { idx = next; drawStep(); }
     if (rt.onTick) rt.onTick(ev);
-    if (+$('bpm').textContent !== ev.bpm) { drawTempo(ev.bpm); drawStatus(); }
+    if (+$('bpm').value !== ev.bpm) { drawTempo(ev.bpm); drawStatus(); }
   });
 
   function stop() {
@@ -325,6 +327,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
   const onChange = e => {
     const t = e.target;
     if (t.id === 'bpmRange') return;
+    if (t.id === 'bpm') return setBpm(typedTempo(t.value) ?? s.bpm);
     if (t.dataset.range) return change(t.dataset.range, +t.value);
     if (t.dataset.set) change(t.dataset.set, t.type === 'checkbox' ? t.checked : parse(t.value));
   };

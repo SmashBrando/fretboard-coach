@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { whatFor, wordsFor } from '../src/core/glossary.js';
-import { BEND, LICKS, SLOTS, linked, moveAt, noteAt, noteBefore, stroke } from '../src/core/licks.js';
-import { OPEN, mod } from '../src/core/theory.js';
+import { BEND, LICKS, SLOTS, handFrets, inShape, linked, moveAt, noteAt, noteBefore, stroke } from '../src/core/licks.js';
+import { OPEN, mod, pentShape } from '../src/core/theory.js';
 import { GROUPS, stepOf, toolById } from '../src/tools/index.js';
 import { scrollHtml, scrollLayout } from '../src/ui/scroll.js';
 import { lickTab } from '../src/ui/tab.js';
+import { typedTempo } from '../src/ui/tempo.js';
 
-describe.each(LICKS)('solo phrase: $title', lick => {
+const PLAYED = LICKS.flatMap(base => [1, ...(base.shape3 ? [3] : [])].map(shape => ({ title: base.title, shape, lick: inShape(base, shape) })));
+
+describe.each(PLAYED)('solo phrase: $title, shape $shape', ({ lick, shape }) => {
   const total = lick.bars * SLOTS;
   const tool = toolById(`lick-${lick.id}`);
 
@@ -21,14 +24,14 @@ describe.each(LICKS)('solo phrase: $title', lick => {
     for (const n of lick.notes) {
       const h = lick.hands.find(x => n.at >= x.at && n.at + n.len <= x.to);
       expect(h, `note at ${n.at}`).toBeTruthy();
-      expect(n.g).toBe(n.f - h.low + 1);
-      expect(n.g >= 1 && n.g <= 4).toBe(true);
+      expect(n.g).toBe(Math.min(4, n.f - h.low + 1));
+      expect(n.f >= h.low && n.f <= (h.high ?? h.low + 3)).toBe(true);
     }
     for (let i = 0; i < total; i++) if (moveAt(lick, i)) expect(noteAt(lick, i)).toBe(null);
   });
 
   it('draws every slot, and the words match the picture', () => {
-    const rt = tool.build({ ...tool.defaults }, {});
+    const rt = tool.build({ ...tool.defaults, shape }, {});
     expect(rt.length).toBe(total);
     for (let i = 0; i < total; i++) {
       const svg = lickTab(lick, i, 620, 400), now = rt.now(i), n = noteAt(lick, i);
@@ -75,7 +78,7 @@ describe.each(LICKS)('solo phrase: $title', lick => {
     expect(stepOf(tool)).toBeTruthy();
     expect(whatFor(tool.id)).not.toBe('');
     expect(wordsFor(tool.id)).toHaveLength(lick.notes.some(n => n.how) ? 9 : 8);
-    expect(JSON.stringify([tool.title, tool.blurb, tool.tips, tool.controls({})])).not.toMatch(/—/);
+    expect(JSON.stringify([tool.title, tool.blurb, tool.tips, tool.controls({ shape })])).not.toMatch(/—/);
   });
 });
 
@@ -105,4 +108,28 @@ it('the next five each add one technique, then use them all', () => {
 it('the first phrase plays the same fret with two different fingers', () => {
   const again = LICKS[0].notes.filter(n => n.s === 3 && n.f === 7);
   expect(again.map(n => n.g)).toEqual([3, 1]);
+});
+
+it('shape 3 is the same tune, inside the shape, and named by its own frets', () => {
+  const box = pentShape(9, 'min', 3).notes.concat(pentShape(9, 'min', 4).notes);
+  const moved = LICKS.filter(l => l.shape3);
+  expect(moved).toEqual(LICKS.slice(0, 8));
+  for (const l of moved) {
+    const m = inShape(l, 3);
+    const tune = x => x.notes.map(n => [n.at, n.len, n.how, OPEN[n.s] + n.f]);
+    expect(tune(m)).toEqual(tune(l));
+    for (const n of m.notes) expect(box.some(b => b.s === n.s && b.f === n.f), `${l.id} ${n.s}:${n.f}`).toBe(true);
+    const near = m.notes.map(n => n.f); // every fret the words name is one that is played, or a hand edge
+    for (const [, f] of m.why.matchAll(/fret (\d+)/gi)) expect(near).toContain(+f);
+  }
+  expect(handFrets(inShape(LICKS[3], 3).hands[0])).toBe('Frets 9 to 13');
+  expect(inShape(LICKS[8], 3)).toBe(LICKS[8]); // the bends stay where they are
+});
+
+it('the first phrase changes finger on one fret in shape 3 too', () => {
+  expect(inShape(LICKS[0], 3).notes.filter(n => n.s === 2 && n.f === 12).map(n => n.g)).toEqual([3, 1]);
+});
+
+it('a typed tempo has to be a number', () => {
+  expect(['120', ' 90 ', '', 'abc', '-5', '1.5'].map(typedTempo)).toEqual([120, 90, null, null, null, null]);
 });

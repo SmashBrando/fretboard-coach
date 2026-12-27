@@ -12,6 +12,17 @@
 // then bent up two frets' worth. A slide may carry the hand to its next place with no gap.
 // The pick goes down on a number and up on an "&", so it is worked out, not written.
 
+// high: the last fret the hand reaches, when the little finger stretches past its own.
+//
+// notes and hands are written for pentatonic shape 1. shape3 is the same phrase in shape 3:
+// every note one string thicker at the same pitch, so only the hands are written (and the
+// words, when they name a fret, string or finger). A phrase without it is only in shape 1:
+// the bends, because the thicker strings are hard to push. The fingers follow the ones on the
+// Pentatonic Shapes screen, except where no fret 9 is needed and the first finger can sit
+// at fret 10.
+
+import { OPEN } from './theory.js';
+
 export const SLOTS = 8;
 
 export const LICKS = [
@@ -28,6 +39,10 @@ export const LICKS = [
       { at: 12, len: 2, s: 4, f: 10, g: 4 },
     ],
     hands: [{ at: 0, to: 6, low: 5 }, { at: 8, to: 14, low: 7 }],
+    shape3: {
+      why: 'You play fret 12 on the D string twice. The first time use your ring finger, because the next note is lower, at fret 10. The second time use your first finger, because the next notes climb to fret 14.',
+      hands: [{ at: 0, to: 6, low: 10 }, { at: 8, to: 14, low: 12 }],
+    },
   },
   {
     id: 'leave-a-gap', title: 'Leave a Gap', blurb: 'Silence is part of the solo', bars: 2,
@@ -41,6 +56,10 @@ export const LICKS = [
       { at: 12, len: 3, s: 2, f: 7, g: 3 },
     ],
     hands: [{ at: 0, to: 16, low: 5 }],
+    shape3: {
+      why: 'Both halves start on beat 2, not beat 1. Count the 1 out loud and wait for it. Your hand stays over frets 9 to 12 the whole time, so all you have to think about is when to play.',
+      hands: [{ at: 0, to: 16, low: 9 }],
+    },
   },
   {
     id: 'call-and-answer', title: 'Call and Answer', blurb: 'The same start, two endings', bars: 4,
@@ -62,6 +81,9 @@ export const LICKS = [
       { at: 26, len: 4, s: 2, f: 7, g: 3 },
     ],
     hands: [{ at: 0, to: 32, low: 5 }],
+    shape3: {
+      hands: [{ at: 0, to: 32, low: 9 }],
+    },
   },
   {
     id: 'skip-a-string', title: 'Skip a String', blurb: 'Jump over one on purpose', bars: 4,
@@ -89,6 +111,10 @@ export const LICKS = [
       { at: 28, len: 3, s: 2, f: 7, g: 3 },
     ],
     hands: [{ at: 0, to: 32, low: 5 }],
+    shape3: {
+      why: 'The pick jumps over a string five times, such as from the A string to the G string at the start. Look at the string you are going to, not the one you are on. In bar 3 your little finger reaches one fret further, to fret 13.',
+      hands: [{ at: 0, to: 32, low: 9, high: 13 }],
+    },
   },
   {
     id: 'first-solo', title: 'Your First Solo', blurb: 'Everything so far, in four bars', bars: 4,
@@ -111,6 +137,10 @@ export const LICKS = [
       { at: 28, len: 3, s: 2, f: 7, g: 3 },
     ],
     hands: [{ at: 0, to: 6, low: 5 }, { at: 8, to: 22, low: 7 }, { at: 24, to: 32, low: 5 }],
+    shape3: {
+      why: 'Fret 12 on the D string changes finger again, bar 2 waits for beat 2, and bar 3 skips a string on the way down. It climbs to its highest note in bar 3, then comes home to A.',
+      hands: [{ at: 0, to: 6, low: 9 }, { at: 8, to: 22, low: 12 }, { at: 24, to: 32, low: 9 }],
+    },
   },
   // From here on, the techniques lead players use. Each has its own phrase, then all together.
   {
@@ -138,6 +168,10 @@ export const LICKS = [
       { at: 28, len: 3, s: 2, f: 7, g: 3 },
     ],
     hands: [{ at: 0, to: 32, low: 5 }],
+    shape3: {
+      why: 'Pick the first note, then bring your little finger down hard, right behind the fret. The second note sounds without the pick. Keep your middle finger pressed down the whole time.',
+      hands: [{ at: 0, to: 32, low: 9 }],
+    },
   },
   {
     id: 'pull-offs', title: 'Pull-Offs', blurb: 'The way back down', bars: 4,
@@ -164,6 +198,10 @@ export const LICKS = [
       { at: 28, len: 3, s: 2, f: 7, g: 3 },
     ],
     hands: [{ at: 0, to: 32, low: 5 }],
+    shape3: {
+      why: 'Before you pick fret 12, have your middle finger already down on fret 10. Then flick your little finger off, slightly toward the floor, so it plucks the string as it leaves.',
+      hands: [{ at: 0, to: 32, low: 9 }],
+    },
   },
   {
     id: 'slides', title: 'Slides', blurb: 'Let the slide move your hand', bars: 4,
@@ -188,6 +226,10 @@ export const LICKS = [
       { at: 28, len: 3, s: 2, f: 7, g: 3 },
     ],
     hands: [{ at: 0, to: 3, low: 5 }, { at: 3, to: 12, low: 7 }, { at: 12, to: 22, low: 5 }, { at: 22, to: 26, low: 7 }, { at: 26, to: 32, low: 5 }],
+    shape3: {
+      why: 'Here the hand moves with no gap at all, because the slide carries it. Pick fret 12 with your ring finger, keep pressing, and slide to fret 14. Your whole hand goes with it.',
+      hands: [{ at: 0, to: 3, low: 10 }, { at: 3, to: 12, low: 12 }, { at: 12, to: 22, low: 10 }, { at: 22, to: 26, low: 12 }, { at: 26, to: 32, low: 10 }],
+    },
   },
   {
     id: 'bends', title: 'Bends', blurb: 'Push the string up to the note', bars: 4,
@@ -237,6 +279,18 @@ export const LICKS = [
     hands: [{ at: 0, to: 19, low: 5 }, { at: 19, to: 24, low: 7 }, { at: 24, to: 32, low: 5 }],
   },
 ];
+
+// The phrase as it is played in a shape, 1 or 3. Anything else is shape 1.
+export function inShape(lick, shape) {
+  if (+shape !== 3 || !lick.shape3) return lick;
+  const { hands, why = lick.why } = lick.shape3;
+  const notes = lick.notes.map(n => {
+    const s = n.s - 1, f = n.f + OPEN[n.s] - OPEN[s], { low } = hands.find(h => n.at >= h.at && n.at < h.to);
+    return { ...n, s, f, g: Math.min(4, f - low + 1) };
+  });
+  return { ...lick, why, notes, hands };
+}
+export const handFrets = h => `Frets ${h.low} to ${h.high ?? h.low + 3}`;
 
 // Gaps with nothing to play and no hand move: [first slot, slot after the last],
 // split at the bar line.

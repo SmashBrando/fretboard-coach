@@ -4,7 +4,7 @@
 
 import './lick.css';
 import { string } from '../core/audio.js';
-import { BEND, SLOTS, countName, linked, moveAt, noteAt, noteBefore, stroke } from '../core/licks.js';
+import { BEND, SLOTS, countName, inShape, linked, moveAt, noteAt, noteBefore, stroke } from '../core/licks.js';
 import { OPEN, STR_NAME, STR_SHORT } from '../core/theory.js';
 import { handSvg } from '../ui/hand.js';
 import { playNow, scrollHtml, scrollLayout } from '../ui/scroll.js';
@@ -19,29 +19,32 @@ const HOW = {
 };
 const FINGER = ['', 'First finger', 'Middle finger', 'Ring finger', 'Little finger'];
 
-export const lickTool = lick => ({
-  id: `lick-${lick.id}`,
+export const lickTool = base => ({
+  id: `lick-${base.id}`,
   group: 'Solo Lessons',
-  title: lick.title,
-  blurb: lick.blurb,
-  defaults: { bpm: 50, sound: true },
+  title: base.title,
+  blurb: base.blurb,
+  // The shape picked in one phrase is still picked in the next.
+  ...(base.shape3 ? { shared: { id: 'solo-lessons', keys: ['shape'] } } : {}),
+  defaults: { bpm: 50, sound: true, shape: 1 },
   subdiv: () => 2, // real notes fall between the clicks here, on the "&"
-  controls: () => [
+  controls: s => [
+    ...(base.shape3 ? [{ key: 'shape', label: 'Where to play it', type: 'seg', options: [[1, 'Shape 1'], [3, 'Shape 3']] }] : []),
     { key: 'sound', label: 'Play the notes', type: 'toggle' },
-    { type: 'note', text: lick.why },
+    { type: 'note', text: inShape(base, s.shape).why },
     { type: 'note', text: 'Learn the fingers first, with no click. Then start slow, around 40 to 50.' },
   ],
   tips: [
     'Tap the notes one at a time first and put the right finger on each. Do not worry about timing yet.',
     'Press Start and the notes slide toward the string names. Play each one as it lands in its circle. The number is the fret. The color is the finger, and the hand lights it up.',
     'The click is on 1, 2, 3 and 4. An & is halfway between two clicks. Say the count out loud as you play.',
-    lick.notes.some(linked)
+    base.notes.some(linked)
       ? 'Pick down on a number and up on an &. Where the Pick row has a gold sign, your fretting hand makes the note and the pick does nothing.'
       : 'Pick down on a number and up on an &. Your hand keeps moving the same way all the time, even when it plays nothing.',
     'A tail after a note means let it ring. The phrase repeats until you stop. When it feels easy, turn Play the notes off and play it alone.',
   ],
   build(s) {
-    const length = lick.bars * SLOTS;
+    const lick = inShape(base, s.shape), length = lick.bars * SLOTS;
     // The scroll. The clock says where the music is on every tick; between ticks the picture
     // glides on from there at the same speed. It never keeps time of its own.
     let box = null, moving = null, lay = null, frame = 0;

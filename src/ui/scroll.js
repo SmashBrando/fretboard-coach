@@ -5,7 +5,7 @@
 // scrollHtml builds the picture once. The tool then only slides the moving layer, and
 // playNow fills the circle of the string being played.
 
-import { SLOTS, countName, linked, noteAt, noteBefore, pickLabel, rests } from '../core/licks.js';
+import { SLOTS, countName, handFrets, linked, noteAt, noteBefore, pickLabel, rests } from '../core/licks.js';
 import { ACCENT, BG, FINGER_COLORS, INK, LINE, MUTED, NAMES, ON_COLOR, bendMark, linkMark, moveText, noteMark } from './tab.js';
 
 const LEFT = 62;   // room for the row names
@@ -81,6 +81,6 @@ export function playNow(box, lick, i) {
   });
   const hand = lick.hands.find(h => i < h.to) || lick.hands[0];
   const where = box.querySelector('.where');
-  where.textContent = `Frets ${hand.low} to ${hand.low + 3}`;
+  where.textContent = handFrets(hand);
   where.setAttribute('fill', i < hand.at || i >= lick.hands.at(-1).to ? ACCENT : INK);
 }

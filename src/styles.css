@@ -124,7 +124,10 @@ select { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px sol
 .tempo { display: flex; align-items: center; gap: 10px; }
 .round { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--panel2); font-size: 26px; line-height: 1; }
 .bpm { text-align: center; min-width: 78px; }
-.bpm b { display: block; font: 700 40px/1 var(--display); font-variant-numeric: tabular-nums; }
+.bpm b, .bpm .tempo-in { display: block; font: 700 40px/1 var(--display); font-variant-numeric: tabular-nums; }
+/* The tempo can be typed: the thin line under it says so. */
+.tempo-in { display: block; width: 88px; height: 44px; margin: 0 auto 3px; padding: 0; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; background: none; color: inherit; text-align: center; cursor: text; }
+.tempo-in:focus { outline: none; border-bottom-color: var(--accent); }
 .bpm span { font-size: 13px; color: var(--muted); font-weight: 600; }
 .bpm span.warn { color: var(--accent); }
 .transport input[type=range] { flex: 1; min-width: 80px; height: 44px; accent-color: var(--accent); }
@@ -211,7 +214,7 @@ dd { margin: 0; font-size: 16px; line-height: 1.4; color: var(--ink); }
 .stage[data-mode="live"] .round,
 .stage[data-mode="live"] .tap,
 .stage[data-mode="live"] .clickonly,
-.stage[data-mode="live"] .transport input { display: none; }
+.stage[data-mode="live"] .transport input[type=range] { display: none; }
 .stage[data-mode="live"] { cursor: pointer; }
 .stage[data-mode="live"] .play { grid-column: 1 / -1; padding: var(--pad-t) var(--pad-r) 8px var(--pad); gap: 12px; }
 .stage[data-mode="live"] .now { min-height: clamp(110px, 19dvh, 190px); gap: 32px; }
@@ -223,7 +226,10 @@ dd { margin: 0; font-size: 16px; line-height: 1.4; color: var(--ink); }
 .stage[data-mode="live"] .strip i, .stage[data-mode="live"] .strip em { font-size: 16px; }
 .stage[data-mode="live"] .transport { justify-content: space-between; }
 .stage[data-mode="live"] .bpm { display: flex; align-items: baseline; gap: 8px; }
-.stage[data-mode="live"] .bpm b { font-size: 56px; }
+.stage[data-mode="live"] .bpm b, .stage[data-mode="live"] .bpm .tempo-in { font-size: 56px; }
+/* While playing it is only a number, and a tap on it stops like a tap anywhere else. */
+.stage[data-mode="live"] .bpm .tempo-in { width: 116px; height: 56px; margin: 0; border: 0; text-align: left; pointer-events: none; }
+.stage[data-mode="live"] .bpm .tempo-in[data-digits="2"] { width: 76px; }
 .stage[data-mode="live"] .bpm span { font-size: 18px; }
 .stage[data-mode="live"] .beats { gap: 22px; }
 .stage[data-mode="live"] .beats i { width: 38px; height: 38px; }

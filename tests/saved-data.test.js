@@ -19,7 +19,7 @@ const TOOL_IDS = [
   'lick-call-and-answer', 'lick-skip-a-string', 'lick-first-solo',
   'lick-hammer-ons', 'lick-pull-offs', 'lick-slides', 'lick-bends', 'lick-second-solo',
 ];
-const SHARED_IDS = ['caged', 'exercises', 'pent', 'scales'];
+const SHARED_IDS = ['caged', 'exercises', 'pent', 'scales', 'solo-lessons'];
 
 const srcFiles = readdirSync(new URL('../src/', import.meta.url), { recursive: true })
   .filter(f => f.endsWith('.js'))

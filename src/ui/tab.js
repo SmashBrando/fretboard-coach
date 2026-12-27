@@ -1,7 +1,7 @@
 // Guitar tab as SVG: six lines, the thinnest string on top. runTab draws an exercise, one
 // note per click. lickTab draws a phrase with long notes and gaps (Solo Lessons).
 
-import { SLOTS, TECHNIQUES, countName, linked, moveAt, noteAt, noteBefore, pickLabel } from '../core/licks.js';
+import { SLOTS, TECHNIQUES, countName, handFrets, linked, moveAt, noteAt, noteBefore, pickLabel } from '../core/licks.js';
 
 export const INK = '#f2ecdc', MUTED = '#9db3a8', LINE = '#47695e', ACCENT = '#f0b44c', PANEL = '#162a25', BG = '#0f1f1b';
 export const NAMES = ['e', 'B', 'G', 'D', 'A', 'E'];
@@ -77,7 +77,7 @@ export function runTab(steps, i, width, height, { group = 4, order = false, perR
 export const FINGER_COLORS = [null, '#74bbff', '#7fd8a4', '#ff9f8c', '#cbaaff'];
 export const ON_COLOR = '#14211d';
 
-export const moveText = (lick, slot) => { const { by } = moveAt(lick, slot); return `Move ${by > 0 ? 'up' : 'back'} ${Math.abs(by)} frets`; };
+export const moveText = (lick, slot) => { const { by } = moveAt(lick, slot); return `Move ${by > 0 ? 'up' : 'back'} ${Math.abs(by)} ${Math.abs(by) === 1 ? 'fret' : 'frets'}`; };
 
 // A note: a ring in its finger's color with a number inside, and a tail as long as it rings.
 // full: filled in, for the note to play now.
@@ -133,7 +133,7 @@ export function lickTab(lick, slot, width, height) {
     const say = (s, cx, anchor, fill) => `<text x="${cx}" y="${top - Math.max(14, noteR + 9)}" text-anchor="${anchor}" font-size="${tight ? 15 : 16}" font-weight="700" fill="${fill}">${s}</text>`;
     lick.hands.forEach((h, k) => {
       const from = Math.max(a, h.at), to = Math.min(z, h.to);
-      if (from < to) o += say(`Frets ${h.low} to ${h.low + 3}`, x(from) + 4, 'start', slot >= from && slot < to ? INK : MUTED);
+      if (from < to) o += say(handFrets(h), x(from) + 4, 'start', slot >= from && slot < to ? INK : MUTED);
       const end = lick.hands[k + 1]?.at ?? lick.bars * SLOTS;
       if (end > h.to && h.to >= a && h.to < z) o += say(moveText(lick, h.to), x(end) - 8, 'end', ACCENT);
     });

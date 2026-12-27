@@ -6,7 +6,7 @@ Keep up with the owner's guitar lessons: add and adjust tools as his instructor 
 Current focus: warm-up exercises, pentatonic shapes, CAGED and chords, and soloing.
 
 ## In progress (at most 3)
-- Solo Lessons: ten phrases, five beginner and five with hammer-ons, pull-offs, slides and bends. All live; he tried them and likes them. His instructor has not checked the fingering yet, and may offer a phrase.
+- Solo Lessons: ten phrases, five beginner and five with hammer-ons, pull-offs, slides and bends. All live; he tried them and likes them. Lessons 1 to 8 now come in two shapes, for him to try. His instructor has not checked the fingering yet, and may offer a phrase.
 
 ## Inbox
 Ideas only. Do not start any of these until the owner picks one.
@@ -19,13 +19,15 @@ Ideas only. Do not start any of these until the owner picks one.
 - A left-handed neck
 - Scale positions with three notes per string
 - Find any note from one you know, using octave shapes, with arrows between the matching notes (`arrows` in `src/ui/fretboard.js`). The put-away tools `neck-notes.js` and `intervals.js` cover part of it
-- Solo Lessons in a second shape: shape 3, one string thicker at the same pitch, for lessons 1 to 8. Bends stay in shape 1. Shape 5 (an octave lower) is a later maybe. Brief sent, waiting for his OK
+- Solo Lessons in shape 5 (an octave lower), if two shapes turn out not to be enough
 - Solo Lessons 11 to 15: vibrato, bend and release, two notes at once, a longer solo across two shapes, and playing over a backing track
 - The scrolling view from Solo Lessons (`src/ui/scroll.js`) on other screens where timing matters most. Shapes stay on the neck and patterns stay as tab
 
 ## Decisions
 Newest first.
 
+- **27 Dec 2026, Solo Lessons 1 to 8 can be played in shape 1 or shape 3.** One switch, shared by all eight. Shape 3 is the same tune one string thicker. Its fingers follow the Pentatonic Shapes screen (hand over frets 9 to 12), except in lessons 1 and 8, where no fret 9 is needed and the first finger sits at fret 10. Lessons 9 and 10 stay in shape 1 because the bends would land on thicker strings. He is happy to have things to work on slightly ahead of his lessons, and will adjust as he goes.
+- **27 Dec 2026, the tempo number can be typed**, in the metronome and on every timed screen, for big jumps such as 60 to 120.
 - **27 Dec 2026, Solo Lessons 6 to 10 teach techniques.** The owner asked for hammer-ons, pull-offs, bends and so on. One technique each, then all together, in the same places on the neck as 1 to 5 so only the technique is new. The only bend is fret 7 on the G string, because its target can be checked against fret 5 on the B string. Vibrato is left out for now.
 - **27 Dec 2026, Solo Lessons grew to five phrases and scrolls while playing.** He said the first one felt right. The whole phrase is on the page before Start, and scrolls while playing, with no setting to choose. Each finger has its own color, and a drawn hand lights up the finger to use. The look follows what he likes in the Gibson app: ringed circles on bare strings, words above the strings, and no boxes behind anything. Order: finger choice, gaps, repeating an idea, string skips, then all of it together.
 - **27 Dec 2026, Solo Lessons starts with one phrase.** He can play scales and drills but not turn them into solos. Finger choice only matters when the hand moves, so the first phrase plays the same fret with two different fingers. Phrases are our own, in a familiar slow rock style, never a copy or imitation of a real solo. Notes on the "&" are allowed here because the count is on screen.
