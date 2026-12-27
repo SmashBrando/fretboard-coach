@@ -2,7 +2,7 @@
 //
 // To add a tool: write a file in this folder that exports a tool object
 // (see .claude/rules/screens.md, "Adding a tool") and add it to `tools` below.
-// Keep each area to 4 steps or fewer. Exercises and Pentatonic Shapes are the exceptions: lists, not steps.
+// Keep each area to 4 steps or fewer. Exercises, Pentatonic Shapes and Solo Lessons are the exceptions: lists, not steps.
 
 import { data } from '../core/store.js';
 import { songTool } from './song-tool.js';
@@ -14,6 +14,7 @@ import chordFinder from './chord-finder.js';
 import chordProgressions from './chord-progressions.js';
 import { exerciseTool } from './exercise.js';
 import keysChords from './keys-chords.js';
+import { lickTool } from './lick.js';
 import metronome from './metronome.js';
 import neckNotes from './neck-notes.js';
 import { pentTools } from './pentatonic.js';
@@ -27,6 +28,7 @@ import soloTargets from './solo-targets.js';
 import strumming from './strumming.js';
 import tuner from './tuner.js';
 import { EXERCISES } from '../core/exercises.js';
+import { LICKS } from '../core/licks.js';
 import { TUNES } from '../core/tunes.js';
 import { tuneTool } from './tune.js';
 
@@ -41,6 +43,8 @@ export const GROUPS = [
   { id: 'Exercises', unit: 'exercise' },
   // The five pentatonic boxes, one tool each. Also a list: any shape can be opened on its own.
   { id: 'Pentatonic Shapes', unit: 'shape' },
+  // Short phrases that lead from drills to solos. Added one at a time as each proves useful.
+  { id: 'Solo Lessons', unit: 'phrase' },
 ];
 
 // The order here is the step order inside each area.
@@ -55,6 +59,8 @@ export const tools = [
   ...EXERCISES.map(exerciseTool),
   // Pentatonic shapes 1 to 5
   ...pentTools,
+  // Solo lessons (core/licks.js)
+  ...LICKS.map(lickTool),
 ];
 
 // Put away at the owner's request (December 2026) to keep the home screen to what he

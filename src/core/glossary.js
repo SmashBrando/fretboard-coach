@@ -80,7 +80,7 @@ export const TERMS = [
   { id: 'bpm', term: 'BPM and tempo', area: 5, text: 'Tempo is how fast the music goes. It is measured in beats per minute. 60 BPM is one click a second.' },
   { id: 'metronome', term: 'Metronome', area: 5, text: 'A steady click at a set tempo. Practising with one is the quickest way to learn to play in time.' },
   { id: 'timesig', term: 'Time signature', area: 5, text: 'How many beats are in a bar. 4/4 is four beats and is by far the most common. 3/4 is three, like a waltz.' },
-  { id: 'perclick', term: 'Between the clicks', area: 5, text: 'Drills here are always one note on every click. Strumming and some songs also have notes halfway between two clicks, counted "1 and 2 and".' },
+  { id: 'perclick', term: 'Between the clicks', area: 5, text: 'Drills here are always one note on every click. Strumming, solo phrases and some songs also have notes halfway between two clicks, counted "1 and 2 and".' },
   { id: 'notelength', term: 'Quarter and eighth notes', area: 5, text: 'In 4/4 a quarter note lasts one beat, an eighth note half a beat (two per click) and a sixteenth a quarter of a beat (four per click).' },
   { id: 'triplet', term: 'Triplet', area: 5, text: 'Three even notes in the space of one beat. Count "1 and a, 2 and a". Shuffle and blues rhythms are built on it.' },
   { id: 'rest', term: 'Rest', area: 5, text: 'A beat where you play nothing. The silence is part of the rhythm, so keep counting through it.' },
@@ -127,6 +127,7 @@ export const WHAT = {
   'solo-targets': 'A backing track: chords in any key, strummed in time, for you to improvise over with a scale. The ringed notes belong to the chord playing now, so they are the safe ones to land on.',
   tune: 'A well-known melody in the key of C, one note at a time, with its chords underneath. It puts the C major scale to work as real music.',
   'pentatonic-shapes': 'One of the five pentatonic shapes, up and down in time. Together the five cover the whole neck, so knowing them means you can solo anywhere.',
+  'solo-lessons': 'A short phrase written for this app, the step between drills and real solos. It has long notes, quick notes and gaps, and shows which finger and which pick stroke to use.',
   tuner: 'Get each string to the right note before you play.',
 };
 
@@ -153,11 +154,12 @@ const WORDS = {
   'neck-notes': ['fret', 'strings', 'sharp', 'octave'],
   'solo-targets': ['target', 'scale', 'pentatonic', 'progression', 'roman', 'position'],
   'pentatonic-shapes': ['pentatonic', 'shape', 'root', 'position', 'majmin', 'relminor', 'fingers', 'bpm', 'clean'],
+  'solo-lessons': ['tab', 'position', 'fingers', 'pentatonic', 'picking', 'perclick', 'rest', 'bpm'],
   tuner: ['strings', 'sharp'],
   song: ['tab', 'bar', 'bpm', 'clean'],
   tune: ['key', 'majorscale', 'chord', 'bar', 'beat', 'perclick', 'bpm', 'clean'],
 };
 
-const family = id => (id && id.startsWith('song:') ? 'song' : id && id.startsWith('tune-') ? 'tune' : id && id.startsWith('ex-') ? 'exercise' : id && id.startsWith('pent-') ? 'pentatonic-shapes' : id);
+const family = id => (id && id.startsWith('song:') ? 'song' : id && id.startsWith('tune-') ? 'tune' : id && id.startsWith('ex-') ? 'exercise' : id && id.startsWith('pent-') ? 'pentatonic-shapes' : id && id.startsWith('lick-') ? 'solo-lessons' : id);
 export const whatFor = id => WHAT[family(id)] || '';
 export const wordsFor = id => (WORDS[family(id)] || []).map(w => TERMS.find(t => t.id === w)).filter(Boolean);

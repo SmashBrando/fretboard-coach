@@ -21,11 +21,11 @@ The app sits on an iPad in landscape in front of someone holding a guitar. A lap
 
 ## Playing
 - After Start, nothing needs a tap until Stop.
-- One note per click, always, and never a setting. To go faster, raise the tempo. `subdiv` above 1 is only for material with real notes between clicks, such as strumming.
+- One note per click, always, and never a setting. To go faster, raise the tempo. `subdiv` above 1 is only for material with real notes between clicks, such as strumming and the Solo Lessons phrases, where the count (1 & 2 &) is shown under the notes.
 - The instructor wants a metronome running whenever possible. Timed tools have the clock and "Click only"; every other screen has the floating metronome.
 
 ## Content
-- Do not add a tool to the home screen unless he asks. Areas hold at most four steps. Exercises and Pentatonic Shapes are lists, not steps, so they may hold more.
+- Do not add a tool to the home screen unless he asks. Areas hold at most four steps. Exercises, Pentatonic Shapes and Solo Lessons are lists, not steps, so they may hold more.
 - Dots show intervals (R, 3, 5) by default. Anything that draws a chord or scale position also offers Fingers, with `FINGER_KEY` in the legend.
 - A dropdown opens on its first option, so put the best starting choice first.
 - Define any new term once in `src/core/glossary.js`. The help popup must not scroll: at most 9 terms and about 5 tips per tool.
@@ -36,5 +36,6 @@ The app sits on an iPad in landscape in front of someone holding a guitar. A lap
 - Add its `WHAT` and `WORDS` entries in the glossary, and its id to `tests/saved-data.test.js`.
 - `draw` runs again on every resize, so keep it cheap and keep no state in the page. Clear timers in `destroy`.
 - To add an exercise, add an entry to `EXERCISES` in `src/core/exercises.js`. `tabOnly` means tab with no neck view.
+- To add a solo phrase, add an entry to `LICKS` in `src/core/licks.js`. It must be written for this app and teach one thing.
 - Use the color variables in `src/styles.css`, with tool CSS in a file beside the tool. Fonts are bundled: no web requests.
 - Escape anything typed by the user or read from a file, with `esc` in `src/ui/dom.js`.

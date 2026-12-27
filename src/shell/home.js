@@ -31,7 +31,7 @@ export function home(root) {
       <a class="navlink" href="#/terms">Terms</a>
     </header>
     <div class="cards">
-      ${GROUPS.map(g => card(g.id, areaHref(g.id), `${stepsOf(g.id).length} ${g.unit || 'step'}s`)).join('')}
+      ${GROUPS.map(g => card(g.id, areaHref(g.id), `${stepsOf(g.id).length} ${g.unit || 'step'}${stepsOf(g.id).length === 1 ? '' : 's'}`)).join('')}
       ${EXTRAS.map(e => card(...e)).join('')}
     </div>
   </div>`;
