@@ -3,7 +3,7 @@
 // While playing it scrolls (ui/scroll.js).
 
 import './lick.css';
-import { string } from '../core/audio.js';
+import { lead, loadLead, warmLead } from '../core/lead-guitar.js';
 import { BEND, SLOTS, inPart, inShape, linked, noteAt, noteBefore, together } from '../core/licks.js';
 import { OPEN } from '../core/theory.js';
 import { handSvg } from '../ui/hand.js';
@@ -55,6 +55,7 @@ export const lickTool = base => ({
       playNow(box, lick, i);
     };
     const still = () => { cancelAnimationFrame(frame); box = null; from = -2 * SLOTS; since = 0; };
+    if (s.sound) loadLead();
     return {
       length,
       stepOn: 'tick',
@@ -66,10 +67,10 @@ export const lickTool = base => ({
         // A slide starts on the fret it came from. A bend starts plain and is up by the next &.
         const glide = n.how === 's' ? { from: noteBefore(lick, n).f - n.f, to: 0, start: 0, end: Math.min(0.12, slot / 2) }
           : n.how === 'b' || n.how === 'r' ? { from: 0, to: BEND, start: 0.08, end: Math.max(0.2, Math.min(0.5, slot * 0.8)) } : null;
-        // A release starts two slots in. The string has nearly faded by 1.6 seconds, so no later.
-        if (n.how === 'r') { const start = Math.min(1.6, slot * 2); glide.back = { start, end: start + Math.min(0.4, slot * 0.9) }; }
+        // A release starts two slots in. The recorded note lasts about 3 seconds, so never late in it.
+        if (n.how === 'r') { const start = Math.min(2.4, slot * 2); glide.back = { start, end: start + Math.min(0.4, slot * 0.9) }; }
         const wobble = n.how === 'v' ? { start: Math.min(0.35, slot), depth: 0.4 } : null;
-        together(n).forEach(x => string(OPEN[x.s] + x.f, ev.time, n.and ? 0.28 : linked(n) ? 0.3 : 0.4, seconds, glide, wobble));
+        together(n).forEach(x => lead(OPEN[x.s] + x.f, ev.time, seconds, { glide, wobble, soft: linked(n) }));
       },
       draw(el, i, live) {
         const w = el.clientWidth || 800, h = el.clientHeight || 400, size = `${w}x${h}`;
@@ -87,7 +88,7 @@ export const lickTool = base => ({
         }
         if (from >= 0) mark(i); else playNow(box, lick, -1);
       },
-      onCount(ev) { at(ev.tick, ev.bpm); },
+      onCount(ev) { if (s.sound) warmLead(); at(ev.tick, ev.bpm); },
       onTick(ev) {
         at(ev.tick % length, ev.bpm);
         if (!box) return;

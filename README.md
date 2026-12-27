@@ -30,4 +30,5 @@ The code is licensed under the GNU General Public License, version 3 (`LICENSE`)
 - Many of the warm-up exercises come from the owner's guitar instructor and are included with permission.
 - The backing tracks are by Tim Thurau, [TGuitar](https://tguitar.bandcamp.com). They stream from Bandcamp, are not part of this repository and are not covered by its license. The chord names shown with them come from his track descriptions.
 - The Bravura music font and the Sonivox sound bank in `public/` keep their own licenses, included beside them.
+- The guitar notes in `public/guitar/` are from [FreePats](http://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html), in the public domain (CC0).
 - The hand in Solo Lessons (`src/ui/hand.js`) is adapted from [Twemoji](https://github.com/jdecked/twemoji), copyright Twitter, Inc and other contributors, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

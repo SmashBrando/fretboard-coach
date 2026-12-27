@@ -37,7 +37,7 @@ At most three things are in progress at once. If a new request would be the four
 Before asking him to approve something bigger than a quick fix, or a change to these rules, have the `second-opinion` agent check it if this machine has one. Tell it the plan is `PLAN.md`.
 
 ## Never
-- Put the purchased backing tracks (`tracks/`, or any audio recording) in git or on the site. A purchase is a personal copy.
+- Put the purchased backing tracks (`tracks/`), or any other song audio, in git or on the site. A purchase is a personal copy. Recordings of single instrument notes are fine when they are public domain: `public/guitar/` is the only folder the push check lets through.
 - Add copyrighted riffs, melodies, lyrics or tabs. Built-in tunes must be public domain. Chord names are fine, and so are the instructor's exercises (he agreed to them being public).
 - Delete or orphan what is saved in the browser, including the old practice log that no screen shows.
 - Go live with a failing test or build.

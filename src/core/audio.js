@@ -133,11 +133,32 @@ function stringBuffer(midi) {
   return out;
 }
 
-// One guitar string. seconds cuts the note short (a muted or quick strum).
-// glide: { from, to, start, end } moves the pitch from one number of semitones off the note to
+// Move the pitch of a note as it plays. base is the playback rate of the plain note.
+// glide: { from, to, start, end } moves it from one number of semitones off the note to
 // another, between those two moments in seconds after it starts (a slide or a bend).
 // glide.back: { start, end } then brings it back (a release).
-// wobble: { start, depth } rocks the pitch up by depth semitones and back, five times a second.
+// wobble: { start, depth } rocks it up by depth semitones and back, five times a second.
+export function bendPitch(param, base, t, seconds, glide, wobble) {
+  param.value = base;
+  const rate = semis => base * 2 ** (semis / 12);
+  if (wobble) {
+    param.setValueAtTime(rate(0), t);
+    param.setValueAtTime(rate(0), t + wobble.start);
+    for (let k = 1; wobble.start + k * 0.1 < seconds; k++) param.linearRampToValueAtTime(rate(k % 2 ? wobble.depth : 0), t + wobble.start + k * 0.1);
+  }
+  if (glide) {
+    param.setValueAtTime(rate(glide.from), t);
+    param.setValueAtTime(rate(glide.from), t + glide.start);
+    param.exponentialRampToValueAtTime(rate(glide.to), t + glide.end);
+    if (glide.back) {
+      param.setValueAtTime(rate(glide.to), t + glide.back.start);
+      param.exponentialRampToValueAtTime(rate(glide.from), t + glide.back.end);
+    }
+  }
+}
+
+// One guitar string. seconds cuts the note short (a muted or quick strum). glide and wobble: see
+// bendPitch.
 export function string(midi, time, vol = 0.3, seconds = 2, glide = null, wobble = null) {
   if (!ctx) return;
   const t = time ?? ctx.currentTime;
@@ -145,22 +166,7 @@ export function string(midi, time, vol = 0.3, seconds = 2, glide = null, wobble 
   const src = ctx.createBufferSource();
   const g = ctx.createGain();
   src.buffer = s.buf;
-  src.playbackRate.value = s.tune;
-  const rate = semis => s.tune * 2 ** (semis / 12);
-  if (wobble) {
-    src.playbackRate.setValueAtTime(rate(0), t);
-    src.playbackRate.setValueAtTime(rate(0), t + wobble.start);
-    for (let k = 1; wobble.start + k * 0.1 < seconds; k++) src.playbackRate.linearRampToValueAtTime(rate(k % 2 ? wobble.depth : 0), t + wobble.start + k * 0.1);
-  }
-  if (glide) {
-    src.playbackRate.setValueAtTime(rate(glide.from), t);
-    src.playbackRate.setValueAtTime(rate(glide.from), t + glide.start);
-    src.playbackRate.exponentialRampToValueAtTime(rate(glide.to), t + glide.end);
-    if (glide.back) {
-      src.playbackRate.setValueAtTime(rate(glide.to), t + glide.back.start);
-      src.playbackRate.exponentialRampToValueAtTime(rate(glide.from), t + glide.back.end);
-    }
-  }
+  bendPitch(src.playbackRate, s.tune, t, seconds, glide, wobble);
   g.gain.setValueAtTime(vol, t);
   g.gain.setValueAtTime(vol, t + Math.max(0.02, seconds - 0.06));
   g.gain.linearRampToValueAtTime(0, t + seconds);

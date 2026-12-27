@@ -15,7 +15,7 @@ Ideas only. Do not start any of these until the owner picks one.
 - Custom finger patterns, and saving drills the instructor sets
 - A chord chart editor
 - Ear training for chord progressions
-- A more realistic guitar sound
+- The rock guitar sound in other tools
 - A left-handed neck
 - Scale positions with three notes per string
 - Find any note from one you know, using octave shapes, with arrows between the matching notes (`arrows` in `src/ui/fretboard.js`). The put-away tools `neck-notes.js` and `intervals.js` cover part of it
@@ -26,6 +26,7 @@ Ideas only. Do not start any of these until the owner picks one.
 ## Decisions
 Newest first.
 
+- **27 Dec 2026, Solo Lessons sound like a rock guitar.** He compared six samples and picked real strings with heavy drive. The strings are single notes from FreePats, in the public domain, and the amp is made in the app (`src/core/lead-guitar.js`). He allowed recordings of single notes, never song audio, so the push check lets only `public/guitar/` through. Other tools keep the plain sound.
 - **27 Dec 2026, Solo Lessons 11 to 14.** Vibrato, bend and release, two notes with one flat finger, then all of it in Your Third Solo: bars 1 to 4 in shape 1, bars 5 to 8 in shape 3. Eight bars do not fit before Start with fingers, picks and counts, so all 8 show as an overview and each half can be picked, shown in full and repeated on its own. Only Vibrato has the shape switch: 12 and 14 bend, and one flat finger does not reach the same pairs in shape 3.
 - **27 Dec 2026, tests may take up to a minute each.** Long ones ran out of time and stopped a push when other work was using the computer. What they check did not change.
 - **27 Dec 2026, no changing words above a Solo Lesson.** The note name, finger and pick line changed too fast to read, so the hand has that place, at the left. The hand is the key to the fingers, and the key under the strings has only signs such as b for bend.
