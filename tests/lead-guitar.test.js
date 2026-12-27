@@ -22,6 +22,10 @@ describe('the rock guitar', () => {
     }
   });
 
+  it('has a recording near every chord note too', () => {
+    for (const l of LICKS.filter(x => x.chords)) for (const [pc] of keysOf(l)) for (const c of inKey(l, pc).chords) for (const m of c.notes) expect(Math.abs(m - nearest(m)), `${c.name} ${m}`).toBeLessThanOrEqual(3);
+  });
+
   it('is the only sound git holds, so no song audio is ever published', () => {
     const files = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n');
     const sound = files.filter(f => /^tracks\/|\.(m4a|mp3|wav|flac|aac|ogg|aiff?)$/i.test(f));

@@ -21,7 +21,7 @@ export function scrollLayout(width) {
 export function scrollHtml(lick, width, height) {
   const W = Math.max(400, Math.round(width)), H = Math.max(240, Math.round(height));
   const total = lick.bars * SLOTS, { colW, line } = scrollLayout(W);
-  const rowH = 38, band = 54, sp = Math.max(18, Math.min(58, (H - band - rowH * 2 - 60) / 5));
+  const rowH = 38, band = lick.chords ? 84 : 54, sp = Math.max(18, Math.min(58, (H - band - rowH * 2 - 60) / 5));
   const top = (H - (band + sp * 5 + 40 + rowH * 2)) / 2 + band;
   const y = s => top + (5 - s) * sp;
   const row = k => y(0) + 40 + rowH * (k + 0.5);
@@ -46,6 +46,7 @@ export function scrollHtml(lick, width, height) {
     });
     for (const [a, b] of rests(lick)) if (seen(a, b)) under += g(text('rest', (x(at(a)) + x(at(b - 1))) / 2, above - 6, 17, MUTED), a, b);
     for (let b = 0; b < lick.bars; b++) if (seen(b * SLOTS, b * SLOTS + 1)) under += `<line${lap < 0 ? ' class="before"' : ''} x1="${x(at(b * SLOTS)) - colW / 2}" y1="${y(5)}" x2="${x(at(b * SLOTS)) - colW / 2}" y2="${y(0)}" stroke="${LINE}" stroke-width="1.5"/>`;
+    lick.chords?.forEach((c, b) => { if (seen(b * SLOTS, b * SLOTS + 1)) under += g(text(c.name, x(at(b * SLOTS)), above - 36, 22, INK), b * SLOTS, (b + 1) * SLOTS); });
     for (const n of lick.notes) {
       if (!seen(n.at, n.at + n.len)) continue;
       const cx = x(at(n.at)), color = FINGER_COLORS[n.g], end = cx + (n.len - 0.5) * colW;
@@ -62,6 +63,7 @@ export function scrollHtml(lick, width, height) {
     // Words fade out as they reach the row names, so none is cut in half.
     + `<defs><linearGradient id="lickFade"><stop offset="0" stop-color="${BG}"/><stop offset="1" stop-color="${BG}" stop-opacity="0"/></linearGradient></defs><rect x="${LEFT - 9}" y="${y(0) + r + 4}" width="${colW * 0.5}" height="${H}" fill="url(#lickFade)"/>`
     + `<text class="where" x="8" y="${above}" font-size="17" font-weight="700" fill="${INK}"></text>`
+    + (lick.chords ? `<text class="chord" x="8" y="${above - 28}" font-size="24" font-weight="700" fill="${ACCENT}"></text>` : '')
     + label('Pick', row(0)) + label('Count', row(1))
     + NAMES.map((n, k) => `<g class="target" data-s="${5 - k}" data-name="${n}"><circle cx="${line}" cy="${y(5 - k)}" r="${r + 1}" stroke-width="3"/>${text(n, line, y(5 - k), r * 1.1, MUTED)}</g>`).join('');
   return `<div class="lick-scroll" role="img" aria-label="The phrase, scrolling" style="height:${H}px">${svg(W, strings, 'fixed')}${svg(Math.ceil(wide), under + notes, 'moving')}${svg(W, fixed, 'fixed')}</div>`;
@@ -79,6 +81,7 @@ export function playNow(box, lick, i) {
     name.textContent = on ? on.f : g.dataset.name;
     name.setAttribute('fill', on ? ON_COLOR : MUTED);
   });
+  if (lick.chords) box.querySelector('.chord').textContent = lick.chords[Math.max(0, Math.floor(i / SLOTS))].name;
   const hand = lick.hands.find(h => i < h.to) || lick.hands[0];
   const where = box.querySelector('.where');
   where.textContent = handFrets(hand);

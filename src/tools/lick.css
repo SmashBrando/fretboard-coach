@@ -5,6 +5,8 @@
 .lick-scroll.first .before { display: none; } /* nothing has been played yet */
 .lick-scroll .past:not(.note), .lick-scroll .before:not(.note) { opacity: 0.3; }
 .lick-scroll .on .num { fill: var(--accent); }
+/* While playing, the chord names move with the notes instead. */
+.stage:has(.lick-scroll) .now-sub { display: none; }
 /* The hand that lights up the finger to use, at the left. The count-in shows beside it. */
 .now:has(.hand) .now-aside { order: -1; margin-left: 0; }
 .now:has(.hand) .now-big:empty { display: none; } /* so the scale name sits beside the hand */

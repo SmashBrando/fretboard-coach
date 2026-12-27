@@ -8,7 +8,7 @@ import { lickTab } from '../src/ui/tab.js';
 import { typedTempo } from '../src/ui/tempo.js';
 
 const PLAYED = LICKS.flatMap(base => [1, ...(base.shape3 ? [3] : [])].flatMap(shape =>
-  (partsOf(base) > 1 ? [0, ...Array.from({ length: partsOf(base) }, (_, k) => k + 1)] : [0]).map(part => ({ title: base.title, shape, part, lick: inPart(inShape(base, shape), part) }))));
+  (partsOf(base) > 1 ? [0, ...Array.from({ length: partsOf(base) }, (_, k) => k + 1)] : [0]).map(part => ({ title: base.title, shape, part, lick: inPart(inKey(inShape(base, shape), 9), part) }))));
 
 describe.each(PLAYED)('solo phrase: $title, shape $shape, part $part', ({ lick, shape, part }) => {
   const total = lick.bars * SLOTS;
@@ -42,7 +42,7 @@ describe.each(PLAYED)('solo phrase: $title, shape $shape, part $part', ({ lick, 
       expect([...svg.matchAll(/data-step="(\d+)"/g)].map(m => +m[1])).toEqual(lick.notes.filter(x => Math.floor(x.at / GROUP) === Math.floor(i / GROUP)).map(x => x.at));
       expect((svg.match(/class="cur"/g) || []).length).toBe(n ? 1 : 0);
       expect(now.line).toMatch(/^A (minor pentatonic|blues scale)$/);
-      expect(Object.keys(now).sort()).toEqual(['aside', 'line']); // no words that change with every note
+      expect(Object.keys(now).sort()).toEqual(['aside', 'line', ...(lick.chords ? ['sub'] : [])]); // no words that change with every note
       expect([...now.aside.matchAll(/class="finger on" data-finger="(\d)"/g)].map(m => +m[1])).toEqual(n ? [n.g] : []);
     }
   });
@@ -242,6 +242,23 @@ it('Top of the Neck reaches fret 22, in the two keys that fit, and leaves the ke
   expect(tool.shared.keys).toEqual([]);
   expect(inKey(l, 9).hands.map(handFrets).slice(-2)).toEqual(['Shape 1, frets 17 to 20', 'Shape 2, frets 20 to 22']);
   for (const n of l.notes.filter(x => mod(OPEN[x.s] + x.f) === 3)) expect(n.len).toBe(1); // the blue note is passed through
+});
+
+it('chords fit the solo, one a bar, and move with the key', () => {
+  const PC = { C: [0, 4, 7], F: [5, 9, 0], G: [7, 11, 2], Am: [9, 0, 4], E: [4, 8, 11] };
+  const withChords = LICKS.filter(l => l.chords);
+  expect(withChords.map(l => l.id)).toEqual(['face-melter', 'top-of-the-neck']);
+  for (const l of withChords) {
+    expect(l.chords).toHaveLength(l.bars);
+    // Something the solo plays in each bar, bent notes at the top of the bend, is in its chord.
+    l.chords.forEach((c, b) => expect(l.notes.some(n => Math.floor(n.at / SLOTS) === b && PC[c].includes(mod(OPEN[n.s] + n.f + (['b', 'w'].includes(n.how) ? BEND : 0)))), `${l.id} bar ${b + 1} ${c}`).toBe(true));
+    for (const [pc, by] of keysOf(l)) inKey(l, pc).chords.forEach((c, b) => {
+      expect(new Set(c.notes.map(x => mod(x)))).toEqual(new Set(PC[l.chords[b]].map(x => mod(x + by))));
+      expect(c.notes[0]).toBeGreaterThanOrEqual(40);
+    });
+    expect(inPart(inKey(l, 9), 2).chords.map(c => c.name)).toEqual(l.chords.slice(4, 8));
+  }
+  expect(inKey(LICKS.find(l => l.id === 'face-melter'), 7).chords.slice(0, 4).map(c => c.name)).toEqual(['Gm', 'Bb', 'F', 'Eb']);
 });
 
 it('the level filter covers every solo, in order', () => {

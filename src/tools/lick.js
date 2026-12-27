@@ -3,8 +3,8 @@
 // While playing it scrolls (ui/scroll.js).
 
 import './lick.css';
-import { lead, loadLead, warmLead } from '../core/lead-guitar.js';
-import { BEND, LICKS, SLOTS, inKey, inPart, inShape, keysOf, linked, minorKey, noteAt, noteBefore, partsOf, together } from '../core/licks.js';
+import { chord, hushChords, lead, loadLead, warmLead } from '../core/lead-guitar.js';
+import { BEND, GROUP, LICKS, SLOTS, inKey, inPart, inShape, keysOf, linked, minorKey, noteAt, noteBefore, partsOf, together } from '../core/licks.js';
 import { OPEN, mod } from '../core/theory.js';
 import { handSvg } from '../ui/hand.js';
 import { playNow, scrollHtml, scrollLayout } from '../ui/scroll.js';
@@ -22,13 +22,14 @@ export const lickTool = base => ({
   // The key and shape picked in one phrase are still picked in the next. One that only fits
   // some keys keeps its own, so opening it does not change the rest.
   shared: { id: 'solo-lessons', keys: [...(base.keys ? [] : ['key']), ...(base.shape3 ? ['shape'] : [])] },
-  defaults: { key: 9, bpm: 50, sound: true, shape: 1, part: 0 },
+  defaults: { key: 9, bpm: 50, sound: true, chords: true, shape: 1, part: 0 },
   subdiv: () => 2, // real notes fall between the clicks here, on the "&"
   controls: s => [
     { key: 'key', label: 'Key', type: 'select', options: keysOf(base).map(([pc]) => [pc, minorKey(pc)]) },
     ...(base.shape3 ? [{ key: 'shape', label: 'Shape to start in', type: 'seg', options: [[1, 'Shape 1'], [3, 'Shape 3']] }] : []),
     ...(partsOf(base) > 1 ? [{ key: 'part', label: 'Bars to play', type: 'seg', options: [[0, 'All'], ...Array.from({ length: partsOf(base) }, (_, k) => [k + 1, `${k * 4 + 1}${partsOf(base) > 3 ? '-' : ' to '}${k * 4 + 4}`])] }] : []),
     { key: 'sound', label: 'Play the notes', type: 'toggle' },
+    ...(base.chords ? [{ key: 'chords', label: 'Play the chords', type: 'toggle' }] : []),
     { type: 'note', text: inKey(inShape(base, s.shape), s.key).why },
     { type: 'note', text: 'Learn the fingers first, with no click. Then start slow, around 40 to 50.' },
   ],
@@ -42,7 +43,9 @@ export const lickTool = base => ({
     'A tail after a note means let it ring. The phrase repeats until you stop. When it feels easy, turn Play the notes off and play it alone.',
   ],
   build(s) {
-    const lick = inPart(inKey(inShape(base, s.shape), s.key), s.part), length = lick.bars * SLOTS;
+    const lick = { ...inPart(inKey(inShape(base, s.shape), s.key), s.part) }, length = lick.bars * SLOTS;
+    if (!s.chords) delete lick.chords;
+    const heard = s.sound || !!lick.chords;
     // The scroll. The clock says where the music is on every tick; between ticks the picture
     // glides on from there at the same speed. It never keeps time of its own.
     let box = null, moving = null, lay = null, frame = 0;
@@ -60,14 +63,16 @@ export const lickTool = base => ({
       });
       playNow(box, lick, i);
     };
-    const still = () => { cancelAnimationFrame(frame); box = null; from = -2 * SLOTS; since = 0; };
+    const still = () => { hushChords(); cancelAnimationFrame(frame); box = null; from = -2 * SLOTS; since = 0; };
     const scale = base.notes.some(n => mod(OPEN[n.s] + n.f) === 3) ? `${minorKey(s.key).replace(' minor', '')} blues scale` : `${minorKey(s.key)} pentatonic`;
-    if (s.sound) loadLead();
+    if (heard) loadLead();
     return {
       length,
       stepOn: 'tick',
       legend: signKey(lick),
       sound(i, ev) {
+        // A tapped note has no time, and is heard alone.
+        if (lick.chords && ev.time !== undefined && i % 4 === 0) chord(lick.chords[Math.floor(i / SLOTS)].notes, ev.time, 120 / (ev.bpm || s.bpm));
         const n = noteAt(lick, i);
         if (!s.sound || !n || n.at !== i) return;
         const slot = 30 / (ev.bpm || s.bpm), seconds = Math.max(0.35, n.len * slot);
@@ -96,7 +101,7 @@ export const lickTool = base => ({
         }
         if (from >= 0) mark(i); else playNow(box, lick, -1);
       },
-      onCount(ev) { if (s.sound) warmLead(); at(ev.tick, ev.bpm); },
+      onCount(ev) { if (heard) warmLead(); at(ev.tick, ev.bpm); },
       onTick(ev) {
         at(ev.tick % length, ev.bpm);
         if (!box) return;
@@ -106,7 +111,7 @@ export const lickTool = base => ({
       },
       destroy: still,
       // The hand, and the scale, which stays the same: words that change are too fast to read here.
-      now(i) { return { line: scale, aside: handSvg(noteAt(lick, i)?.g ?? 0) }; },
+      now(i) { return { line: scale, ...(lick.chords ? { sub: `Chords: ${lick.chords.slice(Math.floor(i / GROUP) * 4).slice(0, 4).map(c => c.name).join(', ')}` } : {}), aside: handSvg(noteAt(lick, i)?.g ?? 0) }; },
     };
   },
 });

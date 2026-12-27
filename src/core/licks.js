@@ -5,6 +5,7 @@
 // click: the click itself never changes speed.
 //
 // bars: how many bars of four beats. A bar has 8 slots, counted 1 & 2 & 3 & 4 &.
+// chords: the chord behind each bar, as in A minor, struck on 1 and 3.
 // keys: only on a phrase that goes too high for some of KEYS.
 // notes: { at, len, s, f, g }: the slot it starts on, how many slots it rings, the string
 // (0 = low E, 5 = high e), the fret and the finger (1 index to 4 little).
@@ -600,6 +601,7 @@ export const LICKS = [
   },
   {
     id: 'face-melter', title: 'Face Melter', blurb: 'Slow, quick, then flat out', bars: 16,
+    chords: ['Am', 'C', 'G', 'F', 'Am', 'Am', 'F', 'C', 'Am', 'F', 'C', 'Am', 'Am', 'F', 'G', 'Am'],
     why: 'Three speeds over one steady click. Bars 1 to 4 are long bends. Bars 5 to 8 go round and round, one note on each click. Bars 9 and 10 are those same notes twice as fast, and bars 13 to 16 climb the neck to one last big bend.',
     notes: [
       { at: 0, len: 4, s: 3, f: 7, g: 3, how: 'b' },
@@ -684,6 +686,7 @@ export const LICKS = [
   },
   {
     id: 'top-of-the-neck', title: 'Top of the Neck', blurb: 'All the way to fret 22', bars: 16, keys: [9, 7],
+    chords: ['Am', 'C', 'G', 'F', 'Am', 'C', 'Am', 'Am', 'Am', 'F', 'C', 'Am', 'Am', 'F', 'C', 'Am'],
     why: 'After fret 12 the shapes start again, so the top of the neck is shape 1 and shape 2, which you know. Bars 1 to 8 sing down low, and bars 9 to 12 run up to fret {20}. The big bend is fret {22}. Push it up, hold it, then let it down a little and push it back, over and over.',
     notes: [
       { at: 0, len: 2, s: 3, f: 5, g: 1 },
@@ -796,9 +799,16 @@ export function inKey(lick, pc) {
   const by = KEYS.find(k => k[0] === +pc)?.[1] ?? 0, key = mod(9 + by);
   const move = n => ({ ...n, f: n.f + by, ...(n.and ? { and: { ...n.and, f: n.and.f + by } } : {}) });
   const why = lick.why.replace(/\{(\d+)\}/g, (_, f) => +f + by)
-    .replace(/\{([A-G])\}/g, (_, n) => noteName(mod({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n] + by), mod(key + 3)));
+    .replace(/\{([A-G])\}/g, (_, n) => noteName(mod(LETTERS[n] + by), mod(key + 3)));
   const hands = lick.hands.map(h => ({ ...h, low: h.low + by, ...(h.high ? { high: h.high + by } : {}), shape: shapeAt(h.low) }));
-  return { ...lick, why, notes: lick.notes.map(move), hands };
+  return { ...lick, why, notes: lick.notes.map(move), hands, ...(lick.chords ? { chords: lick.chords.map(c => chordIn(c, by, key)) } : {}) };
+}
+const LETTERS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+// 'Am' moved along by some frets: { name, notes }. Root, fifth, octave and third, with the root
+// from the low E string's open note up.
+function chordIn(c, by, key) {
+  const root = mod(LETTERS[c[0]] + by), minor = c.endsWith('m'), low = 40 + mod(root - 4);
+  return { name: noteName(root, mod(key + 3)) + (minor ? 'm' : ''), notes: [low, low + 7, low + 12, low + (minor ? 15 : 16)] };
 }
 
 // Four bars of a longer phrase, as a phrase of its own: part 1 is bars 1 to 4, 2 is 5 to 8 and so
@@ -813,7 +823,7 @@ export function inPart(lick, part) {
   // As the part repeats, the hand stays where it is, or goes back after the last note.
   const last = hands.at(-1), end = notes.at(-1);
   last.to = last.low === hands[0].low ? GROUP : end.at + end.len;
-  return { ...lick, bars: 4, notes, hands };
+  return { ...lick, bars: 4, notes, hands, ...(lick.chords ? { chords: lick.chords.slice((part - 1) * 4, part * 4) } : {}) };
 }
 export const handShape = h => `Shape ${h.shape ?? shapeAt(h.low)}`;
 export const handFrets = h => `${handShape(h)}, frets ${h.low} to ${h.high ?? h.low + 3}`;

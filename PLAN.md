@@ -6,7 +6,7 @@ Keep up with the owner's guitar lessons: add and adjust tools as his instructor 
 Current focus: warm-up exercises, pentatonic shapes, CAGED and chords, and soloing.
 
 ## In progress (at most 3)
-- Solo Lessons: nineteen phrases. 1 to 5 beginner, 6 to 10 one technique each, 11 to 14 vibrato, release, two notes at once and an 8 bar solo, 15 to 19 a 12 bar blues, a 12 bar walk up and down the neck, fast patterns, a 16 bar solo with three speeds, and one that goes up to fret 22. Lessons 1 to 8 and 11 come in two shapes. For him to try. His instructor has not checked the fingering yet, and may offer a phrase.
+- Solo Lessons: nineteen phrases. 1 to 5 beginner, 6 to 10 one technique each, 11 to 14 vibrato, release, two notes at once and an 8 bar solo, 15 to 19 a 12 bar blues, a 12 bar walk up and down the neck, fast patterns, a 16 bar solo with three speeds, and one that goes up to fret 22. Lessons 1 to 8 and 11 come in two shapes. For him to try. His instructor has not checked the fingering yet, and may offer a phrase. Next, agreed on 27 Dec 2026: a ballad solo (20) that aims for chord notes and uses more of the minor scale, then a metal solo (21) with triplets and tapping.
 
 ## Inbox
 Ideas only. Do not start any of these until the owner picks one.
@@ -20,12 +20,12 @@ Ideas only. Do not start any of these until the owner picks one.
 - Scale positions with three notes per string
 - Find any note from one you know, using octave shapes, with arrows between the matching notes (`arrows` in `src/ui/fretboard.js`). The put-away tools `neck-notes.js` and `intervals.js` cover part of it
 - Solo Lessons in shape 5 (an octave lower), if two shapes turn out not to be enough
-- Solo Lessons: playing the phrases over a backing track. It works differently from the others, so it needs a short brief first
 - The scrolling view from Solo Lessons (`src/ui/scroll.js`) on other screens where timing matters most. Shapes stay on the neck and patterns stay as tab
 
 ## Decisions
 Newest first.
 
+- **27 Dec 2026, chords behind the long solos.** He said Face Melter and Top of the Neck felt like something was missing. They were single notes over a click, so each bar now has a chord, struck on 1 and 3, made from the same guitar notes through a second amp with less drive. One switch, Play the chords. With the notes off he can solo over them. The chord name moves above the strings while playing, one a bar. A tapped note is heard alone.
 - **27 Dec 2026, Top of the Neck (19).** He asked for one step above Face Melter that reaches fret 22: slow singing bends, blue notes, then a run up the neck. The notes are our own. It adds a bend held with vibrato. Only A and G minor fit under fret 22, so it keeps its own key. Two higher recordings were added from the same public domain set.
 - **27 Dec 2026, Face Melter (18).** He asked for a long, fast rock solo with quick repeats and big changes of speed. The notes are our own. The click stays steady: notes are held for two clicks or more, then one a click, then two a click, so the count and the picking rule stay the ones he knows. Four notes a click was left out, because it needs a new way to count and would show half as much on the page.
 - **27 Dec 2026, Solo Lessons name the key and the shape, and the key can be changed.** The scale is beside the hand, and the shape above the strings comes from where the hand is, so it changes when the hand moves. The keys are A, G, B and C minor: lower runs into open strings, higher runs out of neck. In the words of a phrase, frets and notes are written `{7}` and `{D}` so they move with the key.
