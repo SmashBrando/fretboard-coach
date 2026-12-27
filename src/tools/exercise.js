@@ -33,7 +33,7 @@ export function exerciseTool(ex) {
     subdiv: () => 1,
     controls: () => [
       ...(ex.tabOnly ? [] : [{ key: 'view', label: 'Show the notes', type: 'seg', options: [['neck', 'On the neck'], ['tab', 'As tab']] }]),
-      { key: 'order', label: 'Number the notes in order', type: 'toggle' },
+      ...(ex.noOrder ? [] : [{ key: 'order', label: 'Number the notes in order', type: 'toggle' }]),
       { key: 'sound', label: 'Play the notes', type: 'toggle' },
       { type: 'note', text: ex.about },
       { type: 'note', text: 'Start slow, around 50 to 60. Play it perfectly 5 times in a row, then go 5 BPM faster.' },
@@ -42,7 +42,7 @@ export function exerciseTool(ex) {
       ...(ex.tabOnly ? [
         'One note on every click. Tap Start, wait for the count in, then follow the gold number.',
         'Read the tab left to right, then down to the next row. The six lines are the strings, the thinnest on top, and the numbers are frets. Tap a note to hear it.',
-        'Number the notes in order shows which note comes 1st, 2nd, 3rd.',
+        ...(ex.noOrder ? [] : ['Number the notes in order shows which note comes 1st, 2nd, 3rd.']),
       ] : [
         'One note on every click. Tap Start, wait for the count in, then follow the gold dot.',
         'The pale dots are every note in the exercise. The number on a dot is its fret.',
@@ -53,6 +53,7 @@ export function exerciseTool(ex) {
       'Do all of the exercises as a warm up each time you practice. Next goes to the one after this.',
     ],
     build(s) {
+      const order = s.order && !ex.noOrder; // shared by every exercise, so it can be on from another one
       const steps = exerciseSteps(ex);
       const frets = steps.map(n => n.f);
       const lo = Math.min(...frets), hi = Math.max(...frets);
@@ -63,19 +64,19 @@ export function exerciseTool(ex) {
         length: steps.length,
         stepOn: 'tick',
         legend: asTab
-          ? [['ring', 'Play now'], [null, 'Numbers on the lines are frets'], ...(s.order ? [[null, 'Numbers above are the order']] : []), ...(shifts ? [[null, '* Shift your hand']] : [])]
-          : s.order ? [['ring', 'Play now'], [COL.other, 'Coming up'], [null, 'Numbers are the order to play. + means more later']]
+          ? [['ring', 'Play now'], [null, 'Numbers on the lines are frets'], ...(order ? [[null, 'Numbers above are the order']] : []), ...(shifts ? [[null, '* Shift your hand']] : [])]
+          : order ? [['ring', 'Play now'], [COL.other, 'Coming up'], [null, 'Numbers are the order to play. + means more later']]
             : [['ring', 'Play now'], [COL.other, 'The rest of the exercise'], [null, 'Numbers are frets']],
         sound(i, ev) { if (s.sound) pluck(OPEN[steps[i].s] + steps[i].f, ev.time); },
         tap: midi => pluck(midi),
         draw(el, i, live) {
-          if (asTab) { el.innerHTML = runTab(steps, i, el.clientWidth || 800, el.clientHeight || 300, { group: ex.group, order: s.order, perRow: ex.perRow }); return; }
+          if (asTab) { el.innerHTML = runTab(steps, i, el.clientWidth || 800, el.clientHeight || 300, { group: ex.group, order, perRow: ex.perRow }); return; }
           const dots = [...turnsAhead(steps, i).values()].sort((a, b) => (a[0] === i) - (b[0] === i)).map(ks => { // the note to play now is drawn last, on top
-            const n = steps[ks[0]], nums = s.order ? ks.map(k => k + 1) : null;
+            const n = steps[ks[0]], nums = order ? ks.map(k => k + 1) : null;
             if (ks[0] === i) return { s: n.s, f: n.f, text: n.f, nums: nums && (live ? nums.slice(0, 1) : nums), color: COL.ring, big: live };
             // With the order on, the next few notes stand out so the eye can run ahead.
             const ahead = (ks[0] - i + steps.length) % steps.length;
-            return { s: n.s, f: n.f, text: n.f, nums, color: COL.other, op: !s.order ? 0.45 : ahead <= 3 ? 1 : 0.68, small: true };
+            return { s: n.s, f: n.f, text: n.f, nums, color: COL.other, op: !order ? 0.45 : ahead <= 3 ? 1 : 0.68, small: true };
           });
           fretboard(el, { dots, ...view });
         },

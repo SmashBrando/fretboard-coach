@@ -6,7 +6,7 @@
 // exerciseSteps(ex) gives [{ s, f, shift }]: s is the string (0 = low E, 5 = high e), f the fret.
 // shift is true where the sheet has a star: the hand moves along the neck to reach that note.
 // In the Bumblebees every note also has hand: [lowest fret, highest fret], the four frets the
-// hand is over, and slide ('up' or 'down') marks the first note after the hand slides one fret.
+// hand is over (the row headings, so noOrder drops the choice to number the notes), and slide ('up' or 'down') marks the first note after the hand slides one fret.
 
 import { parseTab } from './texttab.js';
 
@@ -93,9 +93,9 @@ G|---------------------------------|${SILENT}` },
 E|---4---1---2---3---4---1---2---3-|
 B|---------------------------------|
 G|-1---2---3---4---1---2---3---4---|${SILENT}` },
-  { id: 'bumblebee-up', title: 'Bumblebee Ascending', blurb: 'A pattern that climbs the D string', notes: beeUp, tabOnly: true, perRow: BEE.length,
+  { id: 'bumblebee-up', title: 'Bumblebee Ascending', blurb: 'A pattern that climbs the D string', notes: beeUp, tabOnly: true, perRow: BEE.length, noOrder: true,
     about: 'A winding four-fret pattern on the D string, one finger per fret. Each row is one hand position. At the end of a row, slide your hand up one fret.' },
-  { id: 'bumblebee-down', title: 'Bumblebee Descending', blurb: 'The same pattern coming down', notes: beeDown, tabOnly: true, perRow: BEE.length,
+  { id: 'bumblebee-down', title: 'Bumblebee Descending', blurb: 'The same pattern coming down', notes: beeDown, tabOnly: true, perRow: BEE.length, noOrder: true,
     about: 'The Bumblebee pattern backwards from fret 12, one finger per fret. Each row is one hand position. At the end of a row, slide your hand down one fret.' },
   { id: 'three-per-string', title: '3 Notes per String Major Scale', blurb: 'Three notes on every string', about: 'A major scale played three notes on each string, up and back down. It stretches the hand wider than one position.', tab: `
 E|-------------------------------5-7-8-7-5------------------------------|

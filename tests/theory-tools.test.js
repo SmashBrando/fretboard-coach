@@ -523,16 +523,23 @@ describe('exercises', () => {
         expect(n.f).toBeLessThanOrEqual(n.hand[1]);
         expect(n.slide).toBe(i > 0 && i % 16 === 0 ? dir : undefined);
       });
-      for (const [w, h] of [[640, 500], [780, 560], [1140, 560]]) for (const order of [false, true]) for (const i of [0, 15, 16, 143]) {
-        const svg = tab.runTab(steps, i, w, h, { perRow: ex.perRow, order });
+      for (const [w, h] of [[640, 500], [780, 560], [1140, 560]]) for (const i of [0, 15, 16, 143]) {
+        const svg = tab.runTab(steps, i, w, h, { perRow: ex.perRow });
         const starts = [...svg.matchAll(/data-step="(\d+)"/g)].map(m => +m[1]);
         expect(starts[0] % 16).toBe(0); // rows never split a position
         expect(starts.length % 16).toBe(0);
         expect(starts).toContain(i);
       }
-      const { rt } = run(exerciseTool(ex));
+      const tool = exerciseTool(ex);
+      expect(tool.controls(tool.defaults).some(c => c.key === 'order')).toBe(false);
+      expect(tool.tips.join(' ')).not.toContain('Number the notes');
+      const { rt } = run(tool, { order: true }); // left on in another exercise: no numbers here
       const el = fakeEl();
       rt.draw(el, 0, false);
+      expect(JSON.stringify(rt.legend)).not.toContain('order');
+      const plain = fakeEl();
+      run(tool, { order: false }).rt.draw(plain, 0, false);
+      expect(el.innerHTML).toBe(plain.innerHTML);
       expect(el.innerHTML).toContain(`Frets ${first.join(' to ')}<`);
       expect(el.innerHTML).toContain(`Slide ${dir} to frets ${second.join(' to ')}<`);
       expect(rt.now(15).sub).toContain(`Slide ${dir} one fret on the next note`);

@@ -96,7 +96,7 @@ export function tabLayout(count, i, width, height, { group = 4, minRow = 150, pe
 export function runTab(steps, i, width, height, { group = 4, order = false, perRow: fixed } = {}) {
   const W = Math.max(280, Math.round(width)), H = Math.max(110, Math.round(height));
   const hands = !!steps[0].hand;
-  const { perRow, rows, start } = tabLayout(steps.length, i, W, H, { group, perRow: fixed, minRow: hands ? (order ? 180 : 155) : 150 });
+  const { perRow, rows, start } = tabLayout(steps.length, i, W, H, { group, perRow: fixed, minRow: hands ? 155 : 150 });
   const left = 26, colW = (W - left - 4) / perRow;
   const rowH = Math.min(H / rows, 230);
   const title = hands ? 24 : 0; // room for the row's heading
@@ -114,7 +114,7 @@ export function runTab(steps, i, width, height, { group = 4, order = false, perR
     if (hands) {
       const { hand: [lo, hi], slide } = row[0];
       const now = i >= from && i < from + row.length;
-      o += `<text x="${left}" y="${top - (order ? 39 : 13)}" font-size="16" font-weight="700" fill="${now ? ACCENT : INK}">${slide ? `Slide ${slide} to frets` : 'Frets'} ${lo} to ${hi}</text>`;
+      o += `<text x="${left}" y="${top - 13}" font-size="16" font-weight="700" fill="${now ? ACCENT : INK}">${slide ? `Slide ${slide} to frets` : 'Frets'} ${lo} to ${hi}</text>`;
     }
     for (let line = 0; line < 6; line++) {
       o += `<line x1="${left}" y1="${y(line)}" x2="${x2}" y2="${y(line)}" stroke="${LINE}" stroke-width="1.5"/>`;
