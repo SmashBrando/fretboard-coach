@@ -138,14 +138,10 @@ function stringBuffer(midi) {
 // another, between those two moments in seconds after it starts (a slide or a bend).
 // glide.back: { start, end } then brings it back (a release).
 // wobble: { start, depth } rocks it up by depth semitones and back, five times a second.
+// With a glide too, it starts after the glide has ended.
 export function bendPitch(param, base, t, seconds, glide, wobble) {
   param.value = base;
   const rate = semis => base * 2 ** (semis / 12);
-  if (wobble) {
-    param.setValueAtTime(rate(0), t);
-    param.setValueAtTime(rate(0), t + wobble.start);
-    for (let k = 1; wobble.start + k * 0.1 < seconds; k++) param.linearRampToValueAtTime(rate(k % 2 ? wobble.depth : 0), t + wobble.start + k * 0.1);
-  }
   if (glide) {
     param.setValueAtTime(rate(glide.from), t);
     param.setValueAtTime(rate(glide.from), t + glide.start);
@@ -154,6 +150,12 @@ export function bendPitch(param, base, t, seconds, glide, wobble) {
       param.setValueAtTime(rate(glide.to), t + glide.back.start);
       param.exponentialRampToValueAtTime(rate(glide.from), t + glide.back.end);
     }
+  }
+  if (wobble) {
+    const on = glide ? glide.to : 0; // on a bend, it rocks around the bent note
+    if (!glide) param.setValueAtTime(rate(on), t);
+    param.setValueAtTime(rate(on), t + wobble.start);
+    for (let k = 1; wobble.start + k * 0.1 < seconds; k++) param.linearRampToValueAtTime(rate(on + (k % 2 ? wobble.depth : 0)), t + wobble.start + k * 0.1);
   }
 }
 

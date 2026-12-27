@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NOTES, nearest } from '../src/core/lead-guitar.js';
-import { KEYS, LICKS, inKey, inShape, together } from '../src/core/licks.js';
+import { LICKS, inKey, inShape, keysOf, together } from '../src/core/licks.js';
 import { OPEN } from '../src/core/theory.js';
 
 describe('the rock guitar', () => {
@@ -16,7 +16,7 @@ describe('the rock guitar', () => {
   });
 
   it('never stretches a recording far to reach a note', () => {
-    for (const l of LICKS) for (const shape of [1, 3]) for (const [pc] of KEYS) for (const n of inKey(inShape(l, shape), pc).notes) for (const x of together(n)) {
+    for (const l of LICKS) for (const shape of [1, 3]) for (const [pc] of keysOf(l)) for (const n of inKey(inShape(l, shape), pc).notes) for (const x of together(n)) {
       const midi = OPEN[x.s] + x.f;
       expect(Math.abs(midi - nearest(midi)), `${l.id} ${midi}`).toBeLessThanOrEqual(3);
     }

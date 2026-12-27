@@ -98,13 +98,15 @@ export function linkMark(how, x1, x2, cy, r, color) {
 // and stays there (b), for a release one that comes back down (b, then r), and for vibrato a wave.
 export function tailMark(how, cx, cy, r, x2, colW, lift, color) {
   const x1 = cx + r, line = `fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`;
-  if (how === 'v') {
-    const n = Math.max(2, Math.round((x2 - x1) / 12)), step = (x2 - x1) / n, up = Math.min(7, r * 0.45);
-    return `<path class="wave" d="M${x1} ${cy}${Array.from({ length: n }, (_, k) => `Q${x1 + (k + 0.5) * step} ${cy + (k % 2 ? up : -up) * 1.6} ${x1 + (k + 1) * step} ${cy}`).join('')}" ${line}/>`;
-  }
+  const wave = (a, y) => {
+    const n = Math.max(2, Math.round((x2 - a) / 12)), step = (x2 - a) / n, up = Math.min(7, r * 0.45);
+    return Array.from({ length: n }, (_, k) => `Q${a + (k + 0.5) * step} ${y + (k % 2 ? up : -up) * 1.6} ${a + (k + 1) * step} ${y}`).join('');
+  };
+  if (how === 'v') return `<path class="wave" d="M${x1} ${cy}${wave(x1, cy)}" ${line}/>`;
   const y2 = cy - lift, x3 = Math.min(x2, x1 + r * 1.3);
   const sign = (t, x) => `<text x="${x}" y="${cy + 5}" font-size="${Math.max(14, r * 0.95)}" font-weight="700" fill="${color}">${t}</text>`;
   if (how === 'b') return `<path class="bend" d="M${x1} ${cy}Q${x3} ${cy} ${x3} ${y2}L${x2} ${y2}" ${line}/>${sign('b', x3 + 5)}`;
+  if (how === 'w') return `<path class="bend" d="M${x1} ${cy}Q${x3} ${cy} ${x3} ${y2}L${x3 + colW} ${y2}${wave(x3 + colW, y2)}" ${line}/>${sign('b', x3 + 5)}`;
   if (how === 'r') {
     const x4 = cx + 2 * colW, x5 = Math.min(x2, x4 + r * 1.3);
     return `<path class="bend" d="M${x1} ${cy}Q${x3} ${cy} ${x3} ${y2}L${x4} ${y2}Q${x4} ${cy} ${x5} ${cy}L${x2} ${cy}" ${line}/>${sign('b', x3 + 5)}<text x="${x4 + 8}" y="${Math.min(y2 + 7, cy - 6)}" font-size="${Math.max(14, r * 0.95)}" font-weight="700" fill="${color}">r</text>`;
@@ -113,7 +115,7 @@ export function tailMark(how, cx, cy, r, x2, colW, lift, color) {
 }
 
 // The key under a phrase: only the signs it uses. The hand (ui/hand.js) is the key to the fingers.
-export const signKey = lick => Object.keys(TECHNIQUES).filter(k => lick.notes.some(n => n.how === k || (k === 'b' && n.how === 'r')))
+export const signKey = lick => Object.keys(TECHNIQUES).filter(k => lick.notes.some(n => n.how === k || (k === 'b' && n.how === 'r') || ('bv'.includes(k) && n.how === 'w')))
   .map(k => [null, `<span class="sign"><b>${{ s: '/', v: '~' }[k] || k}</b>${TECHNIQUES[k]}</span>`]);
 
 // lick: see core/licks.js. slot: where the music is now. Two bars to a row, spaced by time: a
@@ -127,7 +129,9 @@ export function lickTab(whole, at, width, height) {
   const W = Math.max(400, Math.round(width)), H = Math.max(240, Math.round(height));
   const PER = 2 * SLOTS, rows = Math.ceil(lick.bars / 2), tight = rows > 1;
   const left = 58, colW = (W - left - 6) / PER;
-  const rowH = tight ? 25 : 36, head = tight ? 38 : 40, foot = tight ? 17 : 14;
+  // Curves and bends on the thinnest string rise above it, so the words go higher.
+  const rise = tight && lick.notes.some(n => n.s === 5 && ['h', 'p', 'b', 'r', 'w'].includes(n.how)) ? 9 : 0;
+  const rowH = tight ? 25 : 36, head = (tight ? 38 : 40) + rise, foot = tight ? 17 : 14;
   const sp = Math.max(14, Math.min(42, (H / rows - head - foot - rowH * 3 - (tight ? 6 : 28)) / 5));
   const small = Math.max(13, Math.min(tight ? 16 : 20, colW * 0.36)); // "down" has to fit in one slot
   const noteR = Math.min(sp * 0.62, colW * 0.42, 20);
@@ -142,7 +146,7 @@ export function lickTab(whole, at, width, height) {
     const x = at => left + (at - a) * colW;
     const row = k => y(0) + foot + rowH * (k + 0.5);
     // Everything about the hand goes above the strings: where it is, and when it moves.
-    const say = (s, cx, anchor, fill) => `<text x="${cx}" y="${top - Math.max(14, noteR + 9)}" text-anchor="${anchor}" font-size="${tight ? 15 : 16}" font-weight="700" fill="${fill}">${s}</text>`;
+    const say = (s, cx, anchor, fill) => `<text x="${cx}" y="${top - Math.max(14, noteR + 9) - rise}" text-anchor="${anchor}" font-size="${tight ? 15 : 16}" font-weight="700" fill="${fill}">${s}</text>`;
     const wide = s => s.length * 7.6; // about how much room words take
     lick.hands.forEach((h, k) => {
       const from = Math.max(a, h.at), to = Math.min(z, h.to), next = lick.hands[k + 1]?.at, end = next ?? lick.bars * SLOTS;

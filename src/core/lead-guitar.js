@@ -5,7 +5,7 @@
 
 import { audioContext, bendPitch, ensureAudio, string } from './audio.js';
 
-export const NOTES = [45, 48, 50, 55, 59, 61, 64, 67, 71, 72, 74, 77, 80]; // the pitches recorded
+export const NOTES = [45, 48, 50, 55, 59, 61, 64, 67, 71, 72, 74, 77, 80, 82, 85]; // the pitches recorded
 const SHARP = { 45: 0.1 }; // how far a recording is out of tune, in semitones
 export const nearest = midi => NOTES.reduce((a, b) => (Math.abs(b - midi) < Math.abs(a - midi) ? b : a));
 
@@ -66,11 +66,12 @@ export function warmLead() { ensureAudio(); ready(); }
 
 // One note. glide and wobble are as in string(). soft: sounded by the fretting hand (a hammer-on,
 // pull-off or slide), so it starts just after the pick's click in the recording.
-export function lead(midi, time, seconds, { glide = null, wobble = null, soft = false } = {}) {
+// hold: keep a long note singing, as a loud amp does, where the string alone would have died away.
+export function lead(midi, time, seconds, { glide = null, wobble = null, soft = false, hold = false } = {}) {
   const a = ready();
   // A note tapped before the recordings are ready waits for them, a moment at most.
   if (a && !a.buffers && time == null) {
-    a.loading.then(() => { if (a.buffers) lead(midi, undefined, seconds, { glide, wobble, soft }); else string(midi, undefined, 0.4, seconds, glide, wobble); });
+    a.loading.then(() => { if (a.buffers) lead(midi, undefined, seconds, { glide, wobble, soft, hold }); else string(midi, undefined, 0.4, seconds, glide, wobble); });
     return;
   }
   if (!a?.buffers) { string(midi, time, soft ? 0.3 : 0.4, seconds, glide, wobble); return; }
@@ -80,7 +81,8 @@ export function lead(midi, time, seconds, { glide = null, wobble = null, soft = 
   bendPitch(src.playbackRate, 2 ** ((midi - k - (SHARP[k] || 0)) / 12), t, seconds, glide, wobble);
   g.gain.setValueAtTime(soft ? 0 : vol, t);
   if (soft) g.gain.linearRampToValueAtTime(vol, t + 0.012);
-  g.gain.setValueAtTime(vol, t + seconds - 0.05);
+  const end = hold ? vol * Math.min(60, 10 ** Math.max(0, seconds - 1.05)) : vol;
+  if (end > vol) { g.gain.setValueAtTime(vol, t + 1); g.gain.exponentialRampToValueAtTime(end, t + seconds - 0.05); } else g.gain.setValueAtTime(vol, t + seconds - 0.05);
   g.gain.linearRampToValueAtTime(0, t + seconds);
   src.connect(g).connect(a.input);
   src.start(t, soft ? 0.05 : 0);

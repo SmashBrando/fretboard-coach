@@ -4,8 +4,8 @@
 
 import './lick.css';
 import { lead, loadLead, warmLead } from '../core/lead-guitar.js';
-import { BEND, KEYS, LICKS, SLOTS, inKey, inPart, inShape, linked, minorKey, noteAt, noteBefore, partsOf, together } from '../core/licks.js';
-import { OPEN } from '../core/theory.js';
+import { BEND, LICKS, SLOTS, inKey, inPart, inShape, keysOf, linked, minorKey, noteAt, noteBefore, partsOf, together } from '../core/licks.js';
+import { OPEN, mod } from '../core/theory.js';
 import { handSvg } from '../ui/hand.js';
 import { playNow, scrollHtml, scrollLayout } from '../ui/scroll.js';
 import { lickTab, signKey } from '../ui/tab.js';
@@ -19,12 +19,13 @@ export const lickTool = base => ({
   level: levelOf(LICKS.indexOf(base)),
   title: base.title,
   blurb: base.blurb,
-  // The key and shape picked in one phrase are still picked in the next.
-  shared: { id: 'solo-lessons', keys: ['key', ...(base.shape3 ? ['shape'] : [])] },
+  // The key and shape picked in one phrase are still picked in the next. One that only fits
+  // some keys keeps its own, so opening it does not change the rest.
+  shared: { id: 'solo-lessons', keys: [...(base.keys ? [] : ['key']), ...(base.shape3 ? ['shape'] : [])] },
   defaults: { key: 9, bpm: 50, sound: true, shape: 1, part: 0 },
   subdiv: () => 2, // real notes fall between the clicks here, on the "&"
   controls: s => [
-    { key: 'key', label: 'Key', type: 'select', options: KEYS.map(([pc]) => [pc, minorKey(pc)]) },
+    { key: 'key', label: 'Key', type: 'select', options: keysOf(base).map(([pc]) => [pc, minorKey(pc)]) },
     ...(base.shape3 ? [{ key: 'shape', label: 'Shape to start in', type: 'seg', options: [[1, 'Shape 1'], [3, 'Shape 3']] }] : []),
     ...(partsOf(base) > 1 ? [{ key: 'part', label: 'Bars to play', type: 'seg', options: [[0, 'All'], ...Array.from({ length: partsOf(base) }, (_, k) => [k + 1, `${k * 4 + 1}${partsOf(base) > 3 ? '-' : ' to '}${k * 4 + 4}`])] }] : []),
     { key: 'sound', label: 'Play the notes', type: 'toggle' },
@@ -60,7 +61,7 @@ export const lickTool = base => ({
       playNow(box, lick, i);
     };
     const still = () => { cancelAnimationFrame(frame); box = null; from = -2 * SLOTS; since = 0; };
-    const scale = base.id === 'slow-blues' ? `${minorKey(s.key).replace(' minor', '')} blues scale` : `${minorKey(s.key)} pentatonic`;
+    const scale = base.notes.some(n => mod(OPEN[n.s] + n.f) === 3) ? `${minorKey(s.key).replace(' minor', '')} blues scale` : `${minorKey(s.key)} pentatonic`;
     if (s.sound) loadLead();
     return {
       length,
@@ -72,11 +73,12 @@ export const lickTool = base => ({
         const slot = 30 / (ev.bpm || s.bpm), seconds = Math.max(0.35, n.len * slot);
         // A slide starts on the fret it came from. A bend starts plain and is up by the next &.
         const glide = n.how === 's' ? { from: noteBefore(lick, n).f - n.f, to: 0, start: 0, end: Math.min(0.12, slot / 2) }
-          : n.how === 'b' || n.how === 'r' ? { from: 0, to: BEND, start: 0.08, end: Math.max(0.2, Math.min(0.5, slot * 0.8)) } : null;
+          : ['b', 'r', 'w'].includes(n.how) ? { from: 0, to: BEND, start: 0.08, end: Math.max(0.2, Math.min(0.5, slot * 0.8)) } : null;
         // A release starts two slots in. The recorded note lasts about 3 seconds, so never late in it.
         if (n.how === 'r') { const start = Math.min(2.4, slot * 2); glide.back = { start, end: start + Math.min(0.4, slot * 0.9) }; }
-        const wobble = n.how === 'v' ? { start: Math.min(0.35, slot), depth: 0.4 } : null;
-        together(n).forEach(x => lead(OPEN[x.s] + x.f, ev.time, seconds, { glide, wobble, soft: linked(n) }));
+        // On a bend the string can only be let down and pushed back, so there it dips.
+        const wobble = n.how === 'v' ? { start: Math.min(0.35, slot), depth: 0.4 } : n.how === 'w' ? { start: glide.end + 0.25, depth: -0.5 } : null;
+        together(n).forEach(x => lead(OPEN[x.s] + x.f, ev.time, seconds, { glide, wobble, soft: linked(n), hold: n.how === 'w' }));
       },
       draw(el, i, live) {
         const w = el.clientWidth || 800, h = el.clientHeight || 400, size = `${w}x${h}`;

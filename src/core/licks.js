@@ -5,6 +5,7 @@
 // click: the click itself never changes speed.
 //
 // bars: how many bars of four beats. A bar has 8 slots, counted 1 & 2 & 3 & 4 &.
+// keys: only on a phrase that goes too high for some of KEYS.
 // notes: { at, len, s, f, g }: the slot it starts on, how many slots it rings, the string
 // (0 = low E, 5 = high e), the fret and the finger (1 index to 4 little).
 // hands: { at, to, low }: from slot `at` up to slot `to` the first finger sits over fret
@@ -12,7 +13,7 @@
 // how: the way a note is played, when it is not a plain pick. 'h' hammer-on, 'p' pull-off and
 // 's' slide come from the note just before it on the same string, with no pick. 'b' is picked,
 // then bent up two frets' worth. 'r' is a bend that comes back down, from the second slot after
-// it starts. 'v' is vibrato.
+// it starts. 'v' is vibrato. 'w' is a bend held up, with vibrato on it.
 // and: { s, f }, a second note played with the first, by the same finger laid flat. A slide may carry the hand to its next place with no gap.
 // The pick goes down on a number and up on an "&", so it is worked out, not written.
 
@@ -681,6 +682,92 @@ export const LICKS = [
     ],
     hands: [{ at: 0, to: 98, low: 5 }, { at: 98, to: 105, low: 7 }, { at: 105, to: 108, low: 9 }, { at: 108, to: 115, low: 12 }, { at: 116, to: 125, low: 13 }],
   },
+  {
+    id: 'top-of-the-neck', title: 'Top of the Neck', blurb: 'All the way to fret 22', bars: 16, keys: [9, 7],
+    why: 'After fret 12 the shapes start again, so the top of the neck is shape 1 and shape 2, which you know. Bars 1 to 8 sing down low, and bars 9 to 12 run up to fret {20}. The big bend is fret {22}. Push it up, hold it, then let it down a little and push it back, over and over.',
+    notes: [
+      { at: 0, len: 2, s: 3, f: 5, g: 1 },
+      { at: 2, len: 5, s: 3, f: 7, g: 3, how: 'w' },
+      { at: 8, len: 1, s: 4, f: 5, g: 1 },
+      { at: 9, len: 3, s: 4, f: 8, g: 4 },
+      { at: 12, len: 4, s: 4, f: 5, g: 1, how: 'v' },
+      { at: 16, len: 4, s: 3, f: 7, g: 3, how: 'b' },
+      { at: 20, len: 1, s: 3, f: 7, g: 3 },
+      { at: 21, len: 1, s: 3, f: 5, g: 1, how: 'p' },
+      { at: 22, len: 2, s: 2, f: 7, g: 3 },
+      { at: 24, len: 2, s: 3, f: 5, g: 1 },
+      { at: 26, len: 5, s: 2, f: 7, g: 3, how: 'v' },
+      { at: 32, len: 1, s: 2, f: 5, g: 1 },
+      { at: 33, len: 1, s: 2, f: 7, g: 3, how: 'h' },
+      { at: 34, len: 1, s: 3, f: 5, g: 1 },
+      { at: 35, len: 1, s: 3, f: 7, g: 3, how: 'h' },
+      { at: 36, len: 1, s: 3, f: 8, g: 4 },
+      { at: 37, len: 1, s: 3, f: 7, g: 3 },
+      { at: 38, len: 2, s: 3, f: 5, g: 1 },
+      { at: 40, len: 2, s: 4, f: 5, g: 1, and: { s: 5, f: 5 } },
+      { at: 42, len: 2, s: 4, f: 8, g: 4, and: { s: 5, f: 8 } },
+      { at: 44, len: 3, s: 4, f: 5, g: 1, and: { s: 5, f: 5 } },
+      { at: 48, len: 1, s: 2, f: 5, g: 1 },
+      { at: 49, len: 1, s: 2, f: 7, g: 3, how: 'h' },
+      { at: 50, len: 1, s: 3, f: 5, g: 1 },
+      { at: 51, len: 1, s: 3, f: 7, g: 3, how: 'h' },
+      { at: 52, len: 1, s: 3, f: 8, g: 4 },
+      { at: 53, len: 1, s: 3, f: 7, g: 3 },
+      { at: 54, len: 2, s: 3, f: 5, g: 1 },
+      { at: 56, len: 1, s: 2, f: 7, g: 3 },
+      { at: 57, len: 1, s: 1, f: 7, g: 3 },
+      { at: 58, len: 1, s: 1, f: 6, g: 2 },
+      { at: 59, len: 1, s: 1, f: 5, g: 1 },
+      { at: 60, len: 3, s: 2, f: 7, g: 3, how: 'v' },
+      { at: 64, len: 1, s: 2, f: 5, g: 1 },
+      { at: 65, len: 1, s: 2, f: 7, g: 3, how: 'h' },
+      { at: 66, len: 1, s: 3, f: 5, g: 1 },
+      { at: 67, len: 1, s: 3, f: 7, g: 3, how: 'h' },
+      { at: 68, len: 1, s: 3, f: 9, g: 3, how: 's' },
+      { at: 69, len: 1, s: 4, f: 8, g: 2 },
+      { at: 70, len: 1, s: 4, f: 10, g: 4 },
+      { at: 71, len: 1, s: 4, f: 8, g: 2 },
+      { at: 72, len: 1, s: 3, f: 7, g: 1 },
+      { at: 73, len: 1, s: 3, f: 9, g: 1, how: 's' },
+      { at: 74, len: 1, s: 4, f: 10, g: 2 },
+      { at: 75, len: 1, s: 4, f: 13, g: 2, how: 's' },
+      { at: 76, len: 1, s: 5, f: 12, g: 1 },
+      { at: 77, len: 1, s: 5, f: 15, g: 4, how: 'h' },
+      { at: 78, len: 1, s: 5, f: 12, g: 1, how: 'p' },
+      { at: 79, len: 1, s: 4, f: 15, g: 4 },
+      { at: 80, len: 1, s: 4, f: 13, g: 2 },
+      { at: 81, len: 1, s: 4, f: 15, g: 4 },
+      { at: 82, len: 1, s: 5, f: 12, g: 1 },
+      { at: 83, len: 1, s: 5, f: 15, g: 4, how: 'h' },
+      { at: 84, len: 2, s: 5, f: 20, g: 4, how: 's' },
+      { at: 86, len: 1, s: 5, f: 17, g: 1 },
+      { at: 87, len: 1, s: 4, f: 20, g: 4 },
+      { at: 88, len: 1, s: 4, f: 17, g: 1, how: 'p' },
+      { at: 89, len: 1, s: 3, f: 19, g: 3 },
+      { at: 90, len: 3, s: 2, f: 19, g: 3, how: 'v' },
+      { at: 96, len: 1, s: 5, f: 20, g: 4 },
+      { at: 97, len: 1, s: 5, f: 17, g: 1, how: 'p' },
+      { at: 98, len: 1, s: 4, f: 20, g: 4 },
+      { at: 99, len: 1, s: 5, f: 20, g: 4 },
+      { at: 100, len: 1, s: 5, f: 17, g: 1, how: 'p' },
+      { at: 101, len: 1, s: 4, f: 20, g: 4 },
+      { at: 102, len: 1, s: 5, f: 20, g: 4 },
+      { at: 103, len: 1, s: 5, f: 17, g: 1, how: 'p' },
+      { at: 104, len: 1, s: 4, f: 20, g: 4 },
+      { at: 105, len: 1, s: 4, f: 17, g: 1, how: 'p' },
+      { at: 106, len: 1, s: 3, f: 19, g: 3 },
+      { at: 107, len: 1, s: 4, f: 17, g: 1 },
+      { at: 108, len: 1, s: 5, f: 17, g: 1 },
+      { at: 109, len: 1, s: 5, f: 20, g: 1, how: 's' },
+      { at: 110, len: 1, s: 5, f: 22, g: 3, how: 'h' },
+      { at: 111, len: 1, s: 5, f: 20, g: 1, how: 'p' },
+      { at: 112, len: 5, s: 5, f: 22, g: 3, how: 'w' },
+      { at: 118, len: 1, s: 5, f: 20, g: 1 },
+      { at: 119, len: 1, s: 4, f: 20, g: 1 },
+      { at: 120, len: 4, s: 4, f: 22, g: 3, how: 'v' },
+    ],
+    hands: [{ at: 0, to: 68, low: 5 }, { at: 68, to: 73, low: 7 }, { at: 73, to: 75, low: 9 }, { at: 75, to: 84, low: 12 }, { at: 84, to: 109, low: 17 }, { at: 109, to: 124, low: 20, high: 22 }],
+  },
 ];
 
 // The phrase as it is played in a shape, 1 or 3. Anything else is shape 1.
@@ -698,9 +785,12 @@ export function inShape(lick, shape) {
 // strings, and higher than C runs out of neck.
 export const KEYS = [[9, 0], [7, -2], [11, 2], [0, 3]];
 const keyName = pc => noteName(mod(pc), mod(pc + 3)); // spelled as in its major key
+// The ones a phrase fits in.
+export const keysOf = lick => KEYS.filter(([pc]) => !lick.keys || lick.keys.includes(pc));
 export const minorKey = pc => `${keyName(KEYS.some(k => k[0] === +pc) ? +pc : 9)} minor`;
 // The pentatonic shape a hand is in, from the fret under the first finger in A minor.
-const shapeAt = low => (low < 7 ? 1 : low < 9 ? 2 : low < 12 ? 3 : 4);
+// They start again twelve frets up.
+const shapeAt = low => (low > 16 ? shapeAt(low - 12) : low < 7 ? 1 : low < 9 ? 2 : low < 12 ? 3 : 4);
 // The phrase in a key: the same shapes and fingers, all moved along the neck together.
 export function inKey(lick, pc) {
   const by = KEYS.find(k => k[0] === +pc)?.[1] ?? 0, key = mod(9 + by);
