@@ -174,5 +174,5 @@ const family = id => (id && id.startsWith('song:') ? 'song' : id && id.startsWit
 export const whatFor = id => WHAT[family(id)] || '';
 // The solo phrases that use hammer-ons and the like explain those words.
 const LEAD = new Set(['lick-hammer-ons', 'lick-pull-offs', 'lick-slides', 'lick-bends', 'lick-second-solo', 'lick-up-the-neck', 'lick-shred-starter']);
-const LEAD_2 = new Set(['lick-vibrato', 'lick-bend-release', 'lick-two-notes', 'lick-third-solo']);
+const LEAD_2 = new Set(['lick-vibrato', 'lick-bend-release', 'lick-two-notes', 'lick-third-solo', 'lick-high-bends']);
 export const wordsFor = id => (WORDS[id === 'lick-metal-storm' ? 'solo-lessons-8' : id === 'lick-power-ballad' ? 'solo-lessons-7' : id === 'lick-top-of-the-neck' ? 'solo-lessons-6' : id === 'lick-face-melter' ? 'solo-lessons-5' : id === 'lick-slow-blues' ? 'solo-lessons-4' : LEAD_2.has(id) ? 'solo-lessons-3' : LEAD.has(id) ? 'solo-lessons-2' : family(id)] || []).map(w => TERMS.find(t => t.id === w)).filter(Boolean);

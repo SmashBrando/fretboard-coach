@@ -248,7 +248,7 @@ it('Top of the Neck reaches fret 22, in the two keys that fit, and leaves the ke
 it('chords fit the solo, one a bar, and move with the key', () => {
   const PC = { C: [0, 4, 7], F: [5, 9, 0], G: [7, 11, 2], Am: [9, 0, 4], E: [4, 8, 11] };
   const withChords = LICKS.filter(l => l.chords);
-  expect(withChords.map(l => l.id)).toEqual(['face-melter', 'top-of-the-neck', 'power-ballad', 'metal-storm']);
+  expect(withChords.map(l => l.id)).toEqual(['power-ballad', 'face-melter', 'top-of-the-neck', 'metal-storm']);
   for (const l of withChords) {
     expect(l.chords).toHaveLength(l.bars);
     // Something the solo plays in each bar, bent notes at the top of the bend, is in its chord.
@@ -283,9 +283,18 @@ it('Metal Storm splits the click in three, keeps the hand still, and taps only i
   for (const n of l.notes.filter(unpicked)) expect(n.len === 1 || n.at === 105).toBe(true);
 });
 
+it('from 15 on, each solo comes after what it needs', () => {
+  expect(LICKS.slice(14).map(l => l.id)).toEqual(['slow-blues', 'up-the-neck', 'high-bends', 'power-ballad', 'shred-starter', 'face-melter', 'top-of-the-neck', 'metal-storm']);
+  const bent = l => l.notes.filter(n => ['b', 'r', 'w'].includes(n.how)), i = LICKS.findIndex(l => l.id === 'high-bends');
+  for (const l of LICKS.slice(0, i)) for (const n of bent(l)) expect([n.s, n.f]).toEqual([3, 7]); // the thin strings start here
+  const [target, first] = LICKS[i].notes, up = n => OPEN[n.s] + n.f + BEND;
+  expect(up(first)).toBe(OPEN[target.s] + target.f); // the first bend matches the note before it
+  expect(bent(LICKS[i]).map(n => [n.s, n.g, n.how])).toEqual([[4, 3, 'b'], [5, 3, 'b'], [5, 3, 'w']]);
+});
+
 it('the level filter covers every solo, in order', () => {
   const levels = LICKS.map(l => toolById(`lick-${l.id}`).level);
-  expect(levels).toEqual([...Array(5).fill('Beginner'), ...Array(5).fill('Intermediate'), ...Array(11).fill('Advanced')]);
+  expect(levels).toEqual([...Array(5).fill('Beginner'), ...Array(9).fill('Intermediate'), ...Array(8).fill('Advanced')]);
 });
 
 it('a typed tempo has to be a number', () => {

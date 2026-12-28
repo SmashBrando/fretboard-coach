@@ -10,8 +10,8 @@ import { handSvg } from '../ui/hand.js';
 import { playNow, scrollHtml, scrollLayout } from '../ui/scroll.js';
 import { lickTab, signKey } from '../ui/tab.js';
 
-// The solos that end lessons 5 and 10 close a level.
-const levelOf = i => (i < 5 ? 'Beginner' : i < 10 ? 'Intermediate' : 'Advanced');
+// Lessons 5 and 14 are solos that use everything so far, and each closes a level.
+const levelOf = i => (i < 5 ? 'Beginner' : i < 14 ? 'Intermediate' : 'Advanced');
 
 export const lickTool = base => ({
   id: `lick-${base.id}`,
