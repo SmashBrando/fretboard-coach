@@ -33,7 +33,7 @@
 .wm-status:empty { display: none; }
 .wm-more summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; color: var(--muted); }
 .wm-opts { display: grid; gap: 4px; padding-top: 4px; }
-.wm-opts .autoline { font-size: 15px; line-height: 2.6; }
+.wm-opts .autoline { font-size: 15px; line-height: 2.6; white-space: normal; }
 .wm-opts .autoline select { width: auto; }
 
 /* Tuner: the two settings, then the tuner itself (tools/tuner.css). */

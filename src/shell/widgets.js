@@ -72,6 +72,7 @@ function mOptions() {
   if (el) el.innerHTML = `
     <div class="field"><span class="lbl">Beats in a bar</span>${seg('beats', [[2, '2'], [3, '3'], [4, '4'], [6, '6']], ms.beats)}</div>
     ${toggle('clickOn', 'Click sound', ms.clickOn)}
+    ${ms.clickOn ? toggle('accentOn', 'Louder first click', ms.accentOn) : ''}
     ${toggle('auto', 'Get faster as I play', ms.auto)}
     <p class="autoline" ${ms.auto ? '' : 'hidden'}>Add <select data-set="autoInc">${opts([1, 2, 3, 5, 10], ms.autoInc)}</select> BPM every
       <select data-set="autoBars">${opts([1, 2, 4, 5, 8, 10, 16], ms.autoBars)}</select> bars, up to
@@ -80,7 +81,7 @@ function mOptions() {
 
 function mRun() {
   swapping = true; // starting again (a new bar length) is not the metronome being stopped
-  clock.start({ bpm: cur, subdiv: 1, beats: ms.beats, countInBars: 0, auto: autoOpts(), clickOn: ms.clickOn, onStop: mLost });
+  clock.start({ bpm: cur, subdiv: 1, beats: ms.beats, countInBars: 0, auto: autoOpts(), clickOn: ms.clickOn, accentOn: ms.accentOn, onStop: mLost });
   swapping = false;
 }
 function mStart() {
@@ -90,6 +91,7 @@ function mStart() {
   running = true;
   mTempo();
   mStatus();
+  fit('metronome');
 }
 // The clock stopped: we stopped it, or a drill took it.
 function mLost() {
@@ -119,11 +121,13 @@ function mChange(key, value) {
   if (running) {
     if (key === 'beats') mRun(); // the bar changed length: start it again at the same tempo
     else if (key === 'clickOn') clock.setClick(value);
+    else if (key === 'accentOn') clock.setAccent(value);
     else clock.setAuto(autoOpts());
   }
   mOptions();
   if (!running || key === 'beats') mBeats();
   mStatus();
+  fit('metronome'); // the options may have grown
 }
 // Tap the button in time with a beat. Nothing changes until the 4th tap, so a stray press
 // cannot move the tempo. The button says what to do next.
@@ -140,7 +144,7 @@ function mTap() {
 }
 
 const metronome = {
-  width: 340,
+  width: 376, // the speed-up line in its options fits on one row
   mount(body) {
     body.innerHTML = `
       <div class="wm-beats" aria-hidden="true"></div>

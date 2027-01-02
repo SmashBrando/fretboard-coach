@@ -19,7 +19,7 @@ import { whatFor, wordsFor } from '../core/glossary.js';
 import { esc, parse, seg, select, titleCase, toast, toggle } from '../ui/dom.js';
 import { launchers } from './widgets.js';
 
-const APP_KEYS = new Set(['countInBars', 'clickOn', 'bpmStep']);
+const APP_KEYS = new Set(['countInBars', 'clickOn', 'accentOn', 'bpmStep']);
 const cap = w => w[0].toUpperCase() + w.slice(1);
 const opts = (arr, cur) => arr.map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${v}</option>`).join('');
 
@@ -157,7 +157,8 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
     if (timed) $('clockPop').innerHTML = `<header class="pop-head"><h2>Clock Options</h2>${close('clockPop')}</header>
       <div class="field"><span class="lbl">Count in before starting</span>${seg('countInBars', [[1, '1 bar'], [2, '2 bars']], app.countInBars)}</div>
       <div class="field"><span class="lbl">The plus and minus buttons change the tempo by</span>${seg('bpmStep', [[1, '1'], [2, '2'], [5, '5'], [10, '10']], app.bpmStep)}</div>
-      ${toggle('clickOn', 'Metronome click', app.clickOn)}`;
+      ${toggle('clickOn', 'Metronome click', app.clickOn)}
+      ${toggle('accentOn', 'Louder first click', app.accentOn)}`;
     el.dataset.panel = controls.length || timed ? 'on' : 'off';
     $('legend').innerHTML = (rt.legend || []).map(([c, t]) => `<span>${c == null ? '' : `<i ${c === 'ring' ? 'class="ring"' : `style="background:${c}"`}></i>`}${t}</span>`).join('');
     if (timed) {
@@ -237,6 +238,7 @@ export function stage(root, tool, { back = '#/', extraLinks = '', kicker = '' } 
       countInBars: free ? 0 : app.countInBars,
       auto: s.auto && !tool.noAuto ? { inc: s.autoInc, bars: s.autoBars, max: s.autoMax } : null,
       clickOn: free || app.clickOn,
+      accentOn: app.accentOn,
       onStop: () => { if (live()) ended(); }, // the floating metronome took the clock
       onSchedule(ev) {
         if (free || !rt.sound) return;

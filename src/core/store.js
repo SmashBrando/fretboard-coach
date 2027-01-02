@@ -16,7 +16,7 @@ try {
   if (raw && raw.v === 1) settings = raw;
 } catch { /* start fresh */ }
 
-const APP_DEFAULTS = { countInBars: 2, clickOn: true, bpmStep: 5 };
+const APP_DEFAULTS = { countInBars: 2, clickOn: true, accentOn: true, bpmStep: 5 };
 const TEMPO_DEFAULTS = { bpm: 70, auto: false, autoInc: 5, autoBars: 4, autoMax: 120, sound: true };
 
 export function appSettings() {

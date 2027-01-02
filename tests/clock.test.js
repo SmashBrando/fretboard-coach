@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/core/audio.js', () => ({ audioTime: () => 0, click: () => {}, ensureAudio: () => {} }));
-const { advance } = await import('../src/core/clock.js');
+const heard = [];
+let now = 0;
+vi.mock('../src/core/audio.js', () => ({ audioTime: () => now, click: (time, accent) => heard.push(accent), ensureAudio: () => {}, outputLatency: () => 0 }));
+const { advance, clock } = await import('../src/core/clock.js');
 
 const run = (opts, seconds, startTick = 0) => {
   const pos = { tick: startTick, time: 0, bpm: opts.bpm, sinceStep: 0 };
@@ -48,5 +50,32 @@ describe('clock', () => {
     const evs = run({ bpm: 100, subdiv: 1, auto: { inc: 10, bars: 2, max: 120 } }, 40);
     const at = bar => evs.find(e => e.bar === bar && e.beat === 0).bpm;
     expect([at(0), at(1), at(2), at(3), at(4), at(8)]).toEqual([100, 100, 110, 110, 120, 120]);
+  });
+  it('makes the first click of each bar louder unless that is turned off, even while running', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('requestAnimationFrame', () => 0);
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    const play = seconds => {
+      heard.length = 0;
+      for (const end = now + seconds; now < end; now += 0.025) vi.advanceTimersByTime(25);
+      return [...heard];
+    };
+    try {
+      const o = { bpm: 120, subdiv: 1, beats: 4, clickOn: true };
+      clock.start(o);
+      expect(play(4).filter(Boolean).length).toBe(2);
+      clock.setAccent(false);
+      const flat = play(4);
+      expect(flat.length).toBeGreaterThan(6);
+      expect(flat).not.toContain(true);
+      clock.setAccent(true);
+      expect(play(4)).toContain(true);
+      clock.start({ ...o, countInBars: 1, accentOn: false });
+      expect(play(4)).not.toContain(true);
+    } finally {
+      clock.stop();
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 });

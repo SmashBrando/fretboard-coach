@@ -48,7 +48,7 @@ export const clock = {
   running: false,
   bpm: 0,
 
-  // opts: { bpm, subdiv, beats (per bar, default 4), countInBars, auto: {inc, bars, max} | null, clickOn, onSchedule(ev), onStop() }
+  // opts: { bpm, subdiv, beats (per bar, default 4), countInBars, auto: {inc, bars, max} | null, clickOn, accentOn (false: beat 1 sounds like the rest), onSchedule(ev), onStop() }
   // onSchedule runs ahead of time and is where a tool queues its sounds.
   // onStop is called once when this run ends, whoever ends it: a stop, or something else
   // starting the clock (a drill taking over from the floating metronome, or the other way).
@@ -104,6 +104,10 @@ export const clock = {
     if (clock.running) opts.clickOn = on;
   },
 
+  setAccent(on) {
+    if (clock.running) opts.accentOn = on;
+  },
+
   // Bars played since the last tempo step (for "next step in N bars").
   get sinceStep() { return pos ? pos.sinceStep : 0; },
 
@@ -117,7 +121,7 @@ export const clock = {
 function pump() {
   if (!clock.running) return;
   for (const ev of advance(pos, audioTime() + LOOKAHEAD, opts)) {
-    if (ev.sub === 0 && (opts.clickOn || ev.countIn)) click(ev.time, ev.beat === 0, ev.countIn);
+    if (ev.sub === 0 && (opts.clickOn || ev.countIn)) click(ev.time, ev.beat === 0 && opts.accentOn !== false, ev.countIn);
     if (!ev.countIn && opts.onSchedule) opts.onSchedule(ev);
     pending.push(ev);
   }
